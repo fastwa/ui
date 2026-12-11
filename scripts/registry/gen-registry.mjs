@@ -50,7 +50,7 @@ const items = [
   ui("message-bubble", "Message Bubble", "Incoming/outgoing bubbles with tail, group sender avatar, meta, quote, media and reactions.", ["class-variance-authority"], [`${NS}/message-status`, `${NS}/emoji`]),
   ui("system-message", "System Message", "Date divider, unread divider, e2e/business/info notices.", ["lucide-react", "class-variance-authority"]),
   ui("typing-indicator", "Typing Indicator", "Animated typing bubble and inline typing text."),
-  ui("chat-list", "Chat List", "72px chat rows with title, time, preview and trailing actions.", ["radix-ui"]),
+  ui("chat-list", "Chat List", "72px chat rows with title, time, preview and trailing actions. Row call shortcuts (Join / Call back / Accept) and ongoing-call preview.", ["radix-ui"]),
   ui("chat-header", "Chat Header", "Conversation header and panel title."),
   ui("chat-panel", "Chat Panel", "Conversation area with the doodle wallpaper (mask tinted by theme), scrollable message list and empty state. Copy public/wallpaper/doodle.webp."),
   ui("composer", "Composer", "Pill message composer with auto-grow, attach, emoji and mic/send.", ["lucide-react"]),

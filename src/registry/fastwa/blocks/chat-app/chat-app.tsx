@@ -50,6 +50,8 @@ import {
   ChatList,
   ChatListItem,
   ChatListItemActions,
+  ChatListItemCallAction,
+  ChatListItemCallPreview,
   ChatListItemAvatar,
   ChatListItemBody,
   ChatListItemPreview,
@@ -131,6 +133,8 @@ type Chat = {
   group?: boolean
   /** Status updates posted by this contact (draws the chat-list ring). */
   status?: { total: number; seen: number }
+  /** Call shortcut shown in the row (ongoing group call, missed call). */
+  call?: { kind: "join" | "callback" | "accept"; video?: boolean }
 }
 
 type Message = {
@@ -158,9 +162,9 @@ const initialChats: Chat[] = [
   { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
   { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
-  { id: "5", name: "Família", group: true, time: "Ontem", preview: "Pai: 📷 Foto", muted: true },
+  { id: "5", name: "Família", group: true, time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
   { id: "6", name: "Rafael Souza", time: "Terça", preview: "Valeu! 👍", previewStatus: "delivered", status: { total: 2, seen: 2 } },
-  { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Áudio (0:42)", previewStatus: "sent" },
+  { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
 ]
 
 const initialMessages: Message[] = [
@@ -275,6 +279,7 @@ export function ChatApp() {
   const [chats, setChats] = React.useState(initialChats)
   const [activeId, setActiveId] = React.useState("1")
   const [filter, setFilter] = React.useState("all")
+  const [callingBanner, setCallingBanner] = React.useState(true)
   const [messages, setMessages] = React.useState(initialMessages)
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
@@ -457,6 +462,19 @@ export function ChatApp() {
               <span className="flex-1 text-left">Archived</span>
               <span className="text-xs font-medium text-primary">4</span>
             </button>
+            {callingBanner && (
+              /* WAWebChatlistCallingActivationBanner */
+              <AlertBanner variant="accent" className="mx-3 my-2 w-auto" onDismiss={() => setCallingBanner(false)}>
+                <Phone />
+                <AlertBannerContent>
+                  <AlertBannerTitle className="text-sm">Voice and video calling is now available</AlertBannerTitle>
+                  <AlertBannerDescription className="text-xs">Now you can make and join calls on WhatsApp Web.</AlertBannerDescription>
+                  <button type="button" onClick={() => toast("Open the Calls tab")} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+                    Go to Calls
+                  </button>
+                </AlertBannerContent>
+              </AlertBanner>
+            )}
             <ChatList>
               {visible.map((chat) => (
                 <ContextMenu key={chat.id}>
@@ -501,10 +519,22 @@ export function ChatApp() {
                             ) : (
                               <>
                                 {chat.previewStatus && <MessageStatus status={chat.previewStatus} />}
-                                <span className="truncate"><EmojiText size={18}>{chat.preview}</EmojiText></span>
+                                {chat.call?.kind === "join" ? (
+                                  <ChatListItemCallPreview text={chat.preview} />
+                                ) : (
+                                  <span className="truncate"><EmojiText size={18}>{chat.preview}</EmojiText></span>
+                                )}
                               </>
                             )}
                           </ChatListItemPreview>
+                          {chat.call && (
+                            <ChatListItemCallAction
+                              kind={chat.call.kind}
+                              video={chat.call.video}
+                              onAction={() => toast(chat.call!.kind === "join" ? `Joining call in ${chat.name}` : `Calling ${chat.name}…`)}
+                              onDismiss={() => updateChat(chat.id, { call: undefined })}
+                            />
+                          )}
                           <ChatListItemActions>
                             {chat.muted && <BellOff />}
                             {chat.pinned && <Pin className="rotate-45" />}

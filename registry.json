@@ -599,7 +599,7 @@
       "name": "chat-list",
       "type": "registry:ui",
       "title": "Chat List",
-      "description": "72px chat rows with title, time, preview and trailing actions.",
+      "description": "72px chat rows with title, time, preview and trailing actions. Row call shortcuts (Join / Call back / Accept) and ongoing-call preview.",
       "dependencies": [
         "radix-ui"
       ],
