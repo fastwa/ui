@@ -1,12 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { ChevronRight, LogOut, Megaphone, Pin, Plus, Share2, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
+import { Camera, Check, ChevronRight, LogOut, Megaphone, Pin, Plus, Settings, Share2, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/registry/fastwa/ui/dialog"
+import { Input } from "@/registry/fastwa/ui/input"
 import {
   List,
   ListItem,
@@ -16,7 +26,9 @@ import {
   ListItemTrailing,
   ListSection,
 } from "@/registry/fastwa/ui/list"
+import { RadioGroup, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
 import { Separator } from "@/registry/fastwa/ui/separator"
+import { SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
 import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Group = {
@@ -92,10 +104,32 @@ function GroupAvatar({ size = "default" }: { size?: "default" | "md" }) {
  * joined groups, plus the community home with "Groups you're in" and
  * "Groups you can join".
  */
+/** WAWebNewCommunityInfoDrawer default description. */
+const DEFAULT_DESCRIPTION =
+  "Hi everyone! This community is for members to chat in topic-based groups and get important announcements."
+
 export function CommunitiesApp() {
   const [communities, setCommunities] = React.useState(COMMUNITIES)
   const [activeId, setActiveId] = React.useState<string | null>("c1")
   const active = communities.find((c) => c.id === activeId)
+  const [creating, setCreating] = React.useState(false)
+  const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
+  const [dialog, setDialog] = React.useState<null | "settings" | "exit">(null)
+  const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
+
+  const create = () => {
+    const name = draft.name.trim()
+    if (!name) return
+    const id = `c${Date.now()}`
+    const initials = name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase()
+    setCommunities((cs) => [
+      { id, name, initials, color: "cobalt", description: draft.description, announcements: { preview: "Welcome to the community!", time: "Now" }, groups: [] },
+      ...cs,
+    ])
+    setActiveId(id)
+    setCreating(false)
+    setDraft({ name: "", description: DEFAULT_DESCRIPTION })
+  }
 
   const join = (cid: string, gid: string) => {
     setCommunities((cs) =>
@@ -115,12 +149,49 @@ export function CommunitiesApp() {
   return (
     <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
       <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
+        {creating ? (
+          <>
+            {/* WAWebNewCommunityInfoDrawer */}
+            <SidePanelHeader title="New community" variant="back" onClose={() => setCreating(false)} />
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-6 duration-200 animate-in fade-in-0 slide-in-from-left-4">
+              <button
+                type="button"
+                onClick={() => toast("Photo picker would open here")}
+                className="mx-auto flex size-[120px] cursor-pointer flex-col items-center justify-center gap-1 rounded-[28%] bg-wa-highlight text-xs text-muted-foreground uppercase hover:bg-wa-pressed"
+              >
+                <Camera className="size-7" />
+                Add icon
+              </button>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm text-muted-foreground">Community name</span>
+                <Input value={draft.name} maxLength={100} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm text-muted-foreground">Community description</span>
+                <textarea
+                  rows={4}
+                  value={draft.description}
+                  placeholder="What's this community for? It's helpful to add rules for your members."
+                  onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
+                  className="w-full resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-base outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
+                />
+              </label>
+              <button type="button" onClick={() => toast("Example communities would open here")} className="self-start cursor-pointer text-sm text-wa-link hover:underline">
+                See examples of different communities.
+              </button>
+              <Button className="self-end" size="icon-lg" aria-label="Create community" disabled={!draft.name.trim()} onClick={create}>
+                <Check />
+              </Button>
+            </div>
+          </>
+        ) : (
+        <>
         <div className="flex h-16 shrink-0 items-center px-5">
           <PanelTitle>Communities</PanelTitle>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-4">
           <List>
-            <ListItem onClick={() => toast("New community flow would open here")} className="py-3">
+            <ListItem onClick={() => setCreating(true)} className="py-3">
               <span className="relative">
                 <Avatar size="md" shape="square">
                   <AvatarFallback color="gray"><UsersRound className="size-6" /></AvatarFallback>
@@ -179,6 +250,8 @@ export function CommunitiesApp() {
             </React.Fragment>
           ))}
         </div>
+        </>
+        )}
       </aside>
 
       <main className="min-w-0 flex-1 overflow-y-auto bg-wa-wash">
@@ -190,7 +263,7 @@ export function CommunitiesApp() {
                 <AvatarFallback color={active.color}>{active.initials}</AvatarFallback>
               </Avatar>
               <h2 className="mt-3 mb-1.5 text-2xl break-words">{active.name}</h2>
-              <p className="text-sm text-muted-foreground">Community · {active.groups.length + 1} groups</p>
+              <p className="text-sm text-muted-foreground">Community · {active.groups.length + 1} {active.groups.length === 0 ? "group" : "groups"}</p>
               <ActionTileGroup className="mt-5">
                 <ActionTile icon={<UserPlus />} label="Add members" onClick={() => toast("Add members flow would open here")} />
                 <ActionTile icon={<Plus />} label="Add groups" onClick={() => toast("Add groups flow would open here")} />
@@ -267,7 +340,12 @@ export function CommunitiesApp() {
             {/* WAWebCommunityHomeActionsSection */}
             <div className="rounded-2xl bg-background py-2">
               <List>
-                <ListItem onClick={() => toast("Exit community confirmation would open here")} className="text-destructive">
+                <ListItem onClick={() => setDialog("settings")}>
+                  <Settings className="mx-2 size-6 text-muted-foreground" />
+                  <ListItemContent><ListItemTitle>Community settings</ListItemTitle></ListItemContent>
+                  <ListItemTrailing chevron />
+                </ListItem>
+                <ListItem onClick={() => setDialog("exit")} className="text-destructive">
                   <LogOut className="mx-2 size-6" />
                   <ListItemContent><ListItemTitle className="text-destructive">Exit community</ListItemTitle></ListItemContent>
                 </ListItem>
@@ -286,6 +364,57 @@ export function CommunitiesApp() {
           </div>
         )}
       </main>
+      {/* WAWebCommunitySettingsDrawer */}
+      <Dialog open={dialog === "settings"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Community settings</DialogTitle>
+            <DialogDescription>Community permissions</DialogDescription>
+          </DialogHeader>
+          <div className="-mx-4 flex flex-col gap-2">
+            <p className="px-4 text-sm font-medium text-muted-foreground">Who can add new members</p>
+            <RadioGroup value={perms.members} onValueChange={(v) => setPerms((p) => ({ ...p, members: v }))} className="gap-0">
+              <VisibilityOption value="all" title="All community members" description="All community members can directly add other members." />
+              <VisibilityOption value="admins" title="Only admins" description="Only group and community admins can add new members." />
+            </RadioGroup>
+            <p className="px-4 pt-2 text-sm font-medium text-muted-foreground">Who can add new groups</p>
+            <RadioGroup value={perms.groups} onValueChange={(v) => setPerms((p) => ({ ...p, groups: v }))} className="gap-0">
+              <VisibilityOption value="all" title="All community members" description="All community members can add new groups directly." />
+              <VisibilityOption value="admins" title="Only community admins" description="Only community admins can add new groups directly." />
+            </RadioGroup>
+            <p className="px-4 text-xs text-muted-foreground">
+              Members can always suggest groups for admin approval. Community admins can remove any group.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebLeaveCommunityModalV2 */}
+      <Dialog open={dialog === "exit"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{active ? `Exit community: “${active.name}”?` : "Exit community?"}</DialogTitle>
+            <DialogDescription>
+              You&apos;ll also leave all groups in this community. Only admins are notified when you leave a community.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setCommunities((cs) => cs.filter((c) => c.id !== activeId))
+                setActiveId(null)
+                setDialog(null)
+                toast("You exited the community")
+              }}
+            >
+              Exit community
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Toaster />
     </div>
   )

@@ -1499,11 +1499,15 @@
         "@fastwa/avatar",
         "@fastwa/button",
         "@fastwa/call",
+        "@fastwa/chat-extras",
         "@fastwa/chat-header",
+        "@fastwa/checkbox",
         "@fastwa/context-menu",
+        "@fastwa/dialog",
         "@fastwa/dropdown-menu",
         "@fastwa/search-input",
         "@fastwa/side-panel",
+        "@fastwa/switch",
         "@fastwa/toast",
         "@fastwa/tooltip"
       ],
@@ -1597,8 +1601,12 @@
         "@fastwa/avatar",
         "@fastwa/button",
         "@fastwa/chat-header",
+        "@fastwa/dialog",
+        "@fastwa/input",
         "@fastwa/list",
+        "@fastwa/radio-group",
         "@fastwa/separator",
+        "@fastwa/side-panel",
         "@fastwa/toast"
       ],
       "files": [

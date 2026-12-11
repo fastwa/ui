@@ -261,6 +261,46 @@ function CompactCallBar({
   )
 }
 
+/**
+ * Call-link preview from WAWebVoipCreateCallLinksPopup: video/voice link
+ * icon, the link URL, and the "Hosted by" row with the host's avatar.
+ * The note under it is the popup's privacy copy.
+ */
+function CallLinkCard({
+  className,
+  url,
+  type = "video",
+  host,
+  hostAvatar,
+  note = "Anyone who follows the link can see this name and picture.",
+  ...props
+}: React.ComponentProps<"div"> & {
+  url: string
+  type?: CallType
+  host: React.ReactNode
+  hostAvatar?: React.ReactNode
+  note?: React.ReactNode
+}) {
+  return (
+    <div data-slot="call-link-card" className={cn("flex flex-col gap-4", className)} {...props}>
+      <div className="flex items-center gap-3">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized">
+          {type === "video" ? <Video className="size-6" /> : <Phone className="size-6" />}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm text-wa-link">{url}</span>
+      </div>
+      <div className="flex items-center gap-3">
+        {hostAvatar}
+        <span className="flex min-w-0 flex-col">
+          <span className="text-xs text-muted-foreground">Hosted by</span>
+          <span className="truncate text-base">{host}</span>
+        </span>
+      </div>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
+
 /** Call-link entry ("Create call link" / shared links). */
 function CallLinkItem({
   className,
@@ -669,6 +709,7 @@ function CallMessage({
 
 export {
   CallActionItem,
+  CallLinkCard,
   CallsEmptyState,
   CallsEmptyTile,
   CompactCallBar,

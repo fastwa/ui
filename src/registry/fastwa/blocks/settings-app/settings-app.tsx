@@ -177,7 +177,7 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
-  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout">(null)
+  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone">(null)
   const [shortcuts, setShortcuts] = React.useState(false)
   const [s, setS] = React.useState({
     name: "Você",
@@ -193,6 +193,9 @@ export function SettingsApp() {
     hdUpload: false,
     outgoingSounds: true,
     backgroundSync: false,
+    tone: "Default",
+    groupNotifications: true,
+    groupTone: "Default",
     disappearing: "Off",
     theme: "System default",
     readReceipts: true,
@@ -380,7 +383,14 @@ export function SettingsApp() {
                 <Toggle title="Show reaction notifications" checked={s.reactions} onCheckedChange={(v) => set("reactions", v)} />
               </ListSection>
               <Separator />
+              <Separator />
+              <ListSection title="Group messages">
+                <Toggle title="Group notifications" description="Show notifications for new group messages" checked={s.groupNotifications} onCheckedChange={(v) => set("groupNotifications", v)} />
+                <Choice title="Notification tone" value={s.groupTone} onClick={() => setDialog("groupTone")} />
+              </ListSection>
+              <Separator />
               <ListSection title="Sounds">
+                <Choice title="Notification tone" value={s.tone} onClick={() => setDialog("tone")} />
                 <Toggle title="Incoming sounds" description="Play sounds for incoming messages" checked={s.sounds} onCheckedChange={(v) => set("sounds", v)} />
                 <Toggle title="Outgoing sounds" description="Play sound for outgoing messages" checked={s.outgoingSounds} onCheckedChange={(v) => set("outgoingSounds", v)} />
               </ListSection>
@@ -412,6 +422,8 @@ export function SettingsApp() {
       </main>
 
       <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="Start new chats with disappearing messages set to your timer." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => set("disappearing", v)} />
+      <ChoiceDialog open={dialog === "tone"} onOpenChange={(o) => !o && setDialog(null)} title="Notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.tone} onChange={(v) => set("tone", v)} />
+      <ChoiceDialog open={dialog === "groupTone"} onOpenChange={(o) => !o && setDialog(null)} title="Group notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.groupTone} onChange={(v) => set("groupTone", v)} />
       <ChoiceDialog open={dialog === "theme"} onOpenChange={(o) => !o && setDialog(null)} title="Choose theme" options={["Light", "Dark", "System default"]} value={s.theme} onChange={(v) => set("theme", v)} />
       <Dialog open={dialog === "logout"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent className="sm:max-w-[400px]">

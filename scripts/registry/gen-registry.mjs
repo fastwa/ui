@@ -112,7 +112,7 @@ const items = [
     name: "calls-app", type: "registry:block", title: "Calls App",
     description: "Calls tab with call log + call link, active video call screen with controls and an incoming call card.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-header","context-menu","dropdown-menu","search-input","side-panel","toast","tooltip"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-extras","chat-header","checkbox","context-menu","dialog","dropdown-menu","search-input","side-panel","switch","toast","tooltip"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/calls-app/page.tsx", type: "registry:page", target: "app/calls/page.tsx" },
       { path: "src/registry/fastwa/blocks/calls-app/calls-app.tsx", type: "registry:component" },
@@ -142,7 +142,7 @@ const items = [
     name: "communities-app", type: "registry:block", title: "Communities App",
     description: "Communities tab with announcements and groups, and the community home with join.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","action-tile","avatar","button","chat-header","list","separator","toast"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","action-tile","avatar","button","chat-header","dialog","input","list","radio-group","separator","side-panel","toast"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/communities-app/page.tsx", type: "registry:page", target: "app/communities/page.tsx" },
       { path: "src/registry/fastwa/blocks/communities-app/communities-app.tsx", type: "registry:component" },
