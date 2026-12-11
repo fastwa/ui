@@ -64,6 +64,7 @@ function CallLogItem({
   time,
   count,
   silenced = false,
+  description,
   onCall,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -76,6 +77,8 @@ function CallLogItem({
   count?: number
   /** Missed because "Silence unknown callers" is on. */
   silenced?: boolean
+  /** Replaces the direction icon + call label (e.g. a contact's About in the new-call list). */
+  description?: React.ReactNode
   onCall?: () => void
 }) {
   const label = silenced && direction === "missed" ? "Missed (silenced)" : type === "video" ? "Video call" : "Voice call"
@@ -104,8 +107,8 @@ function CallLogItem({
           <span className="shrink-0 text-xs text-muted-foreground">{time}</span>
         </div>
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          <CallDirectionIcon direction={direction} />
-          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {description == null && <CallDirectionIcon direction={direction} />}
+          <span className="min-w-0 flex-1 truncate">{description ?? label}</span>
           {onCall && (
             <button
               type="button"

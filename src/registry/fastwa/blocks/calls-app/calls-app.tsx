@@ -123,6 +123,7 @@ export function CallsApp() {
                     direction="outgoing"
                     type="voice"
                     time=""
+                    description="Available"
                     onCall={() => {
                       setNewCall(false)
                       start({ ...e, type: "voice" })
