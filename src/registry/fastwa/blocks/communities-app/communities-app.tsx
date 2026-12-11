@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
+import { Camera, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
+  Trash2, UserPlus, Users, UsersRound } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
@@ -120,7 +121,8 @@ export function CommunitiesApp() {
   const active = communities.find((c) => c.id === activeId)
   const [creating, setCreating] = React.useState(false)
   const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
-  const [dialog, setDialog] = React.useState<null | "settings" | "exit">(null)
+  const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements">(null)
+  const [removing, setRemoving] = React.useState<string | null>(null)
   const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
   type Role = "owner" | "admin" | "member"
   const [members, setMembers] = React.useState<{ name: string; role: Role }[]>([
@@ -227,7 +229,14 @@ export function CommunitiesApp() {
                   <CommunityAvatar c={c} />
                   <ListItemContent><ListItemTitle className="text-[17px] font-medium">{c.name}</ListItemTitle></ListItemContent>
                 </ListItem>
-                <ListItem onClick={() => toast("Open announcements")}>
+                <ListItem
+                  onClick={() => toast("Open announcements")}
+                  onContextMenu={(e) => {
+                    e.preventDefault()
+                    setActiveId(c.id)
+                    setDialog("exitAnnouncements")
+                  }}
+                >
                   <Avatar shape="square" className="ml-1.5">
                     <AvatarFallback color={c.color}><Megaphone className="size-5" /></AvatarFallback>
                   </Avatar>
@@ -381,6 +390,7 @@ export function CommunitiesApp() {
                               ) : (
                                 <DropdownMenuItem onSelect={() => setRoleChange({ name: m.name, to: "member" })}>Dismiss as community admin</DropdownMenuItem>
                               )}
+                              <DropdownMenuItem variant="destructive" onSelect={() => setRemoving(m.name)}>Remove from community</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </ListItemTrailing>
@@ -414,6 +424,10 @@ export function CommunitiesApp() {
                 <ListItem onClick={() => toast("Report community dialog would open here")} className="text-destructive">
                   <ThumbsDown className="mx-2 size-6" />
                   <ListItemContent><ListItemTitle className="text-destructive">Report community</ListItemTitle></ListItemContent>
+                </ListItem>
+                <ListItem onClick={() => setDialog("delete")} className="text-destructive">
+                  <Trash2 className="mx-2 size-6" />
+                  <ListItemContent><ListItemTitle className="text-destructive">Delete community</ListItemTitle></ListItemContent>
                 </ListItem>
               </List>
             </div>
@@ -526,6 +540,81 @@ export function CommunitiesApp() {
               }}
             >
               Exit community
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebRemoveFromCommunityConfirmationPopup */}
+      <Dialog open={removing !== null} onOpenChange={(o) => !o && setRemoving(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Remove {removing} from community and groups?</DialogTitle>
+            <DialogDescription>
+              By removing {removing} from &ldquo;{active?.name}&rdquo;, they&apos;ll leave and lose access to all groups they belong to in
+              this community, including those they created.{" "}
+              <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">Learn more</a>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setMembers((ms) => ms.filter((m) => m.name !== removing))
+                setRemoving(null)
+              }}
+            >
+              Remove
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebDeleteCommunityAndSubgroupsPopup */}
+      <Dialog open={dialog === "delete"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>
+              {(active ? active.groups.length + 1 : 1) === 1 ? "Delete community with 1 group?" : `Delete community with ${active ? active.groups.length + 1 : 1} groups?`}
+            </DialogTitle>
+            <DialogDescription>Messages will be removed from all devices.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setCommunities((cs) => cs.filter((c) => c.id !== activeId))
+                setActiveId(null)
+                setDialog(null)
+                toast("Community deleted")
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebLeaveCommunityAnnouncementGroupPopup */}
+      <Dialog open={dialog === "exitAnnouncements"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Exit announcements</DialogTitle>
+            <DialogDescription className="text-base text-foreground">
+              To exit this group, you&apos;ll need to exit the community. You can always archive it instead.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">OK</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setDialog(null)
+                toast("Chat archived")
+              }}
+            >
+              Archive instead
             </Button>
           </DialogFooter>
         </DialogContent>
