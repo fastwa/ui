@@ -1613,7 +1613,8 @@
         "@fastwa/radio-group",
         "@fastwa/separator",
         "@fastwa/side-panel",
-        "@fastwa/toast"
+        "@fastwa/toast",
+        "@fastwa/checkbox"
       ],
       "files": [
         {

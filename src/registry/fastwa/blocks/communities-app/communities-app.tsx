@@ -23,7 +23,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/fastwa/ui/dropdown-menu"
+import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import { Input } from "@/registry/fastwa/ui/input"
+import { cn } from "@/lib/utils"
 import {
   List,
   ListItem,
@@ -59,6 +61,10 @@ type Community = {
   announcements: { preview: string; time: string; unread?: number }
   groups: Group[]
 }
+
+/** Community subgroup limit used by the demo (announcements included). */
+const MAX_SUBGROUPS = 8
+const ADDABLE_GROUPS = ["Vizinhos da rua 3", "Bazar", "Leitura", "Ciclistas"]
 
 const COMMUNITIES: Community[] = [
   {
@@ -123,6 +129,10 @@ export function CommunitiesApp() {
   const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
   const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements">(null)
   const [removing, setRemoving] = React.useState<string | null>(null)
+  const [selfDemote, setSelfDemote] = React.useState(false)
+  /** Add groups flow: picker -> WAWebCommunityAddGroupConfirmationPopup. */
+  const [adding, setAdding] = React.useState<null | "pick" | "confirm">(null)
+  const [picked, setPicked] = React.useState<string[]>([])
   const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
   type Role = "owner" | "admin" | "member"
   const [members, setMembers] = React.useState<{ name: string; role: Role }[]>([
@@ -291,7 +301,14 @@ export function CommunitiesApp() {
               <p className="text-sm text-muted-foreground">Community · {active.groups.length + 1} {active.groups.length === 0 ? "group" : "groups"}</p>
               <ActionTileGroup className="mt-5">
                 <ActionTile icon={<UserPlus />} label="Add members" onClick={() => toast("Add members flow would open here")} />
-                <ActionTile icon={<Plus />} label="Add groups" onClick={() => toast("Add groups flow would open here")} />
+                <ActionTile
+                  icon={<Plus />}
+                  label="Add groups"
+                  onClick={() => {
+                    setPicked([])
+                    setAdding("pick")
+                  }}
+                />
                 <ActionTile icon={<Share2 />} label="Invite" onClick={() => toast("Invite link copied")} />
               </ActionTileGroup>
             </div>
@@ -378,6 +395,18 @@ export function CommunitiesApp() {
                           </ListItemDescription>
                         )}
                       </ListItemContent>
+                      {m.role === "owner" && (
+                        <ListItemTrailing>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" aria-label={`Options for ${m.name}`}><MoreVertical /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => setSelfDemote(true)}>Dismiss as community admin</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </ListItemTrailing>
+                      )}
                       {m.role !== "owner" && (
                         <ListItemTrailing>
                           <DropdownMenu>
@@ -615,6 +644,89 @@ export function CommunitiesApp() {
               }}
             >
               Archive instead
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebCommunityAdminSelfDemotePopup (owner case) */}
+      <Dialog open={selfDemote} onOpenChange={setSelfDemote}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Dismiss yourself as community admin?</DialogTitle>
+            <DialogDescription>As the owner, you&apos;ll need to assign a new owner to dismiss yourself as an admin.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setSelfDemote(false)
+                setNewOwner("")
+                setOwnerOpen(true)
+              }}
+            >
+              Assign new owner
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add existing groups: picker, limit (WAWebCommunitySubgroupsLimitReachedPopup), confirm */}
+      <Dialog open={adding === "pick"} onOpenChange={(o) => !o && setAdding(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Add existing groups</DialogTitle>
+            <DialogDescription>
+              {active && active.groups.length + 1 + picked.length >= MAX_SUBGROUPS
+                ? `Limit of ${MAX_SUBGROUPS} groups reached.`
+                : "Choose groups you're an admin of."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="-mx-2 flex flex-col">
+            {ADDABLE_GROUPS.filter((g) => !active?.groups.some((x) => x.name === g)).map((g) => {
+              const on = picked.includes(g)
+              const full = !!active && active.groups.length + 1 + picked.length >= MAX_SUBGROUPS
+              return (
+                <label key={g} className={cn("flex h-14 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-wa-highlight", !on && full && "pointer-events-none opacity-50")}>
+                  <Checkbox checked={on} disabled={!on && full} onCheckedChange={(v) => setPicked((p) => (v ? [...p, g] : p.filter((x) => x !== g)))} />
+                  <Avatar size="sm"><AvatarFallback color="cobalt"><Users className="size-4" /></AvatarFallback></Avatar>
+                  <span className="text-base">{g}</span>
+                </label>
+              )
+            })}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button disabled={picked.length === 0} onClick={() => setAdding("confirm")}>Next</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={adding === "confirm"} onOpenChange={(o) => !o && setAdding(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{picked.length === 1 ? "Add 1 group to community?" : `Add ${picked.length} groups to community?`}</DialogTitle>
+            <DialogDescription>
+              {picked.length === 1
+                ? "If the group is approved by an admin, the people in this group will be added to the community as members."
+                : "If the groups are approved by an admin, the people in these groups will be added to the community as members."}{" "}
+              They can join or request to join other groups in the community.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setCommunities((cs) =>
+                  cs.map((c) =>
+                    c.id === activeId
+                      ? { ...c, groups: [...c.groups, ...picked.map((name, i) => ({ id: `added-${Date.now()}-${i}`, name, members: 12, joined: true, preview: "You added this group", time: "Now" }))] }
+                      : c
+                  )
+                )
+                setAdding(null)
+              }}
+            >
+              Add
             </Button>
           </DialogFooter>
         </DialogContent>

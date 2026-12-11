@@ -142,7 +142,7 @@ const items = [
     name: "communities-app", type: "registry:block", title: "Communities App",
     description: "Communities tab with announcements and groups, and the community home with join.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","action-tile","avatar","button","chat-header","dialog","dropdown-menu","input","list","radio-group","separator","side-panel","toast"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","action-tile","avatar","button","chat-header","dialog","dropdown-menu","input","list","radio-group","separator","side-panel","toast","checkbox"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/communities-app/page.tsx", type: "registry:page", target: "app/communities/page.tsx" },
       { path: "src/registry/fastwa/blocks/communities-app/communities-app.tsx", type: "registry:component" },
