@@ -36,9 +36,10 @@ function ExpressionPanel({
   }
 
   const tabs = [
-    emoji && { id: "emoji" as const, label: "Emoji", icon: <Smile className="size-5" /> },
-    gif && { id: "gif" as const, label: "GIFs", icon: <GifGlyph /> },
-    sticker && { id: "sticker" as const, label: "Stickers", icon: <StickerIcon className="size-5" /> },
+    // Labels from WAWebExpressionsPanelPicker.
+    emoji && { id: "emoji" as const, label: "Emojis selector", icon: <Smile className="size-5" /> },
+    gif && { id: "gif" as const, label: "Gifs selector", icon: <GifGlyph /> },
+    sticker && { id: "sticker" as const, label: "Stickers selector", icon: <StickerIcon className="size-5" /> },
   ].filter(Boolean) as { id: ExpressionTab; label: string; icon: React.ReactNode }[]
 
   return (
@@ -56,7 +57,7 @@ function ExpressionPanel({
         {current === "sticker" && sticker}
       </div>
       {tabs.length > 1 && (
-        <div role="tablist" className="flex h-12 shrink-0 items-center justify-center gap-2 border-t">
+        <div role="tablist" aria-label="Emojis, GIFs, Stickers" className="flex h-12 shrink-0 items-center justify-center gap-2 border-t">
           {tabs.map((t) => (
             <button
               key={t.id}

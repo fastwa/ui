@@ -5,6 +5,16 @@ import {
   Archive,
   BellOff,
   Ban,
+  Check,
+  Palette,
+  Pencil,
+  ChevronDown,
+  Plus,
+  X,
+  Eraser,
+  LogOut,
+  FileDown,
+  Package,
   CalendarClock,
   ListPlus,
   CheckCheck,
@@ -159,6 +169,9 @@ type Chat = {
   status?: { total: number; seen: number }
   /** Call shortcut shown in the row (ongoing group call, missed call). */
   call?: { kind: "join" | "callback" | "accept"; video?: boolean }
+  archived?: boolean
+  blocked?: boolean
+  locked?: boolean
 }
 
 type Message = {
@@ -204,6 +217,7 @@ const initialMessages: Message[] = [
   { id: "m4", kind: "text", from: "Pedro", text: "Concordo, 12px já resolve", time: "10:38", quote: { author: "Você", text: "Só achei o espaçamento entre o avatar e o nome um pouco grande" } },
   { id: "m4s", kind: "text", from: "Ana", text: "Vi o final da série ontem: ||o vilão era o irmão|| 😱", time: "10:38" },
   { id: "m4l", kind: "text", from: "Carla", time: "10:38", text: "Resumo da reunião de ontem:\n1. A lista de conversas ganha filtros por lista personalizada.\n2. O composer passa a aceitar arrastar e soltar arquivos.\n3. As bolhas de chamada mostram quantas pessoas entraram.\n4. O tema por conversa fica para o próximo ciclo.\n5. Revisar acessibilidade dos menus de contexto.\n6. Medir o tempo de abertura do seletor de figurinhas.\n7. Documentar os tokens novos no README.\n8. Marcar a próxima revisão para sexta." },
+  { id: "m5s", kind: "sticker", from: "Pedro", src: emojiSticker("🥳", "#d1c4ff"), time: "10:39" },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
   {
     id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
@@ -316,6 +330,27 @@ export function ChatApp() {
   const [lockCode, setLockCode] = React.useState<string | null>(null)
   const [lockError, setLockError] = React.useState(false)
   const [unmuteAsk, setUnmuteAsk] = React.useState(false)
+  /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
+  const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
+  const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
+  /** Multi-select mode (Select chats). */
+  const [selecting, setSelecting] = React.useState<string[] | null>(null)
+  /** Confirmation dialogs for chat actions. */
+  const [confirm, setConfirm] = React.useState<
+    | null
+    | { kind: "block"; chat: Chat }
+    | { kind: "clear"; chat: Chat }
+    | { kind: "exit"; chat: Chat }
+    | { kind: "deleteGroup"; chat: Chat }
+    | { kind: "pinLimit" }
+    | { kind: "markAll" }
+    | { kind: "lockApp" }
+    | { kind: "lockArchived"; chat: Chat }
+    | { kind: "clearSelected" }
+    | { kind: "deleteSelected" }
+  >(null)
+  const [reportToo, setReportToo] = React.useState(false)
+  const [keepStarred, setKeepStarred] = React.useState(true)
   /** WAWebDragAndDrop overlay while files are dragged over the conversation. */
   const [dragging, setDragging] = React.useState(false)
   const [callPick, setCallPick] = React.useState<string[]>([])
@@ -344,7 +379,17 @@ export function ChatApp() {
   const active = chats.find((c) => c.id === activeId) ?? chats[0]
 
   const visible = chats.filter((c) =>
-    filter === "unread" ? c.unread : filter === "groups" ? c.group : filter === "favorites" ? c.pinned : true
+    c.archived || c.locked
+      ? false
+      : filter === "unread"
+        ? c.unread
+        : filter === "groups"
+          ? c.group
+          : filter === "favorites"
+            ? c.pinned
+            : filter.startsWith("list:")
+              ? lists.find((l) => `list:${l.id}` === filter)?.chatIds.includes(c.id)
+              : true
   )
 
   const scrollToEnd = (smooth = false) => {
@@ -509,8 +554,9 @@ export function ChatApp() {
               <DropdownMenuContent align="end">
                 <DropdownMenuItem><Users /> New group</DropdownMenuItem>
                 <DropdownMenuItem><Star /> Starred messages</DropdownMenuItem>
-                <DropdownMenuItem><ListFilter /> Select chats</DropdownMenuItem>
-                <DropdownMenuItem><CheckCheck /> Mark all as read</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select chats</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setConfirm({ kind: "markAll" })}><CheckCheck /> Mark all as read</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setConfirm({ kind: "lockApp" })}><Lock /> Lock app</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setShortcutsOpen(true)}><Keyboard /> Keyboard shortcuts</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive">Log out</DropdownMenuItem>
@@ -524,13 +570,74 @@ export function ChatApp() {
               <ChipGroupItem value="unread">Unread</ChipGroupItem>
               <ChipGroupItem value="favorites">Favorites</ChipGroupItem>
               <ChipGroupItem value="groups">Groups</ChipGroupItem>
+              {lists.map((l) => (
+                /* WAWebListChatListFilterRightClickMenu */
+                <ContextMenu key={l.id}>
+                  <ContextMenuTrigger asChild>
+                    <ChipGroupItem value={`list:${l.id}`}>{l.name}</ChipGroupItem>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent>
+                    <ContextMenuItem onSelect={() => setListEdit({ id: l.id, name: l.name })}><Pencil /> Edit</ContextMenuItem>
+                    <ContextMenuItem onSelect={() => toast("Manage lists would open here")}><ListFilter /> Manage lists</ContextMenuItem>
+                    <ContextMenuItem
+                      variant="destructive"
+                      onSelect={() => {
+                        setLists((ls) => ls.filter((x) => x.id !== l.id))
+                        if (filter === `list:${l.id}`) setFilter("all")
+                      }}
+                    >
+                      <Trash2 /> Delete list
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              ))}
+              {/* WAWebChatListFilterListsDropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label="More lists" className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-muted-foreground hover:bg-wa-highlight">
+                    <ChevronDown className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem onSelect={() => setListEdit({ id: "", name: "" })}><Plus /> New list</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => toast("Manage lists would open here")}><ListFilter /> Manage lists</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </ChipGroup>
           </div>
+          {selecting && (
+            /* Multi-select bar: WAWebSelectAllMenuBarItem, WAWebClearSelectedChatsDropdownItem, WAWebDeleteSelectedChatsDropdownItem */
+            <div className="flex h-12 shrink-0 items-center gap-2 border-y bg-wa-wash px-3">
+              <Button variant="ghost" size="icon" aria-label="Cancel" onClick={() => setSelecting(null)}><X /></Button>
+              <span className="flex-1 text-sm">{selecting.length} selected</span>
+              <Button size="sm" variant="borderless" onClick={() => setSelecting(selecting.length === visible.length ? [] : visible.map((c) => c.id))}>
+                {selecting.length === visible.length && visible.length > 0 ? "Deselect all" : "Select all"}
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Selection options" disabled={selecting.length === 0}><EllipsisVertical /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => { for (const id of selecting) updateChat(id, { archived: true }); setSelecting(null) }}><Archive /> Archive</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setLists((ls) => ls.map((l, i) => (i === 0 ? { ...l, chatIds: [...new Set([...l.chatIds, ...selecting])] } : l)))
+                      setSelecting(null)
+                    }}
+                  >
+                    <ListPlus /> Change list
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setConfirm({ kind: "clearSelected" })}><Eraser /> Clear selected chats</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ kind: "deleteSelected" })}><Trash2 /> Delete selected chats</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
           <div className="min-h-0 flex-1 overflow-y-auto">
             <button className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-6 rounded-xl px-6 text-base hover:bg-wa-highlight">
               <Archive className="size-5 text-primary" />
               <span className="flex-1 text-left">Archived</span>
-              <span className="text-xs font-medium text-primary">4</span>
+              <span className="text-xs font-medium text-primary">{chats.filter((c) => c.archived).length || 4}</span>
             </button>
             {/* WAWebChatLockedEntryPoint */}
             <button
@@ -540,6 +647,7 @@ export function ChatApp() {
             >
               <Lock className="size-5 text-primary" />
               <span className="flex-1 text-left">Locked chats</span>
+              {chats.some((c) => c.locked) && <span className="text-xs font-medium text-primary">{chats.filter((c) => c.locked).length}</span>}
             </button>
             {notifBar && (
               /* WAWebNotificationsM1Butterbar */
@@ -581,11 +689,22 @@ export function ChatApp() {
                     <ChatListItem
                       active={chat.id === activeId}
                       unread={!!chat.unread}
+                      aria-selected={selecting ? selecting.includes(chat.id) : undefined}
                       onClick={() => {
+                        if (selecting) return setSelecting(selecting.includes(chat.id) ? selecting.filter((x) => x !== chat.id) : [...selecting, chat.id])
                         setActiveId(chat.id)
                         updateChat(chat.id, { unread: undefined })
                       }}
                     >
+                      {selecting && (
+                        <span
+                          aria-hidden
+                          data-checked={selecting.includes(chat.id) || undefined}
+                          className="mr-1 flex size-[18px] shrink-0 items-center justify-center self-center rounded-[4px] border-2 border-muted-foreground text-primary-foreground data-checked:border-primary data-checked:bg-primary"
+                        >
+                          {selecting.includes(chat.id) && <Check className="size-3.5" strokeWidth={3} />}
+                        </span>
+                      )}
                       <ChatListItemAvatar>
                         {(() => {
                           const avatar = (
@@ -647,13 +766,22 @@ export function ChatApp() {
                     </ChatListItem>
                   </ContextMenuTrigger>
                   <ContextMenuContent>
-                    <ContextMenuItem onSelect={() => toast("Chat archived", { action: { label: "Undo", onClick: () => {} } })}>
+                    <ContextMenuItem
+                      onSelect={() => {
+                        updateChat(chat.id, { archived: true })
+                        toast("Chat archived", { action: { label: "Undo", onClick: () => updateChat(chat.id, { archived: false }) } })
+                      }}
+                    >
                       <Archive /> Archive chat
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => updateChat(chat.id, { muted: !chat.muted })}>
                       <BellOff /> {chat.muted ? "Unmute notifications" : "Mute notifications"}
                     </ContextMenuItem>
-                    <ContextMenuItem onSelect={() => updateChat(chat.id, { pinned: !chat.pinned })}>
+                    <ContextMenuItem
+                      onSelect={() =>
+                        !chat.pinned && chats.filter((c) => c.pinned).length >= 3 ? setConfirm({ kind: "pinLimit" }) : updateChat(chat.id, { pinned: !chat.pinned })
+                      }
+                    >
                       <Pin /> {chat.pinned ? "Unpin chat" : "Pin chat"}
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => updateChat(chat.id, { unread: chat.unread ? undefined : 1 })}>
@@ -663,22 +791,34 @@ export function ChatApp() {
                     <ContextMenuItem onSelect={() => toast("Added to Favorites")}>
                       <ListPlus /> Add to list
                     </ContextMenuItem>
-                    <ContextMenuItem onSelect={() => toast("Chat locked")}>
+                    <ContextMenuItem
+                      onSelect={() => {
+                        updateChat(chat.id, { locked: true })
+                        toast("Chat locked")
+                      }}
+                    >
                       <Lock /> Lock chat
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => { setActiveId(chat.id); setPanel("info") }}>
                       <Info /> {chat.group ? "Group info" : "Contact info"}
                     </ContextMenuItem>
                     <ContextMenuSeparator />
-                    <ContextMenuItem><Ban /> Block</ContextMenuItem>
+                    <ContextMenuItem onSelect={() => setConfirm({ kind: "clear", chat })}><Eraser /> Clear chat</ContextMenuItem>
+                    {!chat.group && (
+                      <ContextMenuItem onSelect={() => (chat.blocked ? updateChat(chat.id, { blocked: false }) : setConfirm({ kind: "block", chat }))}>
+                        <Ban /> {chat.blocked ? "Unblock" : "Block"}
+                      </ContextMenuItem>
+                    )}
+                    {/* WAWebDeleteMenuItem */}
                     <ContextMenuItem
                       variant="destructive"
                       onSelect={() => {
+                        if (chat.group) return setConfirm({ kind: "exit", chat })
                         setChats((cs) => cs.filter((c) => c.id !== chat.id))
                         toast("Chat deleted")
                       }}
                     >
-                      <Trash2 /> Delete chat
+                      <Trash2 /> {chat.group ? "Exit group and delete" : "Delete chat"}
                     </ContextMenuItem>
                   </ContextMenuContent>
                 </ContextMenu>
@@ -766,6 +906,26 @@ export function ChatApp() {
                 </>
               )}
               <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setPanel("search")}><Search /></Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Chat menu"><EllipsisVertical /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setPanel("info")}><Info /> {active.group ? "Group info" : "Contact info"}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select messages</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => updateChat(active.id, { muted: !active.muted })}><BellOff /> {active.muted ? "Unmute notifications" : "Mute notifications"}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setPanel("theme")}><Palette /> Chat theme</DropdownMenuItem>
+                  {/* WAWebExportChatMenuItem */}
+                  <DropdownMenuItem onSelect={() => toast("Exporting chat…")}><FileDown /> Export chat</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setConfirm({ kind: "clear", chat: active })}><Eraser /> Clear chat</DropdownMenuItem>
+                  {active.group ? (
+                    <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ kind: "exit", chat: active })}><LogOut /> Exit group</DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ kind: "block", chat: active })}><Ban /> Block</DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </ChatHeaderActions>
           </ChatHeader>
 
@@ -995,6 +1155,8 @@ export function ChatApp() {
                   className="h-[352px]"
                   packs={stickerPacks}
                   favorites={stickerPacks[0].stickers.slice(0, 2)}
+                  onCopy={() => toast("Sticker image copied")}
+                  onStoreSearch={(q) => toast(`Searching the sticker store for “${q}”`)}
                   onCreate={() => toast("Sticker maker would open here")}
                   onSelect={(s) => send({ kind: "sticker", src: s.src })}
                 />
@@ -1295,6 +1457,8 @@ export function ChatApp() {
               e.preventDefault()
               if (lockCode === "1234") {
                 setLockCode(null)
+                /* WAWebChatContextMenuItemUnlock: unlocking moves locked chats back to the list */
+                setChats((cs) => cs.map((c) => ({ ...c, locked: false })))
                 toast("Chat unlocked")
               } else setLockError(true)
             }}
@@ -1312,9 +1476,229 @@ export function ChatApp() {
             />
             {lockError && <p className="text-sm text-wa-negative-emphasized">That&apos;s not the right secret code. Try again.</p>}
             <DialogFooter className="pt-2">
-              <Button type="submit" disabled={!lockCode}>Unlock</Button>
+              <Button type="submit" disabled={!lockCode}>Unlock chat</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={confirm !== null}
+        onOpenChange={(o) => {
+          if (!o) setConfirm(null)
+          setReportToo(false)
+        }}
+      >
+        <DialogContent className="sm:max-w-[440px]">
+          {confirm?.kind === "block" && (
+            /* WAWebBlockContactDialogV2 */
+            <>
+              <DialogHeader>
+                <DialogTitle>Block {confirm.chat.name}?</DialogTitle>
+                <DialogDescription>This person won&apos;t be able to message or call you. They won&apos;t know you blocked or reported them.</DialogDescription>
+              </DialogHeader>
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <Checkbox checked={reportToo} onCheckedChange={(v) => setReportToo(!!v)} />
+                <span>
+                  Report to WhatsApp
+                  {reportToo && <span className="block text-muted-foreground">The last 5 messages from this user will be sent to WhatsApp.</span>}
+                </span>
+              </label>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    updateChat(confirm.chat.id, { blocked: true })
+                    toast(`${confirm.chat.name} blocked`)
+                    setConfirm(null)
+                  }}
+                >
+                  Block
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "clear" && (
+            /* WAWebClearChatPopup */
+            <>
+              <DialogHeader>
+                <DialogTitle>Clear this chat?</DialogTitle>
+                <DialogDescription>This chat will be empty but will remain in your chat list.</DialogDescription>
+              </DialogHeader>
+              <label className="flex cursor-pointer items-center gap-3 text-sm">
+                <Checkbox checked={keepStarred} onCheckedChange={(v) => setKeepStarred(!!v)} />
+                Keep starred messages
+              </label>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (confirm.chat.id === active.id) setMessages([])
+                    updateChat(confirm.chat.id, { preview: "" })
+                    setConfirm(null)
+                  }}
+                >
+                  Clear chat
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "exit" && (
+            /* WAWebLeaveAndReportGroupModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>Exit group: “{confirm.chat.name}”?</DialogTitle>
+                <DialogDescription>Only admins are notified when you leave a group.</DialogDescription>
+              </DialogHeader>
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <Checkbox checked={reportToo} onCheckedChange={(v) => setReportToo(!!v)} />
+                <span>
+                  Report to WhatsApp
+                  {reportToo && <span className="block text-muted-foreground">The last 5 messages in this chat will be sent to WhatsApp. No one in the group will know about this report.</span>}
+                </span>
+              </label>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button variant="destructive" onClick={() => setConfirm({ kind: "deleteGroup", chat: confirm.chat })}>
+                  {reportToo ? "Report and exit" : "Exit and delete for me"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "deleteGroup" && (
+            /* WAWebExitAndDeleteGroupDialogV2 */
+            <>
+              <DialogHeader>
+                <DialogTitle>Delete “{confirm.chat.name}” group?</DialogTitle>
+                <DialogDescription>Deleting this group will not delete any downloaded content from your device.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (confirm.chat.call) {
+                      // Leaving fails while you are in the group's ongoing call.
+                      toast.error("Couldn't leave group. Please try again.")
+                      return setConfirm(null)
+                    }
+                    setChats((cs) => cs.filter((c) => c.id !== confirm.chat.id))
+                    setConfirm(null)
+                  }}
+                >
+                  Delete group for me
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "pinLimit" && (
+            /* WAWebChatContextMenuItemPin */
+            <>
+              <DialogHeader>
+                <DialogTitle>Pin chat</DialogTitle>
+                <DialogDescription>Some of your pinned chats can&apos;t be seen on this device. To pin a different chat, unpin all chats first.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    setChats((cs) => cs.map((c) => ({ ...c, pinned: false })))
+                    setConfirm(null)
+                  }}
+                >
+                  Unpin all
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "markAll" && (
+            /* WAWebMarkAllChatsAsReadChatlistHeaderDropdownItem */
+            <>
+              <DialogHeader>
+                <DialogTitle>Mark all chats as read?</DialogTitle>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    setChats((cs) => cs.map((c) => ({ ...c, unread: undefined })))
+                    setConfirm(null)
+                  }}
+                >
+                  Mark all as read
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "lockApp" && (
+            /* WAWebScreenLockChatlistHeaderDropdownItem */
+            <>
+              <DialogHeader>
+                <DialogTitle>Lock app?</DialogTitle>
+                <DialogDescription>Some of your messages are still sending.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    setConfirm(null)
+                    toast("App lock: WhatsApp locked")
+                  }}
+                >
+                  Lock
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {(confirm?.kind === "clearSelected" || confirm?.kind === "deleteSelected") && (
+            <>
+              <DialogHeader>
+                <DialogTitle>{confirm.kind === "clearSelected" ? "Clear selected chats" : "Delete selected chats"}?</DialogTitle>
+                {confirm.kind === "clearSelected" && <DialogDescription>This chat will be empty but will remain in your chat list.</DialogDescription>}
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    const ids = selecting ?? []
+                    if (confirm.kind === "clearSelected") setChats((cs) => cs.map((c) => (ids.includes(c.id) ? { ...c, preview: "" } : c)))
+                    else setChats((cs) => cs.filter((c) => !ids.includes(c.id)))
+                    setSelecting(null)
+                    setConfirm(null)
+                  }}
+                >
+                  {confirm.kind === "clearSelected" ? "Clear chat" : "Delete chat"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebLabelEditInput: new / edit list */}
+      <Dialog open={listEdit !== null} onOpenChange={(o) => !o && setListEdit(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>{listEdit?.id ? "Edit list" : "New list"}</DialogTitle>
+          </DialogHeader>
+          <Input aria-label="List name" placeholder="List name" value={listEdit?.name ?? ""} onChange={(e) => setListEdit((l) => l && { ...l, name: e.target.value })} />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!listEdit?.name.trim()}
+              onClick={() => {
+                const l = listEdit!
+                if (l.id) setLists((ls) => ls.map((x) => (x.id === l.id ? { ...x, name: l.name.trim() } : x)))
+                else setLists((ls) => [...ls, { id: `l${Date.now()}`, name: l.name.trim(), chatIds: [] }])
+                toast(l.id ? "List saved" : "List created")
+                setListEdit(null)
+              }}
+            >
+              Save
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={unmuteAsk} onOpenChange={setUnmuteAsk}>
@@ -1461,6 +1845,24 @@ function MessageMenu({
           <Copy /> Copy
         </Item>
       )}
+      {message.kind === "sticker" && (
+        /* WAWebMessageGroupedSticker / WAWebMediaStickerPack sticker options */
+        <>
+          <Item
+            onSelect={() =>
+              message.from === "me"
+                ? toast("Added to Favorites")
+                : /* WAWebShowExternalStickerFavoriteErrorToast: received stickers from other apps */
+                  toast.error("Couldn't add this sticker to favorites. Please try again.")
+            }
+          >
+            <Star /> Add to Favorites
+          </Item>
+          <Item onSelect={() => toast("Sticker image copied")}><Copy /> Copy sticker image</Item>
+          <Item onSelect={() => toast("Sticker pack would open here")}><Package /> View sticker pack</Item>
+        </>
+      )}
+      {message.from !== "me" && <Item onSelect={() => toast("Private reply to " + message.from)}><Reply /> Reply privately</Item>}
       <Item onSelect={() => toast("Forward dialog would open here")}><Forward /> Forward</Item>
       <Item onSelect={() => toast("Message pinned")}><Pin /> Pin</Item>
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
@@ -1472,6 +1874,7 @@ function MessageMenu({
 
 function ReactButton({ onPick }: { onPick: (emoji: string) => void }) {
   const [open, setOpen] = React.useState(false)
+  const [full, setFull] = React.useState(false)
   return (
     <div className="relative shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 has-[[aria-expanded=true]]:opacity-100">
       <button
@@ -1492,8 +1895,26 @@ function ReactButton({ onPick }: { onPick: (emoji: string) => void }) {
               onPick(e)
               setOpen(false)
             }}
-            onMore={() => setOpen(false)}
+            onMore={() => {
+              setOpen(false)
+              setFull(true)
+            }}
           />
+        </>
+      )}
+      {full && (
+        <>
+          <div className="fixed inset-0 z-20" onClick={() => setFull(false)} />
+          <div className="absolute bottom-full left-1/2 z-30 mb-2 w-[340px] -translate-x-1/2 overflow-hidden rounded-2xl bg-popover shadow-wa-menu">
+            <EmojiPicker
+              variant="reaction"
+              className="h-[320px]"
+              onSelect={(e) => {
+                onPick(e)
+                setFull(false)
+              }}
+            />
+          </div>
         </>
       )}
     </div>

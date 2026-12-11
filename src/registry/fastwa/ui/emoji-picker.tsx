@@ -106,18 +106,22 @@ const readKey = (key: string) => {
   }
 }
 const EMPTY: string[] = []
-let recentCache: { raw: string | null; value: string[] } = { raw: null, value: EMPTY }
-function readRecent(): string[] {
-  const raw = readKey(RECENT_KEY)
-  if (raw !== recentCache.raw) {
+const REACTION_RECENT_KEY = "fastwa:reaction-recent"
+const recentCache: Record<string, { raw: string | null; value: string[] }> = {}
+function readRecentKey(key: string): string[] {
+  const raw = readKey(key)
+  const c = recentCache[key]
+  if (!c || raw !== c.raw) {
     let value = EMPTY
     try {
       value = raw ? JSON.parse(raw) : EMPTY
     } catch {}
-    recentCache = { raw, value }
+    recentCache[key] = { raw, value }
   }
-  return recentCache.value
+  return recentCache[key].value
 }
+const readRecent = () => readRecentKey(RECENT_KEY)
+const readReactionRecent = () => readRecentKey(REACTION_RECENT_KEY)
 const readTone = () => (Number(readKey(SKIN_KEY)) || 0) as SkinTone
 
 function withSkin(e: EmojiData, tone: SkinTone) {
@@ -140,11 +144,17 @@ function EmojiPicker({
   dataUrl = DEFAULT_DATA_URL,
   columns,
   maxRecent = 27,
-  searchPlaceholder = "Search emoji",
+  variant = "default",
+  searchPlaceholder = variant === "reaction" ? "Search reaction" : "Search emoji",
   showSearch = true,
   imageUrl,
   ...props
 }: Omit<React.ComponentProps<"div">, "onSelect"> & {
+  /**
+   * "reaction" is the full reaction picker (WAWebEmojiPanelContent with
+   * "Search reaction" and a separate "Recent reactions" section).
+   */
+  variant?: "default" | "reaction"
   onSelect?: (emoji: string, data: EmojiData) => void
   /** Pass the data yourself to avoid the network request. */
   data?: EmojiData[]
@@ -165,7 +175,8 @@ function EmojiPicker({
   const emojis = data ?? fetched
   const [error, setError] = React.useState(false)
   const [query, setQuery] = React.useState("")
-  const recent = React.useSyncExternalStore(subscribeStore, readRecent, () => EMPTY)
+  const recentKey = variant === "reaction" ? REACTION_RECENT_KEY : RECENT_KEY
+  const recent = React.useSyncExternalStore(subscribeStore, variant === "reaction" ? readReactionRecent : readRecent, () => EMPTY)
   const tone = React.useSyncExternalStore(subscribeStore, readTone, () => 0 as SkinTone)
   const [toneOpen, setToneOpen] = React.useState(false)
   const [activeCat, setActiveCat] = React.useState<string>("smileys")
@@ -193,12 +204,13 @@ function EmojiPicker({
     if (!emojis) return []
     return CATEGORIES.map((c) => ({
       ...c,
+      label: c.id === "recent" && variant === "reaction" ? "Recent reactions" : c.label,
       items:
         c.id === "recent"
           ? recent.map((h) => byHex.get(h)).filter(Boolean) as EmojiData[]
           : emojis.filter((e) => (c.groups as readonly number[]).includes(e.group!)),
     })).filter((s) => s.items.length > 0)
-  }, [emojis, recent, byHex])
+  }, [emojis, recent, byHex, variant])
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -210,7 +222,7 @@ function EmojiPicker({
 
   const pick = (e: EmojiData) => {
     const next = [e.hexcode, ...recent.filter((h) => h !== e.hexcode)].slice(0, maxRecent)
-    writeStore(RECENT_KEY, JSON.stringify(next))
+    writeStore(recentKey, JSON.stringify(next))
     onSelect?.(withSkin(e, tone), e)
   }
 
@@ -299,7 +311,7 @@ function EmojiPicker({
               type="button"
               role="tab"
               aria-selected={active}
-              aria-label={c.label}
+              aria-label={c.id === "recent" && variant === "reaction" ? "Recent reactions" : c.label}
               title={c.label}
               onClick={() => jump(c.id)}
               className={cn(

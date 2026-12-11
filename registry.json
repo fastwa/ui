@@ -977,13 +977,16 @@
       "name": "sticker-picker",
       "type": "registry:ui",
       "title": "Sticker Picker",
-      "description": "Sticker packs picker and sticker message.",
+      "description": "Sticker picker (recent, favorites, packs, categories, sticker menu, details and pack info) and sticker message.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/button",
+        "@fastwa/context-menu",
+        "@fastwa/dialog"
       ],
       "files": [
         {

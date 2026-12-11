@@ -75,7 +75,7 @@ const items = [
     ],
   }),
   ui("emoji-picker", "Emoji Picker", "Emoji picker with categories, search, recents and skin tones (emojibase data); renders sprite sheets when wrapped in EmojiSpriteProvider.", ["lucide-react"], [`${NS}/emoji`]),
-  ui("sticker-picker", "Sticker Picker", "Sticker packs picker and sticker message.", ["lucide-react"]),
+  ui("sticker-picker", "Sticker Picker", "Sticker picker (recent, favorites, packs, categories, sticker menu, details and pack info) and sticker message.", ["lucide-react"], [`${NS}/button`, `${NS}/context-menu`, `${NS}/dialog`]),
   ui("gif-picker", "GIF Picker", "GIF search with suggestion chips and masonry grid.", ["lucide-react"]),
   ui("expression-panel", "Expression Panel", "Emoji / GIF / Stickers tray above the composer.", ["lucide-react"]),
   ui("reaction-picker", "Reaction Picker", "Quick reaction bar, hover trigger and who-reacted pane.", ["lucide-react"], [`${NS}/emoji`]),
