@@ -1,0 +1,292 @@
+"use client"
+
+import * as React from "react"
+import { ChevronRight, LogOut, Megaphone, Pin, Plus, Share2, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
+
+import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
+import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
+import { Button } from "@/registry/fastwa/ui/button"
+import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
+import {
+  List,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemTitle,
+  ListItemTrailing,
+  ListSection,
+} from "@/registry/fastwa/ui/list"
+import { Separator } from "@/registry/fastwa/ui/separator"
+import { Toaster, toast } from "@/registry/fastwa/ui/toast"
+
+type Group = {
+  id: string
+  name: string
+  members: number
+  joined: boolean
+  preview?: string
+  time?: string
+  /** Unjoined groups: open (Join), approval needed, or invite-only. */
+  access?: "open" | "request" | "invite"
+  requested?: boolean
+  recent?: boolean
+}
+type Community = {
+  id: string
+  name: string
+  initials: string
+  color: "green" | "purple" | "orange" | "cobalt"
+  description: string
+  announcements: { preview: string; time: string; unread?: number }
+  groups: Group[]
+}
+
+const COMMUNITIES: Community[] = [
+  {
+    id: "c1",
+    name: "Comunidade do Bairro",
+    initials: "CB",
+    color: "green",
+    description: "Avisos, eventos e grupos dos moradores.",
+    announcements: { preview: "Feira no sábado às 8h 🥕", time: "09:30", unread: 2 },
+    groups: [
+      { id: "g1", name: "Caronas", members: 48, joined: true, preview: "Alguém indo pro centro?", time: "08:12" },
+      { id: "g2", name: "Pets", members: 112, joined: true, preview: "📷 Foto", time: "Ontem" },
+      { id: "g3", name: "Hortas", members: 31, joined: false, access: "request", recent: true },
+      { id: "g4", name: "Esportes", members: 64, joined: false },
+      { id: "g4b", name: "Conselho", members: 9, joined: false, access: "invite" },
+    ],
+  },
+  {
+    id: "c2",
+    name: "Fastwa Devs",
+    initials: "FD",
+    color: "purple",
+    description: "Comunidade de quem constrói com o kit.",
+    announcements: { preview: "Registry atualizado: 63 itens", time: "Ontem" },
+    groups: [
+      { id: "g5", name: "Ajuda", members: 220, joined: true, preview: "Como instalo o tema?", time: "Ontem" },
+      { id: "g6", name: "Showcase", members: 96, joined: false },
+    ],
+  },
+]
+
+function CommunityAvatar({ c, size = "md" }: { c: Community; size?: "md" | "lg" }) {
+  return (
+    <Avatar size={size} shape="square">
+      <AvatarFallback color={c.color}>{c.initials}</AvatarFallback>
+    </Avatar>
+  )
+}
+
+function GroupAvatar({ size = "default" }: { size?: "default" | "md" }) {
+  return (
+    <Avatar size={size}>
+      <AvatarFallback color="gray"><Users className="size-5" /></AvatarFallback>
+    </Avatar>
+  )
+}
+
+/**
+ * Communities tab: community cards with the announcements group and
+ * joined groups, plus the community home with "Groups you're in" and
+ * "Groups you can join".
+ */
+export function CommunitiesApp() {
+  const [communities, setCommunities] = React.useState(COMMUNITIES)
+  const [activeId, setActiveId] = React.useState<string | null>("c1")
+  const active = communities.find((c) => c.id === activeId)
+
+  const join = (cid: string, gid: string) => {
+    setCommunities((cs) =>
+      cs.map((c) =>
+        c.id !== cid ? c : { ...c, groups: c.groups.map((g) => (g.id === gid ? { ...g, joined: true, members: g.members + 1 } : g)) }
+      )
+    )
+    toast("You joined the group")
+  }
+  const request = (cid: string, gid: string) => {
+    setCommunities((cs) =>
+      cs.map((c) => (c.id !== cid ? c : { ...c, groups: c.groups.map((g) => (g.id === gid ? { ...g, requested: true } : g)) }))
+    )
+    toast("Request sent to community admins")
+  }
+
+  return (
+    <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
+      <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
+        <div className="flex h-16 shrink-0 items-center px-5">
+          <PanelTitle>Communities</PanelTitle>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+          <List>
+            <ListItem onClick={() => toast("New community flow would open here")} className="py-3">
+              <span className="relative">
+                <Avatar size="md" shape="square">
+                  <AvatarFallback color="gray"><UsersRound className="size-6" /></AvatarFallback>
+                </Avatar>
+                <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground">
+                  <Plus className="size-3 stroke-[3]" />
+                </span>
+              </span>
+              <ListItemContent><ListItemTitle>New community</ListItemTitle></ListItemContent>
+            </ListItem>
+          </List>
+          {communities.map((c) => (
+            <React.Fragment key={c.id}>
+              <Separator className="my-2 h-2 bg-wa-wash" />
+              <List>
+                <ListItem onClick={() => setActiveId(c.id)} className={c.id === activeId ? "bg-wa-highlight" : undefined}>
+                  <CommunityAvatar c={c} />
+                  <ListItemContent><ListItemTitle className="text-[17px] font-medium">{c.name}</ListItemTitle></ListItemContent>
+                </ListItem>
+                <ListItem onClick={() => toast("Open announcements")}>
+                  <Avatar shape="square" className="ml-1.5">
+                    <AvatarFallback color={c.color}><Megaphone className="size-5" /></AvatarFallback>
+                  </Avatar>
+                  <ListItemContent>
+                    <ListItemTitle className="flex items-center justify-between gap-2">
+                      Announcements
+                      <span className={c.announcements.unread ? "text-xs text-primary" : "text-xs text-muted-foreground"}>{c.announcements.time}</span>
+                    </ListItemTitle>
+                    <ListItemDescription className="flex items-center justify-between gap-2">
+                      <span className="truncate">{c.announcements.preview}</span>
+                      {c.announcements.unread && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+                          {c.announcements.unread}
+                        </span>
+                      )}
+                    </ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+                {c.groups.filter((g) => g.joined).map((g) => (
+                  <ListItem key={g.id} onClick={() => toast(`Open ${g.name}`)}>
+                    <span className="ml-1.5"><GroupAvatar /></span>
+                    <ListItemContent>
+                      <ListItemTitle className="flex items-center justify-between gap-2">
+                        {g.name}
+                        <span className="text-xs text-muted-foreground">{g.time}</span>
+                      </ListItemTitle>
+                      <ListItemDescription>{g.preview}</ListItemDescription>
+                    </ListItemContent>
+                  </ListItem>
+                ))}
+                <ListItem onClick={() => setActiveId(c.id)} className="text-muted-foreground">
+                  <ChevronRight className="ml-3 size-5" />
+                  <ListItemContent><ListItemTitle className="text-muted-foreground">View all</ListItemTitle></ListItemContent>
+                </ListItem>
+              </List>
+            </React.Fragment>
+          ))}
+        </div>
+      </aside>
+
+      <main className="min-w-0 flex-1 overflow-y-auto bg-wa-wash">
+        {active ? (
+          <div key={active.id} className="mx-auto flex max-w-[560px] flex-col gap-2 px-6 py-8 duration-200 animate-in fade-in-0">
+            {/* WAWebCommunityHomeTopCard */}
+            <div className="flex flex-col items-center rounded-2xl bg-background px-6 pt-8 pb-5 text-center">
+              <Avatar size="xl" shape="square" className="size-[120px] text-4xl">
+                <AvatarFallback color={active.color}>{active.initials}</AvatarFallback>
+              </Avatar>
+              <h2 className="mt-3 mb-1.5 text-2xl break-words">{active.name}</h2>
+              <p className="text-sm text-muted-foreground">Community · {active.groups.length + 1} groups</p>
+              <ActionTileGroup className="mt-5">
+                <ActionTile icon={<UserPlus />} label="Add members" onClick={() => toast("Add members flow would open here")} />
+                <ActionTile icon={<Plus />} label="Add groups" onClick={() => toast("Add groups flow would open here")} />
+                <ActionTile icon={<Share2 />} label="Invite" onClick={() => toast("Invite link copied")} />
+              </ActionTileGroup>
+            </div>
+            {/* WAWebCommunityHomeDescriptionSection */}
+            <div className="rounded-2xl bg-background px-6 py-4 text-sm">
+              {active.description || (
+                <span className="text-muted-foreground">What&apos;s this community for? It&apos;s helpful to add rules for your members.</span>
+              )}
+            </div>
+            {/* WAWebCommunityHomeJoinedSubgroups */}
+            <div className="rounded-2xl bg-background py-2">
+              <List>
+                <ListSection title="Groups you're in">
+                  <ListItem onClick={() => toast("Open announcements")}>
+                    <Avatar shape="square"><AvatarFallback color={active.color}><Megaphone /></AvatarFallback></Avatar>
+                    <ListItemContent>
+                      <ListItemTitle>Announcements</ListItemTitle>
+                      <ListItemDescription>{active.announcements.preview}</ListItemDescription>
+                    </ListItemContent>
+                    <ListItemTrailing chevron />
+                  </ListItem>
+                  {active.groups.filter((g) => g.joined).map((g) => (
+                    <ListItem key={g.id} onClick={() => toast(`Open ${g.name}`)}>
+                      <GroupAvatar />
+                      <ListItemContent>
+                        <ListItemTitle>{g.name}</ListItemTitle>
+                        <ListItemDescription>{g.members} members</ListItemDescription>
+                      </ListItemContent>
+                      <ListItemTrailing chevron />
+                    </ListItem>
+                  ))}
+                </ListSection>
+              </List>
+            </div>
+            {/* WAWebCommunityHomeUnjoinedSubgroups */}
+            {active.groups.some((g) => !g.joined) && (
+              <div className="rounded-2xl bg-background py-2">
+                <List>
+                  <ListSection title="Groups you can join">
+                    {active.groups.filter((g) => !g.joined).map((g) => (
+                      <ListItem key={g.id} interactive={false} className="min-h-[65px]">
+                        <GroupAvatar />
+                        <ListItemContent>
+                          <ListItemTitle className="flex items-center gap-1">
+                            {g.name}
+                            {g.recent && <Pin className="size-3.5 text-muted-foreground" aria-label="Recently added" />}
+                          </ListItemTitle>
+                          <ListItemDescription>
+                            {g.recent ? "Recently added" : `${g.members} members`}
+                          </ListItemDescription>
+                        </ListItemContent>
+                        <ListItemTrailing>
+                          {g.access === "invite" ? (
+                            <span className="text-sm text-muted-foreground">Invite required</span>
+                          ) : g.access === "request" ? (
+                            g.requested ? (
+                              <span className="text-sm text-muted-foreground">Request sent</span>
+                            ) : (
+                              <Button size="sm" variant="tonal" onClick={() => request(active.id, g.id)}>Request to join</Button>
+                            )
+                          ) : (
+                            <Button size="sm" variant="tonal" onClick={() => join(active.id, g.id)}>Join</Button>
+                          )}
+                        </ListItemTrailing>
+                      </ListItem>
+                    ))}
+                  </ListSection>
+                </List>
+              </div>
+            )}
+            {/* WAWebCommunityHomeActionsSection */}
+            <div className="rounded-2xl bg-background py-2">
+              <List>
+                <ListItem onClick={() => toast("Exit community confirmation would open here")} className="text-destructive">
+                  <LogOut className="mx-2 size-6" />
+                  <ListItemContent><ListItemTitle className="text-destructive">Exit community</ListItemTitle></ListItemContent>
+                </ListItem>
+                <ListItem onClick={() => toast("Report community dialog would open here")} className="text-destructive">
+                  <ThumbsDown className="mx-2 size-6" />
+                  <ListItemContent><ListItemTitle className="text-destructive">Report community</ListItemTitle></ListItemContent>
+                </ListItem>
+              </List>
+            </div>
+          </div>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+            <UsersRound className="size-16 text-muted-foreground" />
+            <h2 className="text-[32px] leading-10 font-light">Create communities</h2>
+            <p className="max-w-[420px] text-sm text-muted-foreground">Bring members together in topic-based groups.</p>
+          </div>
+        )}
+      </main>
+      <Toaster />
+    </div>
+  )
+}
