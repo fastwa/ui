@@ -66,6 +66,7 @@ export function StatusApp() {
   /** WAWebStatusLastPostPreview: posting state of My status. */
   const [posting, setPosting] = React.useState<"idle" | "sending" | "posted">("idle")
   const [privacy, setPrivacy] = React.useState<null | string>(null)
+  const [e2e, setE2e] = React.useState(false)
   const [audience, setAudience] = React.useState("My contacts")
 
   const recent = contacts.filter((c) => seen[c.id] < c.updates.length)
@@ -142,9 +143,26 @@ export function StatusApp() {
         <p className="max-w-[420px] text-sm text-muted-foreground">
           Share photos, videos and text that disappear after 24 hours.
         </p>
-        <p className="mt-8 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <button type="button" onClick={() => setE2e(true)} className="mt-8 flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <Lock className="size-3" /> Your statuses are end-to-end encrypted
-        </p>
+        </button>
+        {/* WAWebE2EInfoModalV2 */}
+        <Dialog open={e2e} onOpenChange={setE2e}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>Your status and chats are private</DialogTitle>
+              <DialogDescription>
+                End-to-end encryption keeps your statuses and personal messages between you and the people you choose. Not even WhatsApp can see them. This includes your:
+              </DialogDescription>
+            </DialogHeader>
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+              <li>Status updates</li>
+              <li>Text and voice messages</li>
+              <li>Photos, videos and documents</li>
+            </ul>
+            <DialogFooter><DialogClose asChild><Button>OK</Button></DialogClose></DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
 
       {current && (

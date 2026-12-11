@@ -4,11 +4,11 @@ Every `*.react` module in the capture outside calls, communities and settings (s
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 265 |
+| Ported (module cited in kit source) | 309 |
 | Equivalent in kit (reviewed one by one) | 20 |
-| Area covered by a kit component (matched by name; **not verified module by module**) | 511 |
+| Area covered by a kit component (matched by name; **not verified module by module**) | 517 |
 | Not ported | 0 |
-| Mapped to an area but with source strings missing from the kit | 50 |
+| Mapped to an area but with source strings missing from the kit | 0 |
 | No own UI: primitives, layout, icons, hooks, handlers, infra | 225 |
 | Out of scope: Business, payments, Channels, AI, login/pairing, third-party logos | 587 |
 
@@ -24,61 +24,12 @@ None.
 
 Modules whose visible copy (fbt strings in the capture) is not found anywhere in the kit source: the state they render is not ported yet.
 
-- [ ] `WAWebAddFavoriteButton` (primitives (button/badge/checkbox/...)): "Add favorite"
-- [ ] `WAWebCAPIGroupAboutModal` (contact-picker.tsx): "About your messages with this group"
-- [ ] `WAWebCagEventsAwarenessBanner` (system-message.tsx / alert-banner.tsx / toast.tsx): "Create events in announcement groups."
-- [ ] `WAWebChatArchivedEntryPoint` (chat-list.tsx): "@ message"
-- [ ] `WAWebChatCellV2` (chat-list.tsx): "Open chat context menu"
-- [ ] `WAWebChatContact` (contact-picker.tsx): "Your account is restricted"
-- [ ] `WAWebChatHeaderTextStatusBubble` (status.tsx): "Quote text status"
-- [ ] `WAWebChatListFiltersDynamic` (chat-list.tsx): "Assigned to you"
-- [ ] `WAWebChatListSearch` (chat-search.tsx / search-input.tsx): "Assigned to you" / "Chat filters menu" / "Non-contacts" / "Search chats assigned to you"
-- [ ] `WAWebChatlistPanelFunctionalLegacy` (chat-list.tsx): "Searching for organization members"
-- [ ] `WAWebChatstateInfo` (chat-header.tsx / typing-indicator.tsx): "Loading…"
-- [ ] `WAWebCheckmarkInfoModal` (dialog.tsx): "Learn more about verified accounts" / "WhatsApp's parent company Meta has verified this account based on their activity and information or documents they provide."
-- [ ] `WAWebContactInfoLinkedSocialAccounts` (message-attachments.tsx (link preview)): "Facebook" / "Facebook and Instagram usernames can only be edited from the app on your phone." / "Instagram"
-- [ ] `WAWebDefaultEphemeralityDrawer` (side-panel.tsx): "Start new chats with disappearing messages" / "by selecting them"
-- [ ] `WAWebDetailImage` (message-media.tsx / message-attachments.tsx): "Profile picture, text status emoji set"
-- [ ] `WAWebDrawerItem` (side-panel.tsx): "Disabled drawer item"
-- [ ] `WAWebE2EInfoModal` (system-message.tsx / alert-banner.tsx / toast.tsx): "End-to-end encryption keeps personal messages that you send to yourself private. Not even WhatsApp can read or listen to them." / "Messages you send to this group are secured with end-to-end encryption, which means WhatsApp and third parties can't read them." / "We'll never ask you for your personal information." / "WhatsApp secures your conversations with end-to-end encryption."
-- [ ] `WAWebE2EInfoModalV2` (system-message.tsx / alert-banner.tsx / toast.tsx): "End-to-end encryption keeps your statuses and personal messages between you and the people you choose. Not even WhatsApp can see them. This includes your:" / "Your status and chats are private"
-- [ ] `WAWebEphemeralAfterReadKicNux` (system-message.tsx / alert-banner.tsx / toast.tsx): "Unread messages will disappear after 24 hours."
-- [ ] `WAWebEphemeralNux` (system-message.tsx / alert-banner.tsx / toast.tsx): "Get started with disappearing messages" / "This setting does not affect your existing chats or any messages already saved to your device. Remember, people may find other ways to save messages." / "This setting doesn't affect your existing chats or any messages already saved to your device. Remember, people may find other ways to save messages."
-- [ ] `WAWebEventsDrawerEventCell` (chat-list.tsx): "Not responded"
-- [ ] `WAWebGroupLinkResetConfirmationModal` (message-attachments.tsx (link preview)): "People won't be able to use the current group link to join this group."
-- [ ] `WAWebGroupsModal` (contact-picker.tsx): "No groups found" / "Search groups"
-- [ ] `WAWebInactiveTabConflict` (primitives (button/badge/checkbox/...)): "Use here" / "WhatsApp is open in another window. Click "Use here" to use WhatsApp in this window."
-- [ ] `WAWebJumpToButtons` (primitives (button/badge/checkbox/...)): "View cart"
-- [ ] `WAWebLoadingScreen` (primitives (button/badge/checkbox/...)): "Don't close this window. Your messages are downloading." / "Organizing messages"
-- [ ] `WAWebLogoutLoadingScreen` (primitives (button/badge/checkbox/...)): "Don't close this window" / "Logging out"
-- [ ] `WAWebMessageMultiVcard` (message-bubble.tsx): "Couldn't load contact information. Please try again later."
-- [ ] `WAWebMessagePicture` (message-bubble.tsx): "Open picture"
-- [ ] `WAWebMessageText` (message-bubble.tsx): "View event"
-- [ ] `WAWebMultiSelectDdm` (contact-picker.tsx): "You can't edit group settings"
-- [ ] `WAWebNativeAppDownloadButton` (primitives (button/badge/checkbox/...)): "Get the app"
-- [ ] `WAWebNativeContactsNuxPopup` (system-message.tsx / alert-banner.tsx / toast.tsx): "Manage contacts from web"
-- [ ] `WAWebOutContactSmsInviteConfirmModal` (contact-picker.tsx): "Invite via SMS" / "Send SMS invites?"
-- [ ] `WAWebPDFNErrorModals` (dialog.tsx): "Couldn't load this page"
-- [ ] `WAWebPsaBlockContactPopup` (contact-picker.tsx): "WhatsApp won't be able to send you messages about new features or tips from this account." / "You may still receive messages with important information about your account or WhatsApp services."
-- [ ] `WAWebQuotedMsgContent` (reply-preview.tsx): "Payment message • Amount unavailable"
-- [ ] `WAWebRemoveLinkJoinedMembersModal` (message-attachments.tsx (link preview)): "Remove members" / "These members joined using a group link."
-- [ ] `WAWebSendLinkButton` (message-attachments.tsx (link preview)): "Send link via WhatsApp"
-- [ ] `WAWebSharableEventLinkDialogs` (message-attachments.tsx (link preview)): "Event not available" / "Loading event…" / "Something went wrong. Please try again." / "This event may have been deleted or is no longer available."
-- [ ] `WAWebSharableEventNavBarItem` (nav-rail.tsx): "Updates in Events"
-- [ ] `WAWebSmsRegistrationConfirmation` (dialog.tsx): "Contact WhatsApp" / "Link device" / "Need help?" / "Register on your phone"
-- [ ] `WAWebSmsRegistrationPhoneNumberInput` (primitives (button/badge/checkbox/...)): "Enter your phone number"
-- [ ] `WAWebSmsRegistrationSubtitle` (chat-header.tsx / typing-indicator.tsx): "We'll send an SMS to your phone, where you can download WhatsApp and register your account."
-- [ ] `WAWebSubgroupSwitcherButton` (primitives (button/badge/checkbox/...)): "Subgroup switcher"
-- [ ] `WAWebTosGatedModal` (dialog.tsx): "WhatsApp's terms and privacy policy update"
-- [ ] `WAWebUnjoinedGroupsModal` (contact-picker.tsx): "No groups found"
-- [ ] `WAWebUpcomingEventCell` (chat-list.tsx): "Not responded"
-- [ ] `WAWebUserSubtitle` (chat-header.tsx / typing-indicator.tsx): "Official Meta account" / "Official WhatsApp account" / "click here for contact info"
-- [ ] `WAWebWebSearchPopup` (chat-search.tsx / search-input.tsx): "Couldn't search the web. Check your computer's internet connection and try again." / "Search web" / "Would you like to search this on the web? This will upload the message to Google."
 
 ## Ported
 
 - [x] `BaseTooltip`
 - [x] `WAWebAccountTakeOverBanner`
+- [x] `WAWebAddFavoriteButton`
 - [x] `WAWebAddToListModal`
 - [x] `WAWebAfterReadDurationPopup`
 - [x] `WAWebAfterReadNux`
@@ -94,9 +45,13 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebBlockContactDialogV2`
 - [x] `WAWebBlockedDrawer`
 - [x] `WAWebBrigadingButterBar`
+- [x] `WAWebCAPIGroupAboutModal`
+- [x] `WAWebCagEventsAwarenessBanner`
 - [x] `WAWebChat`
 - [x] `WAWebChatButterbar`
 - [x] `WAWebChatCell`
+- [x] `WAWebChatCellV2`
+- [x] `WAWebChatContact`
 - [x] `WAWebChatContextMenuItemEditList`
 - [x] `WAWebChatContextMenuItemPin`
 - [x] `WAWebChatContextMenuItemUnlock`
@@ -106,7 +61,9 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebChatLastMsg`
 - [x] `WAWebChatListFilterListsDropdown`
 - [x] `WAWebChatListFilters`
+- [x] `WAWebChatListFiltersDynamic`
 - [x] `WAWebChatListFiltersNewListButton`
+- [x] `WAWebChatListSearch`
 - [x] `WAWebChatLockArchivePopup`
 - [x] `WAWebChatLockCodeModal`
 - [x] `WAWebChatLockSetupCodeModal`
@@ -122,9 +79,13 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebChatThemeWallpaperGrid`
 - [x] `WAWebChatThemeWallpaperStep`
 - [x] `WAWebChatlistItem`
+- [x] `WAWebChatlistPanelFunctional`
+- [x] `WAWebChatlistPanelFunctionalLegacy`
 - [x] `WAWebChatlistResizeHandle`
+- [x] `WAWebChatstateInfo`
 - [x] `WAWebCheckBox`
 - [x] `WAWebCheckBoxRound`
+- [x] `WAWebCheckmarkInfoModal`
 - [x] `WAWebClearChatPopup`
 - [x] `WAWebClearSelectedChatsDropdownItem`
 - [x] `WAWebComposeBox`
@@ -133,6 +94,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebContactEditDrawer`
 - [x] `WAWebContactEditDrawerLayoutV2`
 - [x] `WAWebContactInfoCard`
+- [x] `WAWebContactInfoLinkedSocialAccounts`
 - [x] `WAWebContactMenuDropdown`
 - [x] `WAWebContactPhoneNumberField`
 - [x] `WAWebContactPhoneNumberFields`
@@ -145,12 +107,18 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebCountrySelect`
 - [x] `WAWebCountrySelectField`
 - [x] `WAWebCreateOrEditListDrawer`
+- [x] `WAWebDefaultEphemeralityDrawer`
 - [x] `WAWebDefenseModeLockedInterstitial`
 - [x] `WAWebDeleteChatDialogV2`
 - [x] `WAWebDeleteContactPopup`
 - [x] `WAWebDeleteMenuItem`
 - [x] `WAWebDeleteSelectedChatsDropdownItem`
+- [x] `WAWebDetailImage`
 - [x] `WAWebDragAndDrop`
+- [x] `WAWebDrawer`
+- [x] `WAWebDrawerItem`
+- [x] `WAWebE2EInfoModal`
+- [x] `WAWebE2EInfoModalV2`
 - [x] `WAWebEmoji`
 - [x] `WAWebEmojiPanel`
 - [x] `WAWebEmojiPanelContent`
@@ -158,6 +126,8 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebEmptyStateActionTile`
 - [x] `WAWebEmptyStateModule`
 - [x] `WAWebEphemeralKicNux`
+- [x] `WAWebEphemeralNux`
+- [x] `WAWebEventsDrawerEventCell`
 - [x] `WAWebEventsInChatDrawer`
 - [x] `WAWebEventsMessageComponent`
 - [x] `WAWebExistingGroupPermissionsContent`
@@ -177,15 +147,19 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebGroupInfoCreatedBySection`
 - [x] `WAWebGroupInfoIntegritySection`
 - [x] `WAWebGroupInfoSubjectInput`
+- [x] `WAWebGroupLinkResetConfirmationModal`
 - [x] `WAWebGroupMembershipFormJoinStep`
 - [x] `WAWebGroupMembershipFormPermissionsRow`
 - [x] `WAWebGroupMembershipFormPermissionsRowText`
 - [x] `WAWebGroupSafetyToolsModal`
+- [x] `WAWebGroupsModal`
 - [x] `WAWebGroupsV4InviteMsg`
 - [x] `WAWebGuidePopup`
 - [x] `WAWebHarmfulFileWarningModal`
 - [x] `WAWebHdMark`
 - [x] `WAWebHelpDrawer`
+- [x] `WAWebInactiveTabConflict`
+- [x] `WAWebJumpToButtons`
 - [x] `WAWebKicNux`
 - [x] `WAWebLabelEditInput`
 - [x] `WAWebLabels`
@@ -193,8 +167,10 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebLanguageDrawer`
 - [x] `WAWebLeaveAndReportGroupModal`
 - [x] `WAWebListChatListFilterRightClickMenu`
+- [x] `WAWebLoadingScreen`
 - [x] `WAWebLocaleManualUpdateButterbar`
 - [x] `WAWebLockedChatsDrawer`
+- [x] `WAWebLogoutLoadingScreen`
 - [x] `WAWebLogoutReasonBanner`
 - [x] `WAWebLongLinkPop`
 - [x] `WAWebManagedAccountBanner`
@@ -237,19 +213,24 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebMessageLiveLocation`
 - [x] `WAWebMessageMeta`
 - [x] `WAWebMessageMultiEmoji`
+- [x] `WAWebMessageMultiVcard`
 - [x] `WAWebMessageNotification`
 - [x] `WAWebMessageNotificationCallLog`
 - [x] `WAWebMessageQuarantined`
 - [x] `WAWebMessageStaticSingleEmoji`
+- [x] `WAWebMessageText`
 - [x] `WAWebMessageVcard`
 - [x] `WAWebMessageViewOnce`
 - [x] `WAWebMidDrawerEmptyState`
 - [x] `WAWebMixedMultiSelectBar`
 - [x] `WAWebMsgSendFailIcon`
 - [x] `WAWebMultiSelectChatList`
+- [x] `WAWebMultiSelectDdm`
 - [x] `WAWebMuteRow`
 - [x] `WAWebName`
 - [x] `WAWebNameGroupModal`
+- [x] `WAWebNativeAppDownloadButton`
+- [x] `WAWebNativeContactsNuxPopup`
 - [x] `WAWebNewChatMsgCappingSendFailIcon`
 - [x] `WAWebNewSubgroupSuggestionDrawer`
 - [x] `WAWebNonMemberGroupMsgBar`
@@ -258,6 +239,8 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebOfflineResumeProgressToastbar`
 - [x] `WAWebOutContactInviteConfirmDialog`
 - [x] `WAWebOutContactInviteFailureDialog`
+- [x] `WAWebOutContactSmsInviteConfirmModal`
+- [x] `WAWebPDFNErrorModals`
 - [x] `WAWebPasscodeRemoval`
 - [x] `WAWebPasscodeSetup`
 - [x] `WAWebPinMessageModal`
@@ -268,6 +251,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebPipVideoControls`
 - [x] `WAWebPopover`
 - [x] `WAWebPrimaryButterbar`
+- [x] `WAWebPsaBlockContactPopup`
 - [x] `WAWebPttAudioMediaState`
 - [x] `WAWebPttAudioPlayer`
 - [x] `WAWebQuarantinedAttachmentInterstitial`
@@ -276,6 +260,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebReactionDetailsList`
 - [x] `WAWebReactionDetailsListItem`
 - [x] `WAWebReactionDetailsPane`
+- [x] `WAWebRemoveLinkJoinedMembersModal`
 - [x] `WAWebReportContactDialogV2`
 - [x] `WAWebReportGroupDialogV2`
 - [x] `WAWebReportPopupBase`
@@ -296,8 +281,13 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebSelectContactsExceptModal`
 - [x] `WAWebSelectModal`
 - [x] `WAWebSendFeedbackModal`
+- [x] `WAWebSharableEventLinkDialogs`
+- [x] `WAWebSharableEventNavBarItem`
 - [x] `WAWebSharePhoneNumberModal`
 - [x] `WAWebShowExternalStickerFavoriteErrorToast`
+- [x] `WAWebSmsRegistrationConfirmation`
+- [x] `WAWebSmsRegistrationPhoneNumberInput`
+- [x] `WAWebSmsRegistrationSubtitle`
 - [x] `WAWebSpoiler`
 - [x] `WAWebStatusImageRing`
 - [x] `WAWebStatusLastPostPreview`
@@ -313,6 +303,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebStickerSuggestionResults`
 - [x] `WAWebStickersDetailsDrawerModal`
 - [x] `WAWebSubgroupJoinModal`
+- [x] `WAWebSubgroupSwitcherButton`
 - [x] `WAWebSupportChatConfirmationModal`
 - [x] `WAWebSupportOfflinePopUp`
 - [x] `WAWebSuspendedGroupModal`
@@ -325,7 +316,9 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebTextBubbleMeta`
 - [x] `WAWebTextBubbleRow`
 - [x] `WAWebTextLineClamp`
+- [x] `WAWebTosGatedModal`
 - [x] `WAWebUnknownContactSection`
+- [x] `WAWebUserSubtitle`
 - [x] `WAWebVcardModalDetails`
 - [x] `WAWebVcardWidChoiceModal`
 - [x] `WAWebVideo`
@@ -333,6 +326,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebViewOnceSunset`
 - [x] `WAWebViewRepliesThreadsModal`
 - [x] `WAWebWallpaperDrawer`
+- [x] `WAWebWebSearchPopup`
 - [x] `WAWebWhatsNewModal`
 - [x] `WDSActionTile`
 - [x] `WDSActionTileGroup`
@@ -368,9 +362,9 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 
 ## Area covered by a kit component
 
-### message-bubble.tsx (52)
+### message-bubble.tsx (53)
 
-`WAWebAddOnBubble`, `WAWebAutomatedGreetingMessageText`, `WAWebChatMessage`, `WAWebChatMsgSymbol`, `WAWebConversationBackground`, `WAWebConversationMsgs`, `WAWebConversationMsgsMenuV2`, `WAWebConversationPanel`, `WAWebConversationPanelMultiSelectBar`, `WAWebFailedMessageEditResendModal`, `WAWebFailedMessageModal`, `WAWebGroupHistorySendMessagesModal`, `WAWebInteractiveBubble`, `WAWebInteractiveMessageCarousel`, `WAWebMessageAuthor`, `WAWebMessageBubbleHiddenText`, `WAWebMessageButtons`, `WAWebMessageCheckbox`, `WAWebMessageCiphertext`, `WAWebMessageCommunityEmptySubgroupWelcomeTitle`, `WAWebMessageCommunityGeneralChatWelcomeTitle`, `WAWebMessageCommunityWelcomeMemberTitle`, `WAWebMessageContentBox`, `WAWebMessageDisclaimerText`, `WAWebMessageEditActionsModal`, `WAWebMessageEditMsgPreview`, `WAWebMessageForwardedIndicator`, `WAWebMessageHistoryNoticeMessage`, `WAWebMessageList`, `WAWebMessageLocation`, `WAWebMessageRow`, `WAWebMessageTextBody`, `WAWebMessageTextBubble`, `WAWebMessageTopIndicatorText`, `WAWebMsgFailIcon`, `WAWebMsgPreview`, `WAWebOversizedMessage`, `WAWebReportMsgPopup`, `WAWebReportedMsg`, `WAWebScheduledMsgsReviewText`, `WAWebSplitMessageInteractions`, `WAWebSplitMessageSelectionCheckbox`, `WAWebSplitMessageTail`, `WAWebStarredMsg`, `WAWebStarredMsgTitle`, `WAWebTextBubbleActionButtons`, `WAWebTextBubbleAuthorAnnotation`, `WAWebTextBubbleChevron`, `WAWebTextBubbleContent`, `WAWebTextBubbleFailIcon`, `WAWebTrackableMessageComponent`, `WAWebUnifiedResponseBubble`
+`WAWebAddOnBubble`, `WAWebAutomatedGreetingMessageText`, `WAWebChatMessage`, `WAWebChatMsgSymbol`, `WAWebConversationBackground`, `WAWebConversationMsgs`, `WAWebConversationMsgsMenuV2`, `WAWebConversationPanel`, `WAWebConversationPanelMultiSelectBar`, `WAWebFailedMessageEditResendModal`, `WAWebFailedMessageModal`, `WAWebGroupHistorySendMessagesModal`, `WAWebInteractiveBubble`, `WAWebInteractiveMessageCarousel`, `WAWebMessageAuthor`, `WAWebMessageBubbleHiddenText`, `WAWebMessageButtons`, `WAWebMessageCheckbox`, `WAWebMessageCiphertext`, `WAWebMessageCommunityEmptySubgroupWelcomeTitle`, `WAWebMessageCommunityGeneralChatWelcomeTitle`, `WAWebMessageCommunityWelcomeMemberTitle`, `WAWebMessageContentBox`, `WAWebMessageDisclaimerText`, `WAWebMessageEditActionsModal`, `WAWebMessageEditMsgPreview`, `WAWebMessageForwardedIndicator`, `WAWebMessageHistoryNoticeMessage`, `WAWebMessageList`, `WAWebMessageLocation`, `WAWebMessagePicture`, `WAWebMessageRow`, `WAWebMessageTextBody`, `WAWebMessageTextBubble`, `WAWebMessageTopIndicatorText`, `WAWebMsgFailIcon`, `WAWebMsgPreview`, `WAWebOversizedMessage`, `WAWebReportMsgPopup`, `WAWebReportedMsg`, `WAWebScheduledMsgsReviewText`, `WAWebSplitMessageInteractions`, `WAWebSplitMessageSelectionCheckbox`, `WAWebSplitMessageTail`, `WAWebStarredMsg`, `WAWebStarredMsgTitle`, `WAWebTextBubbleActionButtons`, `WAWebTextBubbleAuthorAnnotation`, `WAWebTextBubbleChevron`, `WAWebTextBubbleContent`, `WAWebTextBubbleFailIcon`, `WAWebTrackableMessageComponent`, `WAWebUnifiedResponseBubble`
 
 ### message-media.tsx / message-attachments.tsx (49)
 
@@ -384,37 +378,37 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 
 `WAWebAndroidTabletIllustration`, `WAWebAnimatedPillWidth`, `WAWebBadge`, `WAWebBaseShimmerComponents`, `WAWebButton`, `WAWebChatInstantPill`, `WAWebChevronButton`, `WAWebCommandPaletteInput`, `WAWebConnectedPillButtons`, `WAWebCountryPhoneNumberInput`, `WAWebDebouncedLoadingScreen`, `WAWebExpandableText`, `WAWebFlatListLoadingSpinnerItem`, `WAWebHdDownloadButton`, `WAWebIconButton`, `WAWebIconTabs`, `WAWebInactiveTabRedirectOnMount`, `WAWebListButton`, `WAWebManageListButton`, `WAWebMentionPill`, `WAWebOpenMeTab`, `WAWebPhoneNumberInput`, `WAWebPill`, `WAWebProgressBar`, `WAWebProgressRing`, `WAWebRadio`, `WAWebResponsesListShimmer`, `WAWebSharableEventNewBadgeTag`, `WAWebSignupLoadingSpinner`, `WAWebSpinner`, `WAWebTabs`, `WAWebUnstyledButton`, `WDSBadge`, `WDSBaseCheckbox`, `WDSBaseRadio`, `WDSButton`, `WDSChip`, `WDSListItemSwitchAddOn`, `WDSSpinner`, `WDSSpinnerElement`, `WDSSwitch`, `WDSText`, `WDSTextField`
 
-### system-message.tsx / alert-banner.tsx / toast.tsx (39)
+### system-message.tsx / alert-banner.tsx / toast.tsx (40)
 
-`WAWebActionToast`, `WAWebBanner`, `WAWebButterbar`, `WAWebChatUnreadAnnotation`, `WAWebConversationBanner`, `WAWebConversationNewBanner`, `WAWebConversationPanelBanner`, `WAWebCoolOffNuxBanner`, `WAWebDivider`, `WAWebErrorTooltip`, `WAWebEventDateBlock`, `WAWebLoggedOutBanner`, `WAWebMessageDateMarker`, `WAWebMessageHistoryBundleInfoNotification`, `WAWebMessageStickyDateMarker`, `WAWebMessageUnread`, `WAWebNoticeButterbar`, `WAWebNuxBannerText`, `WAWebNuxBanners`, `WAWebNuxCoachmark`, `WAWebOpenEphemeralKicNux`, `WAWebPinnedMessagesBannerBody`, `WAWebReportToAdminNewReportBanner`, `WAWebSubgroupSuggestionsBanner`, `WAWebToast`, `WAWebToastbar`, `WAWebTooltip`, `WAWebUimUieTooltip`, `WDSBanner`, `WDSDatePickerCalendarHeader`, `WDSDatePickerFooter`, `WDSDatePickerMonthYearTakeover`, `WDSDatePickerPopover`, `WDSDatePickerTrigger`, `WDSSectionDivider`, `WDSToast`, `WDSToastElements`, `WDSToastListDeferred`, `WDSTooltip`
+`WAWebActionToast`, `WAWebBanner`, `WAWebButterbar`, `WAWebChatUnreadAnnotation`, `WAWebConversationBanner`, `WAWebConversationNewBanner`, `WAWebConversationPanelBanner`, `WAWebCoolOffNuxBanner`, `WAWebDivider`, `WAWebEphemeralAfterReadKicNux`, `WAWebErrorTooltip`, `WAWebEventDateBlock`, `WAWebLoggedOutBanner`, `WAWebMessageDateMarker`, `WAWebMessageHistoryBundleInfoNotification`, `WAWebMessageStickyDateMarker`, `WAWebMessageUnread`, `WAWebNoticeButterbar`, `WAWebNuxBannerText`, `WAWebNuxBanners`, `WAWebNuxCoachmark`, `WAWebOpenEphemeralKicNux`, `WAWebPinnedMessagesBannerBody`, `WAWebReportToAdminNewReportBanner`, `WAWebSubgroupSuggestionsBanner`, `WAWebToast`, `WAWebToastbar`, `WAWebTooltip`, `WAWebUimUieTooltip`, `WDSBanner`, `WDSDatePickerCalendarHeader`, `WDSDatePickerFooter`, `WDSDatePickerMonthYearTakeover`, `WDSDatePickerPopover`, `WDSDatePickerTrigger`, `WDSSectionDivider`, `WDSToast`, `WDSToastElements`, `WDSToastListDeferred`, `WDSTooltip`
 
-### side-panel.tsx (37)
+### side-panel.tsx (36)
 
-`WAWebChatInfoActionButton`, `WAWebChatInfoDescriptionSection`, `WAWebChatInfoDrawerBlock`, `WAWebChatInfoDrawerRow`, `WAWebChatInfoDrawerSection`, `WAWebChatInfoExpandButton`, `WAWebChatInfoStarredCount`, `WAWebCommonGroupInfoDescriptionSection`, `WAWebContactEditDrawerLayoutV1`, `WAWebContactInfoCardRenderMsg`, `WAWebDefaultAddProfilePicture`, `WAWebDefaultProfilePicture`, `WAWebDrawer`, `WAWebDrawerBlock`, `WAWebDrawerBody`, `WAWebDrawerButton`, `WAWebDrawerButtonRefreshed`, `WAWebDrawerHeader`, `WAWebDrawerResolver`, `WAWebDrawerSection`, `WAWebDrawerSectionRefreshed`, `WAWebExistingGroupPermissionsDrawer`, `WAWebGlobalChatThemeDrawer`, `WAWebGroupInfoEventsSection`, `WAWebGroupInfoPhoto`, `WAWebGroupInfoSeparator`, `WAWebInitialsProfilePicture`, `WAWebLabelsInfoDrawerLabelWell`, `WAWebLoadingDrawer`, `WAWebMsgDrawer`, `WAWebNewChatDrawer`, `WAWebNewGroupPermissionsDrawer`, `WAWebProfileNavBarItem`, `WAWebProfilePicPicker`, `WAWebSecurityDrawerSection`, `WDSProfilePhoto`, `WDSProfilePhotoSegmentedRing`
+`WAWebChatInfoActionButton`, `WAWebChatInfoDescriptionSection`, `WAWebChatInfoDrawerBlock`, `WAWebChatInfoDrawerRow`, `WAWebChatInfoDrawerSection`, `WAWebChatInfoExpandButton`, `WAWebChatInfoStarredCount`, `WAWebCommonGroupInfoDescriptionSection`, `WAWebContactEditDrawerLayoutV1`, `WAWebContactInfoCardRenderMsg`, `WAWebDefaultAddProfilePicture`, `WAWebDefaultProfilePicture`, `WAWebDrawerBlock`, `WAWebDrawerBody`, `WAWebDrawerButton`, `WAWebDrawerButtonRefreshed`, `WAWebDrawerHeader`, `WAWebDrawerResolver`, `WAWebDrawerSection`, `WAWebDrawerSectionRefreshed`, `WAWebExistingGroupPermissionsDrawer`, `WAWebGlobalChatThemeDrawer`, `WAWebGroupInfoEventsSection`, `WAWebGroupInfoPhoto`, `WAWebGroupInfoSeparator`, `WAWebInitialsProfilePicture`, `WAWebLabelsInfoDrawerLabelWell`, `WAWebLoadingDrawer`, `WAWebMsgDrawer`, `WAWebNewChatDrawer`, `WAWebNewGroupPermissionsDrawer`, `WAWebProfileNavBarItem`, `WAWebProfilePicPicker`, `WAWebSecurityDrawerSection`, `WDSProfilePhoto`, `WDSProfilePhotoSegmentedRing`
+
+### contact-picker.tsx (33)
+
+`WAWebBlockContactPopup`, `WAWebCompactSelectionRow`, `WAWebContactPhoneNumberReadOnlyField`, `WAWebContactViewer`, `WAWebCountrySelectorPopup`, `WAWebDeleteSelectedChatsPopup`, `WAWebExitAndDeleteGroupPopup`, `WAWebGroupAddResultDialogs`, `WAWebGroupHistoryParticipantAvatarRow`, `WAWebGroupHistoryPostJoinConfirmPopup`, `WAWebGroupHistorySelectModalFooter`, `WAWebGroupInviteFailureDialog`, `WAWebGroupInviteLockModal`, `WAWebGroupInviteeList`, `WAWebGroupJoinModalBase`, `WAWebLeaveAndReportGroupModalV2`, `WAWebLoadingPhotoPicker`, `WAWebMemberLabelCreateUpdateModalPreview`, `WAWebMultiSelectContactList`, `WAWebMultiSelectListHotKeys`, `WAWebMultiSkinTonePicker`, `WAWebOpenGroupEmailInvites`, `WAWebOutContactInviteButton`, `WAWebParticipantsList`, `WAWebPerformantSelect`, `WAWebRenderGroupInvitePreviewIcon`, `WAWebReportContactPopup`, `WAWebReportGroupPopup`, `WAWebSelectButton`, `WAWebSelectModalFooter`, `WAWebUnblockContactDialogV2`, `WAWebUnjoinedGroupsModal`, `WDSButtonGroup`
 
 ### composer.tsx (rich text) (33)
 
 `WAWebBlockQuoteMutatorComponent`, `WAWebBoldMutatorComponent`, `WAWebBulletedListItemMutatorComponent`, `WAWebBulletedListMutatorComponent`, `WAWebChatTextMentionMutatorComponent`, `WAWebCodeMutatorComponent`, `WAWebEmojiMutatorComponent`, `WAWebHighlightMutatorComponent`, `WAWebInlineCodeMutatorComponent`, `WAWebItalicMutatorComponent`, `WAWebLexicalTypeAheadList`, `WAWebLexicalTypeAheadRow`, `WAWebLexicalWAWebMenu`, `WAWebLinkMutatorComponent`, `WAWebLongLinkMutatorComponent`, `WAWebMentionAllMutatorComponent`, `WAWebMentionMutatorComponent`, `WAWebMentionMutatorComponentBase`, `WAWebNumberedListItemMutatorComponent`, `WAWebNumberedListMutatorComponent`, `WAWebPhoneNumberMutatorComponent`, `WAWebRichTextFieldEmojiTextBlock`, `WAWebRichTextHeading`, `WAWebRichTextInput`, `WAWebRichTextInputContentEditable`, `WAWebShortNameTextMentionMutatorComponent`, `WAWebSpoilerMutatorComponent`, `WAWebStrikethroughMutatorComponent`, `WAWebSuspiciousLinkMutatorComponent`, `WAWebTextMentionMutatorComponent`, `WAWebWDSRichTextField`, `WDSRichTextField`, `WDSRichTextShell`
 
-### contact-picker.tsx (32)
-
-`WAWebBlockContactPopup`, `WAWebCompactSelectionRow`, `WAWebContactPhoneNumberReadOnlyField`, `WAWebContactViewer`, `WAWebCountrySelectorPopup`, `WAWebDeleteSelectedChatsPopup`, `WAWebExitAndDeleteGroupPopup`, `WAWebGroupAddResultDialogs`, `WAWebGroupHistoryParticipantAvatarRow`, `WAWebGroupHistoryPostJoinConfirmPopup`, `WAWebGroupHistorySelectModalFooter`, `WAWebGroupInviteFailureDialog`, `WAWebGroupInviteLockModal`, `WAWebGroupInviteeList`, `WAWebGroupJoinModalBase`, `WAWebLeaveAndReportGroupModalV2`, `WAWebLoadingPhotoPicker`, `WAWebMemberLabelCreateUpdateModalPreview`, `WAWebMultiSelectContactList`, `WAWebMultiSelectListHotKeys`, `WAWebMultiSkinTonePicker`, `WAWebOpenGroupEmailInvites`, `WAWebOutContactInviteButton`, `WAWebParticipantsList`, `WAWebPerformantSelect`, `WAWebRenderGroupInvitePreviewIcon`, `WAWebReportContactPopup`, `WAWebReportGroupPopup`, `WAWebSelectButton`, `WAWebSelectModalFooter`, `WAWebUnblockContactDialogV2`, `WDSButtonGroup`
-
 ### dialog.tsx (25)
 
 `WAWebAddToFavoritesModal`, `WAWebConfirmLogoutDialogV2`, `WAWebConfirmLogoutModal`, `WAWebConfirmPopup`, `WAWebConfirmationModal`, `WAWebDownloadLogsPopup`, `WAWebEventsRSVPPopup`, `WAWebIconPopup`, `WAWebKeepInChatWarningDialog`, `WAWebKeyboardShortcutsPopup`, `WAWebLoadingConfirmPopup`, `WAWebLoadingModal`, `WAWebModal`, `WAWebModalsListModal`, `WAWebMutePopup`, `WAWebOpenWhatsNewDialog`, `WAWebPDFNModal`, `WAWebPDFNWhatsAppModal`, `WAWebPhotoViewerModal`, `WAWebThemePopup`, `WAWebUnexpectedFatalErrorModal`, `WAWebUserConfirmationModal`, `WDSConfirmDialog`, `WDSConfirmDialogVerificationField`, `WDSIntroDialog`
 
-### chat-list.tsx (22)
+### chat-list.tsx (23)
 
-`WAWebCellFrame`, `WAWebCellFrameV2`, `WAWebCellV2`, `WAWebChatListEncryptionInfoDialog`, `WAWebChatListTimestamp`, `WAWebChatTimestamp`, `WAWebChatUnreadCount`, `WAWebChatlistBanners`, `WAWebChatlistFunctional`, `WAWebChatlistHeaderV2`, `WAWebChatlistPanelDrawerButton`, `WAWebChatlistPanelFunctional`, `WAWebChatlistPanelNuxBanners`, `WAWebChatlistWrappedItem`, `WAWebChatsNavBarItem`, `WAWebFavoriteCell`, `WAWebListFilterButton`, `WAWebNuxQuickPromotionChatListBanner`, `WAWebOutContactCell`, `WAWebSelectModalSelectedChatList`, `WAWebWindowsArchivedChatsNavBarItem`, `WAWebWindowsLockedChatsNavBarItem`
+`WAWebCellFrame`, `WAWebCellFrameV2`, `WAWebCellV2`, `WAWebChatArchivedEntryPoint`, `WAWebChatListEncryptionInfoDialog`, `WAWebChatListTimestamp`, `WAWebChatTimestamp`, `WAWebChatUnreadCount`, `WAWebChatlistBanners`, `WAWebChatlistFunctional`, `WAWebChatlistHeaderV2`, `WAWebChatlistPanelDrawerButton`, `WAWebChatlistPanelNuxBanners`, `WAWebChatlistWrappedItem`, `WAWebChatsNavBarItem`, `WAWebFavoriteCell`, `WAWebListFilterButton`, `WAWebNuxQuickPromotionChatListBanner`, `WAWebOutContactCell`, `WAWebSelectModalSelectedChatList`, `WAWebUpcomingEventCell`, `WAWebWindowsArchivedChatsNavBarItem`, `WAWebWindowsLockedChatsNavBarItem`
 
 ### voice-message.tsx / audio-recorder.tsx (17)
 
 `WAWebPttAudioBody`, `WAWebPttAudioBubble`, `WAWebPttAudioMessageComponent`, `WAWebPttAudioStatus`, `WAWebPttAudioStatusBadge`, `WAWebPttCancelButton`, `WAWebPttCloseButton`, `WAWebPttComposer`, `WAWebPttComposerRangeInput`, `WAWebPttComposerWaveform`, `WAWebPttMessageComponent`, `WAWebPttMessageWaveform`, `WAWebPttMicrophoneRecovery`, `WAWebPttPauseResumeRecordingButton`, `WAWebPttPlayPauseButton`, `WAWebPttSendButton`, `WAWebPttStartRecordingButton`
 
-### status.tsx (14)
+### status.tsx (15)
 
-`WAWebHeaderStatus`, `WAWebStatusCell`, `WAWebStatusChatlistRing`, `WAWebStatusDrawer`, `WAWebStatusHoverPrefetch`, `WAWebStatusList`, `WAWebStatusListHeader`, `WAWebStatusLoadingRingOverlay`, `WAWebStatusMainPane`, `WAWebStatusMainPaneEntry`, `WAWebStatusMentionRenderMsg`, `WAWebStatusNavBarItem`, `WAWebStatusProfilePhotoRing`, `WAWebStatusRingProfilePhoto`
+`WAWebChatHeaderTextStatusBubble`, `WAWebHeaderStatus`, `WAWebStatusCell`, `WAWebStatusChatlistRing`, `WAWebStatusDrawer`, `WAWebStatusHoverPrefetch`, `WAWebStatusList`, `WAWebStatusListHeader`, `WAWebStatusLoadingRingOverlay`, `WAWebStatusMainPane`, `WAWebStatusMainPaneEntry`, `WAWebStatusMentionRenderMsg`, `WAWebStatusNavBarItem`, `WAWebStatusProfilePhotoRing`, `WAWebStatusRingProfilePhoto`
 
 ### sticker-picker.tsx (12)
 
@@ -440,13 +434,13 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 
 `WAWebChatSubtitleText`, `WAWebCommonGroupSubtitle`, `WAWebGroupSubtitle`, `WAWebLabelChatHeaderButton`, `WAWebMessageBubbleTypingIndicator`, `WAWebMessageKeptBySubtitle`, `WAWebReportedMsgSubtitle`, `WAWebTypingIndicator`, `WAWebTypingIndicatorRecording`
 
+### message-attachments.tsx (link preview) (8)
+
+`WAWebActionLinkButterbar`, `WAWebContactInfoLinkedAccountRow`, `WAWebCopyLinkButton`, `WAWebForwardedInfoHeaderLink`, `WAWebMessageEditLinkPreviewPanel`, `WAWebSendLinkButton`, `WAWebUnifiedResponseLinkifiedText`, `WDSTextualLink`
+
 ### composer.tsx (7)
 
 `WAWebComposeBoxPopupPanel`, `WAWebComposeBoxPopupPanels`, `WAWebComposeBoxSendButton`, `WAWebDeleteUnblockMsgBar`, `WAWebMessageComposer`, `WAWebSuspendedGroupMsgBar`, `WAWebTerminatedGroupMsgBar`
-
-### message-attachments.tsx (link preview) (7)
-
-`WAWebActionLinkButterbar`, `WAWebContactInfoLinkedAccountRow`, `WAWebCopyLinkButton`, `WAWebForwardedInfoHeaderLink`, `WAWebMessageEditLinkPreviewPanel`, `WAWebUnifiedResponseLinkifiedText`, `WDSTextualLink`
 
 ### reaction-picker.tsx (6)
 
@@ -460,6 +454,10 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 
 `WAWebCommandPalette`, `WAWebKeyboardHotKeys`, `WAWebKeyboardListHotKeys`, `WAWebKeyboardShortcut`, `WAWebKeyboardTopLevelHotKeys`
 
+### reply-preview.tsx (3)
+
+`WAWebQuotedMsgAdminGroupName`, `WAWebQuotedMsgContent`, `WAWebStatusLoadingQuoted`
+
 ### nav-rail.tsx (2)
 
 `WAWebFeedbackNavBarItem`, `WAWebMeTabNavBarItem`
@@ -467,10 +465,6 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 ### poll-composer.tsx (2)
 
 `WAWebPollOptionImage`, `WAWebQuestionReplyQuotedMessage`
-
-### reply-preview.tsx (2)
-
-`WAWebQuotedMsgAdminGroupName`, `WAWebStatusLoadingQuoted`
 
 ### message-info.tsx / message-status.tsx (1)
 

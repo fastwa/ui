@@ -63,6 +63,8 @@ function ListItem({
       role="listitem"
       data-slot="list-item"
       data-destructive={destructive || undefined}
+      /* WAWebDrawerItem */
+      title={props.disabled ? "Disabled drawer item" : props.title}
       className={cn(
         "group/list-item mx-2 flex min-h-[52px] w-[calc(100%-1rem)] items-center gap-4 rounded-xl px-4 py-3 text-left outline-none",
         interactive &&

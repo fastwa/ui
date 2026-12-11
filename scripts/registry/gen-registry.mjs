@@ -80,6 +80,7 @@ const items = [
   ui("expression-panel", "Expression Panel", "Emoji / GIF / Stickers tray above the composer.", ["lucide-react"]),
   ui("reaction-picker", "Reaction Picker", "Quick reaction bar, hover trigger and who-reacted pane.", ["lucide-react"], [`${NS}/emoji`]),
   ui("empty-state", "Empty State", "Empty states and full-panel account notices (temporary ban, strict account settings).", [], []),
+  ui("app-screens", "App Screens", "Whole-window states: history loading, logging out, open in another window, SMS registration, terms update, Get the app.", ["lucide-react"], ["button","contact-picker","progress"].map((n) => `${NS}/${n}`)),
   ui("date-picker", "Date Picker", "Calendar with month navigation and a validated dd/mm/yyyy text field with a calendar popover.", ["lucide-react"], [`${NS}/popover`]),
   ui("chat-theme", "Chat Theme", "Per-chat theme drawer: themes, bubble colour, wallpaper, doodles.", ["lucide-react"], [`${NS}/switch`]),
   ui("voice-message", "Voice Message", "Voice note player with waveform seek and playback speed.", ["lucide-react"]),
@@ -145,7 +146,7 @@ const items = [
     name: "communities-app", type: "registry:block", title: "Communities App",
     description: "Communities tab with announcements and groups, and the community home with join.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","action-tile","avatar","button","chat-header","dialog","dropdown-menu","input","list","radio-group","separator","side-panel","toast","checkbox","system-message"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","search-input","action-tile","avatar","button","chat-header","dialog","dropdown-menu","input","list","radio-group","separator","side-panel","toast","checkbox","system-message"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/communities-app/page.tsx", type: "registry:page", target: "app/communities/page.tsx" },
       { path: "src/registry/fastwa/blocks/communities-app/communities-app.tsx", type: "registry:component" },

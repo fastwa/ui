@@ -5,6 +5,7 @@ import { BellOff, Copy, Info, Lock, Moon, Phone, Pin, Plus, Reply, Search, Star,
 
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { AttachMenu } from "@/registry/fastwa/ui/attach-menu"
+import { GetAppButton, InactiveTabScreen, LoadingScreen, LogoutScreen, SmsRegistration, TermsUpdateNotice } from "@/registry/fastwa/ui/app-screens"
 import { AudioRecorder } from "@/registry/fastwa/ui/audio-recorder"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback, AvatarIndicator, type AvatarColor } from "@/registry/fastwa/ui/avatar"
@@ -421,6 +422,24 @@ export function Showcase() {
           </div>
           <Button variant="outline" onClick={() => setShortcutsOpen(true)}>Keyboard shortcuts</Button>
           <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+        </Section>
+      </div>
+
+      <div className="mx-auto grid max-w-[1400px] gap-6 px-6 pb-6 md:grid-cols-2 xl:grid-cols-3">
+        <Section title="App screens: loading">
+          <div className="w-full overflow-hidden rounded-2xl border"><LoadingScreen progress={64} /></div>
+          <div className="w-full overflow-hidden rounded-2xl border"><LoadingScreen progress={100} stage="organizing" /></div>
+        </Section>
+        <Section title="App screens: session">
+          <div className="w-full overflow-hidden rounded-2xl border"><InactiveTabScreen onUseHere={() => toast("Using WhatsApp here")} /></div>
+          <div className="w-full overflow-hidden rounded-2xl border"><LogoutScreen /></div>
+        </Section>
+        <Section title="App screens: register">
+          <div className="flex w-full justify-center rounded-2xl bg-wa-wash p-4"><SmsRegistration onLinkDevice={() => toast("Link device")} onHelp={() => toast("Contact WhatsApp")} /></div>
+          <TermsUpdateNotice className="border" onReview={() => toast("Review terms")} onLater={() => toast("Later")}>
+            We&apos;re updating our terms and privacy policy. Review them to keep using WhatsApp.
+          </TermsUpdateNotice>
+          <GetAppButton onClick={() => toast("Get the app")} />
         </Section>
       </div>
 

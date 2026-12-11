@@ -1071,6 +1071,28 @@
       ]
     },
     {
+      "name": "app-screens",
+      "type": "registry:ui",
+      "title": "App Screens",
+      "description": "Whole-window states: history loading, logging out, open in another window, SMS registration, terms update, Get the app.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme",
+        "@fastwa/button",
+        "@fastwa/contact-picker",
+        "@fastwa/progress"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/app-screens.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
@@ -1685,6 +1707,7 @@
       "registryDependencies": [
         "utils",
         "@fastwa/theme",
+        "@fastwa/search-input",
         "@fastwa/action-tile",
         "@fastwa/avatar",
         "@fastwa/button",

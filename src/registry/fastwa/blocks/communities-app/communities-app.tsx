@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/registry/fastwa/ui/dialog"
+import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -220,6 +221,7 @@ export function CommunitiesApp() {
   /** Add groups flow: picker -> WAWebCommunityAddGroupConfirmationPopup. */
   const [adding, setAdding] = React.useState<null | "pick" | "confirm">(null)
   const [picked, setPicked] = React.useState<string[]>([])
+  const [groupQuery, setGroupQuery] = React.useState("")
   const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
   type Role = "owner" | "admin" | "member"
   const [members, setMembers] = React.useState<{ name: string; role: Role }[]>([
@@ -475,6 +477,17 @@ export function CommunitiesApp() {
                     <span className="truncate text-base">{g.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{active.name}</span>
                   </span>
+                  {/* WAWebSubgroupSwitcherButton */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label="Subgroup switcher"><ChevronDown /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {active.groups.map((x) => (
+                        <DropdownMenuItem key={x.id} onSelect={() => openGroup(x.id)}>{x.name}</DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </header>
                 <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-[6%] py-4">
                   {general ? (
@@ -823,7 +836,8 @@ export function CommunitiesApp() {
                     <CalendarDays className="mx-2 size-6 text-muted-foreground" />
                     <ListItemContent>
                       <ListItemTitle>Events in announcements</ListItemTitle>
-                      <ListItemDescription>Mutirão da horta · Sáb, 09:00</ListItemDescription>
+                      {/* WAWebEventsDrawerEventCell */}
+                      <ListItemDescription>Mutirão da horta · Sáb, 09:00 · Not responded</ListItemDescription>
                     </ListItemContent>
                     <ListItemTrailing chevron />
                   </ListItem>
@@ -1190,8 +1204,13 @@ export function CommunitiesApp() {
                 : "Choose groups you're an admin of."}
             </DialogDescription>
           </DialogHeader>
+          {/* WAWebGroupsModal search */}
+          <SearchInput aria-label="Search groups" placeholder="Search groups" value={groupQuery} onChange={(e) => setGroupQuery(e.target.value)} />
           <div className="-mx-2 flex flex-col">
-            {ADDABLE_GROUPS.filter((g) => !active?.groups.some((x) => x.name === g)).map((g) => {
+            {!ADDABLE_GROUPS.some((g) => !active?.groups.some((x) => x.name === g) && g.toLowerCase().includes(groupQuery.toLowerCase())) && (
+              <p className="py-6 text-center text-sm text-muted-foreground">No groups found</p>
+            )}
+            {ADDABLE_GROUPS.filter((g) => !active?.groups.some((x) => x.name === g) && g.toLowerCase().includes(groupQuery.toLowerCase())).map((g) => {
               const on = picked.includes(g)
               const full = !!active && active.groups.length + 1 + picked.length >= MAX_SUBGROUPS
               return (

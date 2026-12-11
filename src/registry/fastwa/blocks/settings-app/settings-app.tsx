@@ -227,6 +227,7 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
+  const [ephemeralNux, setEphemeralNux] = React.useState(false)
   const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening" | "statusTone" | "language" | "lockWhen">(null)
   /** Help and profile dialogs: WAWebSendFeedbackModal, WAWebWhatsNewModal, WAWebSupportChatConfirmationModal, WDSDialogProfilePhoto, WAWebWallpaperDrawer. */
   const [helpDialog, setHelpDialog] = React.useState<null | "feedback" | "whatsNew" | "support" | "photo" | "wallpaper">(null)
@@ -463,7 +464,11 @@ export function SettingsApp() {
               </ListSection>
               <Separator />
               <ListSection title="Disappearing messages">
+                {/* WAWebDefaultEphemeralityDrawer */}
                 <Choice title="Default message timer" value={s.disappearing} onClick={() => setDialog("disappearing")} />
+                <p className="px-6 pb-2 text-xs text-muted-foreground">
+                  Start new chats with disappearing messages. You can also apply the timer to existing chats by selecting them.
+                </p>
               </ListSection>
               <Separator />
               <Choice title="Groups" value={s.groups} onClick={() => setPage("groups")} />
@@ -825,7 +830,25 @@ export function SettingsApp() {
       </main>
       )}
 
-      <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="When turned on, all new individual chats will start with disappearing messages set to the duration you select. This setting will not affect your existing chats." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => (offline ? toast.error("Couldn't change disappearing messages duration", { description: "You can't change this setting because you're not connected to the internet. Check your internet and try again." }) : set("disappearing", v))} />
+      <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="When turned on, all new individual chats will start with disappearing messages set to the duration you select. This setting will not affect your existing chats." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => {
+        if (offline) return toast.error("Couldn't change disappearing messages duration", { description: "You can't change this setting because you're not connected to the internet. Check your internet and try again." })
+        if (s.disappearing === "Off" && v !== "Off") setEphemeralNux(true)
+        set("disappearing", v)
+      }} />
+      {/* WAWebEphemeralNux */}
+      <Dialog open={ephemeralNux} onOpenChange={setEphemeralNux}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Get started with disappearing messages</DialogTitle>
+            <DialogDescription>
+              This setting doesn&apos;t affect your existing chats or any messages already saved to your device. Remember, people may find other ways to save messages.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* WAWebLanguageDrawer */}
       <ChoiceDialog open={dialog === "language"} onOpenChange={(o) => !o && setDialog(null)} title="Language" description="Use this setting to override the language from your phone" options={["Phone's language", "English", "Português (Brasil)", "Español", "Français"]} value={language} onChange={setLanguage} />
       <ChoiceDialog open={dialog === "lockWhen"} onOpenChange={(o) => !o && setDialog(null)} title="When to lock" options={["After 1 minute", "After 15 minutes", "After 1 hour"]} value={lockWhen} onChange={setLockWhen} />
