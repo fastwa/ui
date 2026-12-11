@@ -5,6 +5,7 @@ import {
   Archive,
   BellOff,
   Ban,
+  Heart,
   ArrowLeft,
   ShieldAlert,
   Check,
@@ -172,6 +173,8 @@ type Chat = {
   /** Call shortcut shown in the row (ongoing group call, missed call). */
   call?: { kind: "join" | "callback" | "accept"; video?: boolean }
   archived?: boolean
+  /** Last activity is a reaction to a photo (WAWebReactionCellDetailThumb). */
+  reactedTo?: { src?: string }
   blocked?: boolean
   locked?: boolean
 }
@@ -202,7 +205,7 @@ const initialChats: Chat[] = [
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
   { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
   { id: "5", name: "Família", group: true, time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
-  { id: "6", name: "Rafael Souza", time: "Terça", preview: "Valeu! 👍", previewStatus: "delivered", status: { total: 2, seen: 2 } },
+  { id: "6", name: "Rafael Souza", time: "Terça", preview: "Reacted 👍 to:", reactedTo: { src: svgData('<rect width="100%" height="100%" fill="#5e47de"/>', 40, 40) }, status: { total: 2, seen: 2 } },
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
   /* WAWebScheduledChatPreview */
   { id: "8", name: "Carla Mendes", time: "Scheduled", preview: "You scheduled a message", scheduled: true },
@@ -759,6 +762,22 @@ export function ChatApp() {
                                   <span className="flex min-w-0 items-center gap-1 truncate">
                                     {chat.scheduled && <CalendarClock className="size-4 shrink-0" />}
                                     <EmojiText size={18}>{chat.preview}</EmojiText>
+                                    {chat.reactedTo && (
+                                      <span
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={chat.reactedTo.src ? "Click to open media" : "Couldn't find message"}
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          toast(chat.reactedTo?.src ? "Opening media" : "Couldn't find message")
+                                        }}
+                                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}
+                                        className="size-5 shrink-0 cursor-pointer overflow-hidden rounded-[4px] bg-wa-wash"
+                                      >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        {chat.reactedTo.src && <img src={chat.reactedTo.src} alt="" className="size-full object-cover" />}
+                                      </span>
+                                    )}
                                   </span>
                                 )}
                               </>
@@ -934,6 +953,20 @@ export function ChatApp() {
                   <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select messages</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => updateChat(active.id, { muted: !active.muted })}><BellOff /> {active.muted ? "Unmute notifications" : "Mute notifications"}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setPanel("theme")}><Palette /> Chat theme</DropdownMenuItem>
+                  {/* WAWebContactMenuDropdown */}
+                  <DropdownMenuItem onSelect={() => updateChat(active.id, { pinned: !active.pinned })}>
+                    <Heart /> {active.pinned ? "Remove from favourites" : "Add to favourites"}
+                  </DropdownMenuItem>
+                  {active.group && <DropdownMenuItem onSelect={() => toast("Starting a group call…")}><Phone /> New group call</DropdownMenuItem>}
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      const sel = window.getSelection()?.toString()
+                      if (sel) void navigator.clipboard?.writeText(sel)
+                      toast(sel ? "Copied" : "Select text in the chat first")
+                    }}
+                  >
+                    <Copy /> Copy selection
+                  </DropdownMenuItem>
                   {/* WAWebExportChatMenuItem */}
                   <DropdownMenuItem onSelect={() => toast("Exporting chat…")}><FileDown /> Export chat</DropdownMenuItem>
                   <DropdownMenuSeparator />

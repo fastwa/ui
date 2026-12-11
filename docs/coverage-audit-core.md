@@ -4,11 +4,11 @@ Every `*.react` module in the capture outside calls, communities and settings (s
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 99 |
+| Ported (module cited in kit source) | 101 |
 | Equivalent in kit (reviewed one by one) | 20 |
-| Area covered by a kit component (matched by name; **not verified module by module**) | 491 |
+| Area covered by a kit component (matched by name; **not verified module by module**) | 492 |
 | Not ported | 0 |
-| Mapped to an area but with source strings missing from the kit | 239 |
+| Mapped to an area but with source strings missing from the kit | 236 |
 | No own UI: primitives, layout, icons, hooks, handlers, infra | 226 |
 | Out of scope: Business, payments, Channels, AI, login/pairing, third-party logos | 583 |
 
@@ -47,7 +47,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [ ] `WAWebChatInfoDescriptionSection` (side-panel.tsx): "group description"
 - [ ] `WAWebChatInfoPhoneNumberVisibilityIndicator` (side-panel.tsx): "Phone number privacy" / "This chat has added privacy for your phone number. Click to learn more." / "Your phone number is visible in this chat. Click to learn more." / "Your phone number may be visible in this chat. Learn more"
 - [ ] `WAWebChatLastMsg` (chat-list.tsx): "Going to" / "Maybe going to" / "Not going to" / "Someone voted in:"
-- [ ] `WAWebChatListFiltersDynamic` (chat-list.tsx): "Assigned to you" / "Chat filters" / "Favourites"
+- [ ] `WAWebChatListFiltersDynamic` (chat-list.tsx): "Assigned to you" / "Chat filters"
 - [ ] `WAWebChatListSearch` (chat-search.tsx / search-input.tsx): "Assigned to you" / "Chat filters menu" / "Jump to date" / "Non-contacts"
 - [ ] `WAWebChatLockSetupCodeModal` (dialog.tsx): "Set up your secret code" / "Settings > Secret code"
 - [ ] `WAWebChatlistItem` (chat-list.tsx): "Assigned to you" / "Filtered by unread" / "Groups in common" / "Kept messages"
@@ -60,12 +60,10 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [ ] `WAWebContactEditDrawerLayoutV2` (side-panel.tsx): "Remove phone number"
 - [ ] `WAWebContactInfoCard` (side-panel.tsx): "Meta Verified" / "No common groups" / "Profile picture. Click to view contact info" / "Safety tools"
 - [ ] `WAWebContactInfoLinkedSocialAccounts` (message-attachments.tsx (link preview)): "Facebook" / "Facebook and Instagram usernames can only be edited from the app on your phone." / "Instagram"
-- [ ] `WAWebContactMenuDropdown` (context-menu.tsx / dropdown-menu.tsx): "Add to favourites" / "Copy selection" / "New group call" / "Remove from favourites"
 - [ ] `WAWebContactPhoneNumberFields` (contact-picker.tsx): "Enter a valid phone number for the selected country." / "Invite to WhatsApp" / "This phone number is already in your contacts." / "This phone number is not on WhatsApp."
 - [ ] `WAWebContactViewer` (contact-picker.tsx): "View contact"
 - [ ] `WAWebContactsModal` (contact-picker.tsx): "Contacts on WhatsApp" / "No contacts found" / "Search contacts" / "You can only search for your first 5000 followers."
 - [ ] `WAWebConversationLoadMoreMessages` (message-bubble.tsx): "Load earlier messages…" / "Load recent messages…" / "Loading messages…"
-- [ ] `WAWebConversationMsgs` (message-bubble.tsx): "Couldn't find message"
 - [ ] `WAWebConversationPreview` (message-bubble.tsx): "Only you see your chat themes" / "Selecting a theme replaces your default chat theme" / "This is what your chats will look like with this theme" / "Try out themes! Select one to preview and apply it 🎨✨"
 - [ ] `WAWebConversationSpam` (message-bubble.tsx): "History may not always be accurate or complete." / "The sender won't see if you read their messages until you reply or add them as a contact." / "This verified account isn't in your contact list."
 - [ ] `WAWebCopyLinkButton` (message-attachments.tsx (link preview)): "Copy link"
@@ -199,9 +197,8 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [ ] `WAWebPttAudioPlayer` (voice-message.tsx / audio-recorder.tsx): "Audio file" / "Pause audio" / "Pause voice message" / "Play audio"
 - [ ] `WAWebPttComposerWaveform` (voice-message.tsx / audio-recorder.tsx): "Voice note progress slider"
 - [ ] `WAWebPttPauseResumeRecordingButton` (voice-message.tsx / audio-recorder.tsx): "Pause recording" / "Resume recording"
-- [ ] `WAWebQuotedMsg` (reply-preview.tsx): "Couldn't find message" / "Status update not found"
+- [ ] `WAWebQuotedMsg` (reply-preview.tsx): "Status update not found"
 - [ ] `WAWebQuotedMsgContent` (reply-preview.tsx): "Payment message • Amount unavailable"
-- [ ] `WAWebReactionCellDetailThumb` (reaction-picker.tsx): "Click to open media" / "Couldn't find message"
 - [ ] `WAWebRemoveLinkJoinedMembersModal` (message-attachments.tsx (link preview)): "Manage link permissions" / "Remove members" / "These members joined using a group link."
 - [ ] `WAWebReportContactDialogV2` (contact-picker.tsx): "If you report and block, this person won't be able to message or call you." / "Report and block"
 - [ ] `WAWebReportGroupDialogV2` (contact-picker.tsx): "No one in this group will be notified." / "Report this group to WhatsApp?" / "The last 5 messages in this group will be forwarded to WhatsApp."
@@ -303,6 +300,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebClearSelectedChatsDropdownItem`
 - [x] `WAWebComposeBox`
 - [x] `WAWebComposeBoxPanelsMenu`
+- [x] `WAWebContactMenuDropdown`
 - [x] `WAWebDefenseModeLockedInterstitial`
 - [x] `WAWebDeleteMenuItem`
 - [x] `WAWebDeleteSelectedChatsDropdownItem`
@@ -337,6 +335,7 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 - [x] `WAWebPasscodeSetup`
 - [x] `WAWebPopover`
 - [x] `WAWebQuarantinedAttachmentInterstitial`
+- [x] `WAWebReactionCellDetailThumb`
 - [x] `WAWebReactionDetailsList`
 - [x] `WAWebReactionDetailsListItem`
 - [x] `WAWebReactionDetailsPane`
@@ -391,9 +390,9 @@ Modules whose visible copy (fbt strings in the capture) is not found anywhere in
 
 ## Area covered by a kit component
 
-### message-bubble.tsx (49)
+### message-bubble.tsx (50)
 
-`WAWebAddOnBubble`, `WAWebAutomatedGreetingMessageText`, `WAWebChatMessage`, `WAWebChatMsgSymbol`, `WAWebConversation`, `WAWebConversationBackground`, `WAWebConversationMsgsMenuV2`, `WAWebConversationPanel`, `WAWebConversationPanelMultiSelectBar`, `WAWebFailedMessageModal`, `WAWebInteractiveBubble`, `WAWebInteractiveMessageCarousel`, `WAWebMessageAuthor`, `WAWebMessageBubbleHiddenText`, `WAWebMessageButtons`, `WAWebMessageCheckbox`, `WAWebMessageCiphertext`, `WAWebMessageCommunityEmptySubgroupWelcomeTitle`, `WAWebMessageCommunityGeneralChatWelcomeTitle`, `WAWebMessageCommunityWelcomeMemberTitle`, `WAWebMessageContentBox`, `WAWebMessageDisclaimerText`, `WAWebMessageEditActionsModal`, `WAWebMessageEditMsgPreview`, `WAWebMessageForwardedIndicator`, `WAWebMessageHistoryNoticeMessage`, `WAWebMessageList`, `WAWebMessageLocation`, `WAWebMessageRow`, `WAWebMessageTextBody`, `WAWebMessageTextBubble`, `WAWebMessageTopIndicatorText`, `WAWebMsgFailIcon`, `WAWebMsgPreview`, `WAWebOversizedMessage`, `WAWebReportMsgPopup`, `WAWebReportedMsg`, `WAWebSplitMessageInteractions`, `WAWebSplitMessageSelectionCheckbox`, `WAWebSplitMessageTail`, `WAWebStarredMsg`, `WAWebStarredMsgTitle`, `WAWebTextBubble`, `WAWebTextBubbleActionButtons`, `WAWebTextBubbleAuthorAnnotation`, `WAWebTextBubbleContent`, `WAWebTextBubbleFailIcon`, `WAWebTrackableMessageComponent`, `WAWebUnifiedResponseBubble`
+`WAWebAddOnBubble`, `WAWebAutomatedGreetingMessageText`, `WAWebChatMessage`, `WAWebChatMsgSymbol`, `WAWebConversation`, `WAWebConversationBackground`, `WAWebConversationMsgs`, `WAWebConversationMsgsMenuV2`, `WAWebConversationPanel`, `WAWebConversationPanelMultiSelectBar`, `WAWebFailedMessageModal`, `WAWebInteractiveBubble`, `WAWebInteractiveMessageCarousel`, `WAWebMessageAuthor`, `WAWebMessageBubbleHiddenText`, `WAWebMessageButtons`, `WAWebMessageCheckbox`, `WAWebMessageCiphertext`, `WAWebMessageCommunityEmptySubgroupWelcomeTitle`, `WAWebMessageCommunityGeneralChatWelcomeTitle`, `WAWebMessageCommunityWelcomeMemberTitle`, `WAWebMessageContentBox`, `WAWebMessageDisclaimerText`, `WAWebMessageEditActionsModal`, `WAWebMessageEditMsgPreview`, `WAWebMessageForwardedIndicator`, `WAWebMessageHistoryNoticeMessage`, `WAWebMessageList`, `WAWebMessageLocation`, `WAWebMessageRow`, `WAWebMessageTextBody`, `WAWebMessageTextBubble`, `WAWebMessageTopIndicatorText`, `WAWebMsgFailIcon`, `WAWebMsgPreview`, `WAWebOversizedMessage`, `WAWebReportMsgPopup`, `WAWebReportedMsg`, `WAWebSplitMessageInteractions`, `WAWebSplitMessageSelectionCheckbox`, `WAWebSplitMessageTail`, `WAWebStarredMsg`, `WAWebStarredMsgTitle`, `WAWebTextBubble`, `WAWebTextBubbleActionButtons`, `WAWebTextBubbleAuthorAnnotation`, `WAWebTextBubbleContent`, `WAWebTextBubbleFailIcon`, `WAWebTrackableMessageComponent`, `WAWebUnifiedResponseBubble`
 
 ### message-media.tsx / message-attachments.tsx (48)
 
