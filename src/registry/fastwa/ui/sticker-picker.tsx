@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Clock3, Copy, Info, Package, Plus, Search, Send, Share2, Star, Trash2, X } from "lucide-react"
+import { Clock3, Copy, Info, Package, Plus, PlusCircle, Search, Send, Share2, Star, Trash2, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"
@@ -119,16 +119,6 @@ function StickerPicker({
   return (
     <div data-slot="sticker-picker" className={cn("flex h-[360px] w-full min-w-0 flex-col bg-wa-tray", className)} {...props}>
       <div role="tablist" className="flex h-12 shrink-0 items-stretch gap-1 overflow-x-auto px-2 [scrollbar-width:none]">
-        {onCreate && (
-          <button
-            type="button"
-            aria-label="Create sticker"
-            onClick={onCreate}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-wa-highlight"
-          >
-            <Plus className="size-5" />
-          </button>
-        )}
         {tabs.map((t) => {
           const isActive = !results && t.id === active?.id
           const icon =
@@ -163,6 +153,17 @@ function StickerPicker({
             </button>
           )
         })}
+        {onCreate && (
+          /* WAWebStickerStoreButton: trailing "+" after the packs */
+          <button
+            type="button"
+            aria-label="Create sticker"
+            onClick={onCreate}
+            className="ml-auto flex w-11 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+          >
+            <PlusCircle className="size-6" />
+          </button>
+        )}
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 px-3 py-2">
