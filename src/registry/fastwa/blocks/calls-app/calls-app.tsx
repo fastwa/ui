@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, Send, Trash2, Users, Video, X } from "lucide-react"
+import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, X } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
@@ -159,7 +159,17 @@ export function CallsApp() {
   const [muted, setMuted] = React.useState(false)
   const [cameraOff, setCameraOff] = React.useState(false)
   const [sharing, setSharing] = React.useState(false)
-  const elapsed = useTimer(!!active)
+  /**
+   * Connection state: WAWebVoipOutgoingLoadingPreview ("Calling…"), then the
+   * WAWebCallTimer, which shows "Reconnecting..." while the network recovers.
+   */
+  const [phase, setPhase] = React.useState<"calling" | "connected" | "reconnecting">("calling")
+  const elapsed = useTimer(!!active && phase !== "calling")
+  React.useEffect(() => {
+    if (!active || phase === "connected") return
+    const id = setTimeout(() => setPhase("connected"), phase === "calling" ? 2500 : 2000)
+    return () => clearTimeout(id)
+  }, [active, phase])
 
   const toggle = (id: string) =>
     setSelected((cur) => {
@@ -172,6 +182,7 @@ export function CallsApp() {
 
   const start = (entry: LogEntry) => {
     setActive(entry)
+    setPhase("calling")
     setMuted(false)
     setCameraOff(entry.type === "voice")
   }
@@ -299,6 +310,9 @@ export function CallsApp() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => setIncoming(true)}><PhoneCall /> Simulate incoming call</DropdownMenuItem>
+                    <DropdownMenuItem disabled={!active || phase !== "connected"} onSelect={() => setPhase("reconnecting")}>
+                      <RefreshCw /> Simulate reconnecting
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setSelected(new Set())}><CheckSquare /> Select calls</DropdownMenuItem>
                     <DropdownMenuItem variant="destructive" onSelect={() => setConfirm("clear")}><Trash2 /> Clear call log</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -439,7 +453,15 @@ export function CallsApp() {
             <CallScreen>
               <CallHeader
                 title={active.name}
-                status={cameraOff && active.type === "voice" ? elapsed : `${elapsed} · Video call`}
+                status={
+                  phase === "calling"
+                    ? `Calling… · ${active.type === "video" ? "Video call" : "Voice call"}`
+                    : phase === "reconnecting"
+                      ? "Reconnecting..."
+                      : cameraOff && active.type === "voice"
+                        ? elapsed
+                        : `${elapsed} · Video call`
+                }
               />
               <CallGrid className="pb-0">
                 {active.group ? (
@@ -452,7 +474,8 @@ export function CallsApp() {
                 ) : (
                   <ParticipantTile
                     name={active.name}
-                    speaking={!muted}
+                    status={phase === "calling" ? "Calling…" : phase === "reconnecting" ? "Reconnecting..." : undefined}
+                    speaking={phase === "connected" && !muted}
                     avatar={<ContactAvatar name={active.name} size="xl" />}
                   />
                 )}
