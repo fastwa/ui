@@ -1472,7 +1472,8 @@
         "@fastwa/message-media",
         "@fastwa/poll-composer",
         "@fastwa/shortcuts-dialog",
-        "@fastwa/status"
+        "@fastwa/status",
+        "@fastwa/dialog"
       ],
       "files": [
         {
@@ -1578,7 +1579,11 @@
         "@fastwa/shortcuts-dialog",
         "@fastwa/side-panel",
         "@fastwa/switch",
-        "@fastwa/toast"
+        "@fastwa/toast",
+        "@fastwa/checkbox",
+        "@fastwa/progress",
+        "@fastwa/alert-banner",
+        "@fastwa/dropdown-menu"
       ],
       "files": [
         {

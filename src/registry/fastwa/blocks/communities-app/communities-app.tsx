@@ -145,6 +145,9 @@ export function CommunitiesApp() {
   const [selfDemote, setSelfDemote] = React.useState(false)
   /** Demo switch that makes actions fail with the source error copy. */
   const [failing, setFailing] = React.useState(false)
+  /** WAWebCagPhoneNumberPrivacyNux: first visit to Announcements as an admin. */
+  const [phoneNux, setPhoneNux] = React.useState<null | "open" | "seen">(null)
+  const openAnnouncements = () => (phoneNux === null ? setPhoneNux("open") : toast("Open announcements"))
   /** Add groups flow: picker -> WAWebCommunityAddGroupConfirmationPopup. */
   const [adding, setAdding] = React.useState<null | "pick" | "confirm">(null)
   const [picked, setPicked] = React.useState<string[]>([])
@@ -290,7 +293,7 @@ export function CommunitiesApp() {
                   <ListItemContent><ListItemTitle className="text-[17px] font-medium">{c.name}</ListItemTitle></ListItemContent>
                 </ListItem>
                 <ListItem
-                  onClick={() => toast("Open announcements")}
+                  onClick={openAnnouncements}
                   onContextMenu={(e) => {
                     e.preventDefault()
                     setActiveId(c.id)
@@ -372,7 +375,7 @@ export function CommunitiesApp() {
             <div className="rounded-2xl bg-background py-2">
               <List>
                 <ListSection title="Groups you're in">
-                  <ListItem onClick={() => toast("Open announcements")}>
+                  <ListItem onClick={openAnnouncements}>
                     <Avatar shape="square"><AvatarFallback color={active.color}><Megaphone /></AvatarFallback></Avatar>
                     <ListItemContent>
                       <ListItemTitle>Announcements</ListItemTitle>
@@ -782,6 +785,22 @@ export function CommunitiesApp() {
             >
               Add
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebCagPhoneNumberPrivacyNux (admin variant) */}
+      <Dialog open={phoneNux === "open"} onOpenChange={(o) => !o && setPhoneNux("seen")}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Your phone number is visible in this chat</DialogTitle>
+            <DialogDescription>
+              As a community admin, your phone number is visible to members unless you have a username.{" "}
+              <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">Learn more</a>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>

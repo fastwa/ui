@@ -27,6 +27,12 @@ import {
   Trash2,
   Users,
   Video,
+  MapPin,
+  Paperclip,
+  MessageSquareText,
+  Lock,
+  Settings2,
+  ShieldCheck,
 } from "lucide-react"
 
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
@@ -101,6 +107,15 @@ import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import { SidePanel, SidePanelAction, SidePanelBody, SidePanelHeader, SidePanelProfile, SidePanelSection } from "@/registry/fastwa/ui/side-panel"
 import { StickerMessage, StickerPicker, type StickerPack } from "@/registry/fastwa/ui/sticker-picker"
 import { Switch } from "@/registry/fastwa/ui/switch"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/registry/fastwa/ui/dialog"
 import { DateDivider, GroupContextCard, SystemMessage } from "@/registry/fastwa/ui/system-message"
 import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 import { TooltipProvider } from "@/registry/fastwa/ui/tooltip"
@@ -286,7 +301,14 @@ export function ChatApp() {
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
   const [trayOpen, setTrayOpen] = React.useState(false)
   const [atBottom, setAtBottom] = React.useState(true)
-  const [panel, setPanel] = React.useState<null | "info" | "search" | { message: Message }>(null)
+  const [panel, setPanel] = React.useState<null | "info" | "search" | "permissions" | { message: Message }>(null)
+  /** WAWebLimitSharingSettingRow ("Advanced chat privacy"). */
+  const [limitSharing, setLimitSharing] = React.useState(false)
+  /** WAWebPrivacyNarrativeE2ESummary dialog. */
+  const [e2eOpen, setE2eOpen] = React.useState(false)
+  /** WAWebNewGroupPermissionsSettings */
+  const [perms, setPerms] = React.useState({ editSettings: true, sendMessages: true, addMembers: true, inviteLink: true, approve: true, history: true })
+  const [approveConfirm, setApproveConfirm] = React.useState(false)
   const [newChat, setNewChat] = React.useState(false)
   const [pollOpen, setPollOpen] = React.useState(false)
   const [shortcutsOpen, setShortcutsOpen] = React.useState(false)
@@ -618,6 +640,15 @@ export function ChatApp() {
             <SystemMessage variant="e2e">
               Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.
             </SystemMessage>
+            {active.id === "6" && (
+              /* WAWebChangeNumberNotificationBanner */
+              <SystemMessage className="flex flex-col items-center gap-1">
+                <span>{active.name} changed their phone number to a new number.</span>
+                <button type="button" onClick={() => toast("Opening chat with the new number")} className="cursor-pointer font-medium text-wa-action-emphasized hover:underline">
+                  Message new number
+                </button>
+              </SystemMessage>
+            )}
             {active.group && (
               <GroupContextCard
                 className="my-2"
@@ -627,7 +658,7 @@ export function ChatApp() {
                 note={
                   <>
                     Members can add people or invite them using a link.{" "}
-                    <button type="button" className="cursor-pointer hover:underline" onClick={() => toast("Group permissions would open here")}>Edit</button>
+                    <button type="button" className="cursor-pointer hover:underline" onClick={() => setPanel("permissions")}>Edit</button>
                   </>
                 }
                 actions={
@@ -840,6 +871,67 @@ export function ChatApp() {
           </div>
         )}
 
+        {panel === "permissions" && (
+          /* WAWebNewGroupPermissionsSettings */
+          <div className="w-[clamp(300px,30%,420px)] shrink-0">
+            <SidePanel>
+              <SidePanelHeader title="Group permissions" variant="back" onClose={() => setPanel("info")} />
+              <SidePanelBody>
+                <SidePanelSection>
+                  <p className="px-6 pt-2 pb-1 text-sm text-muted-foreground">Members can:</p>
+                  <List>
+                    {([
+                      ["editSettings", "Edit group settings", "This includes the name, icon, description, disappearing message timer, and the ability to pin, keep or unkeep messages."],
+                      ["sendMessages", "Send new messages", undefined],
+                      ["addMembers", "Add other members", undefined],
+                      ["inviteLink", "Invite via link", undefined],
+                    ] as const).map(([k, t, d]) => (
+                      <ListItem key={k} asChild>
+                        <label>
+                          <ListItemContent>
+                            <ListItemTitle>{t}</ListItemTitle>
+                            {d && <ListItemDescription>{d}</ListItemDescription>}
+                          </ListItemContent>
+                          <Switch checked={perms[k]} onCheckedChange={(v) => setPerms((p) => ({ ...p, [k]: v }))} />
+                        </label>
+                      </ListItem>
+                    ))}
+                  </List>
+                </SidePanelSection>
+                <SidePanelSection>
+                  <p className="px-6 pt-2 pb-1 text-sm text-muted-foreground">Admins can:</p>
+                  <List>
+                    <ListItem asChild>
+                      <label>
+                        <ListItemContent>
+                          <ListItemTitle>Approve new members</ListItemTitle>
+                          <ListItemDescription>
+                            When turned on, admins must approve anyone who wants to join this group.{" "}
+                            <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">Learn more</a>
+                          </ListItemDescription>
+                        </ListItemContent>
+                        <Switch checked={perms.approve} onCheckedChange={(v) => (v ? setPerms((p) => ({ ...p, approve: true })) : setApproveConfirm(true))} />
+                      </label>
+                    </ListItem>
+                  </List>
+                </SidePanelSection>
+                <SidePanelSection>
+                  <List>
+                    <ListItem asChild>
+                      <label>
+                        <ListItemContent>
+                          <ListItemTitle>Send message history</ListItemTitle>
+                          <ListItemDescription>Past messages can be sent to new members.</ListItemDescription>
+                        </ListItemContent>
+                        <Switch checked={perms.history} onCheckedChange={(v) => setPerms((p) => ({ ...p, history: v }))} />
+                      </label>
+                    </ListItem>
+                  </List>
+                </SidePanelSection>
+              </SidePanelBody>
+            </SidePanel>
+          </div>
+        )}
         {panel === "info" && (
           <div className="w-[clamp(300px,30%,420px)] shrink-0">
             <SidePanel>
@@ -873,6 +965,20 @@ export function ChatApp() {
                       <ListItemContent><ListItemTitle>Starred messages</ListItemTitle></ListItemContent>
                       <ListItemTrailing chevron />
                     </ListItem>
+                    <ListItem onClick={() => setLimitSharing((v) => !v)}>
+                      <ListItemIcon><ShieldCheck /></ListItemIcon>
+                      <ListItemContent>
+                        <ListItemTitle>Advanced chat privacy</ListItemTitle>
+                        <ListItemDescription>{limitSharing ? "On" : "Off"}</ListItemDescription>
+                      </ListItemContent>
+                    </ListItem>
+                    {active.group && (
+                      <ListItem onClick={() => setPanel("permissions")}>
+                        <ListItemIcon><Settings2 /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>Group permissions</ListItemTitle></ListItemContent>
+                        <ListItemTrailing chevron />
+                      </ListItem>
+                    )}
                     <ListItem interactive={false}>
                       <ListItemIcon><BellOff /></ListItemIcon>
                       <ListItemContent>
@@ -884,7 +990,7 @@ export function ChatApp() {
                 </SidePanelSection>
                 <SidePanelSection>
                   <div className="px-4 pb-2">
-                    <AlertBanner variant="info">
+                    <AlertBanner variant="info" className="cursor-pointer" onClick={() => setE2eOpen(true)}>
                       <Smile />
                       <AlertBannerContent>
                         <AlertBannerTitle>Encryption</AlertBannerTitle>
@@ -930,7 +1036,62 @@ export function ChatApp() {
           }
         />
         <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-        <Toaster />
+        {/* WAWebGroupSettingsConfirmationContent */}
+      <Dialog open={approveConfirm} onOpenChange={setApproveConfirm}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Approve all pending requests to join this group?</DialogTitle>
+            <DialogDescription>If this setting is turned off, all pending requests to join this group will be approved.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setPerms((p) => ({ ...p, approve: false }))
+                setApproveConfirm(false)
+              }}
+            >
+              Turn off
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebPrivacyNarrativeE2ESummary */}
+      <Dialog open={e2eOpen} onOpenChange={setE2eOpen}>
+        <DialogContent className="sm:max-w-[420px]">
+          <div className="mx-auto mt-4 flex size-16 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized">
+            <Lock className="size-8" />
+          </div>
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Your chats and calls are private</DialogTitle>
+            <DialogDescription>
+              End-to-end encryption keeps your personal messages and calls between you and the people you choose. No one outside of the chat, not
+              even WhatsApp, can read, listen to, or share them. This includes your:
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col gap-3 py-1 text-sm">
+            {[
+              [MessageSquareText, "Text and voice messages"],
+              [Phone, "Audio and video calls"],
+              [Paperclip, "Photos, videos and documents"],
+              [MapPin, "Location sharing"],
+              [CircleDashed, "Statuses"],
+            ].map(([Icon, t]) => {
+              const I = Icon as typeof Phone
+              return (
+                <li key={t as string} className="flex items-center gap-3"><I className="size-5 text-muted-foreground" />{t as string}</li>
+              )
+            })}
+          </ul>
+          <DialogFooter className="sm:justify-between">
+            <Button variant="borderless" onClick={() => toast("Help article would open here")}>Learn more</Button>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Toaster />
       </div>
     </TooltipProvider>
     </EmojiSpriteProvider>

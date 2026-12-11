@@ -170,6 +170,7 @@ function CallsEmptyState({
   illustration,
   title = "Voice and video calling",
   children,
+  /** WAWebPrivacyNarrativeE2EMessage copy. */
   footer = "Your personal calls are end-to-end encrypted",
   ...props
 }: Omit<React.ComponentProps<"div">, "title"> & {

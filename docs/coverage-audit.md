@@ -4,21 +4,18 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 66 |
+| Ported (module cited in kit source) | 82 |
 | Equivalent in kit (implemented, not cited by name) | 38 |
-| Not ported (visible UI) | 46 |
+| Not ported (visible UI) | 30 |
 | Out of scope (listeners, managers, portals, Business/Newsletter/AI agents) | 37 |
 
 ## Not ported
 
-- [ ] `WAWebAutoDownloadSettings`
-- [ ] `WAWebCagPhoneNumberPrivacyNux`
 - [ ] `WAWebCallLinkPreviewThumbnail`
 - [ ] `WAWebCallLogDataUsageText`
 - [ ] `WAWebCallLogEntryChatImage`
 - [ ] `WAWebCallLogIcceBubble`
 - [ ] `WAWebCallLogJoinOngoingCell`
-- [ ] `WAWebChangeNumberNotificationBanner`
 - [ ] `WAWebCommunityAnnouncementsMsgBar`
 - [ ] `WAWebCommunityLinkingFailedModal`
 - [ ] `WAWebCommunitySpeakerIcon`
@@ -31,26 +28,13 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 - [ ] `WAWebCommunitySuspendedMessagePreview`
 - [ ] `WAWebCommunityTabbedInfoDrawer`
 - [ ] `WAWebDialerUnknownContactWithCallButtons`
-- [ ] `WAWebGroupAddPrivacyTipBanner`
 - [ ] `WAWebGroupCallDropdownWithTrigger`
 - [ ] `WAWebGroupCallParticipantSelector`
-- [ ] `WAWebGroupSettingsConfirmationContent`
-- [ ] `WAWebHistorySyncSettingItem`
-- [ ] `WAWebLimitSharingSettingRow`
-- [ ] `WAWebMediaAutoDownloadQualitySettings`
-- [ ] `WAWebNewGroupPermissionsSettings`
 - [ ] `WAWebOneOnOneIcceCallBubble`
 - [ ] `WAWebPhoneNumberPrivacyNux`
 - [ ] `WAWebPrivacyModeBlurPresetDrawer`
 - [ ] `WAWebPrivacyModeCustomizePanel`
-- [ ] `WAWebPrivacyNarrativeE2EMessage`
-- [ ] `WAWebPrivacyNarrativeE2ESummary`
-- [ ] `WAWebPrivacyTipBanner`
 - [ ] `WAWebSettingsCheckList`
-- [ ] `WAWebSettingsListGrid`
-- [ ] `WAWebSettingsPopup`
-- [ ] `WAWebSettingsPopupSteps`
-- [ ] `WAWebSettingsStepIcon`
 - [ ] `WAWebSuspendedCommunityMsgBar`
 - [ ] `WAWebVoipCallLinkLoadingPreview`
 - [ ] `WAWebVoipCallTransferJoinHereButton`
@@ -101,6 +85,22 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 ## Ported
 
+- `WAWebSettingsStepIcon`
+- `WAWebSettingsPopupSteps`
+- `WAWebSettingsPopup`
+- `WAWebSettingsListGrid`
+- `WAWebPrivacyTipBanner`
+- `WAWebPrivacyNarrativeE2ESummary`
+- `WAWebPrivacyNarrativeE2EMessage`
+- `WAWebNewGroupPermissionsSettings`
+- `WAWebMediaAutoDownloadQualitySettings`
+- `WAWebLimitSharingSettingRow`
+- `WAWebHistorySyncSettingItem`
+- `WAWebGroupSettingsConfirmationContent`
+- `WAWebGroupAddPrivacyTipBanner`
+- `WAWebChangeNumberNotificationBanner`
+- `WAWebCagPhoneNumberPrivacyNux`
+- `WAWebAutoDownloadSettings`
 - `WAWebStatusUpdatesNotificationsDrawer`
 - `WAWebOfflineCallNotificationsToggle`
 - `WAWebNotificationsM1Butterbar`

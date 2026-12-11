@@ -102,7 +102,7 @@ const items = [
     name: "chat-app", type: "registry:block", title: "Chat App",
     description: "Full messenger layout: nav rail, chat list with filters, conversation and composer.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","badge","button","chat-header","chat-list","chat-panel","chip","composer","dropdown-menu","context-menu","message-bubble","message-status","message-attachments","voice-message","audio-recorder","nav-rail","search-input","system-message","tooltip","typing-indicator","emoji-picker","sticker-picker","gif-picker","expression-panel","reaction-picker","attach-menu","reply-preview","scroll-to-bottom","side-panel","list","switch","chat-extras","call","toast","alert-banner","emoji","chat-search","contact-picker","media-composer","message-info","message-media","poll-composer","shortcuts-dialog","status"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","badge","button","chat-header","chat-list","chat-panel","chip","composer","dropdown-menu","context-menu","message-bubble","message-status","message-attachments","voice-message","audio-recorder","nav-rail","search-input","system-message","tooltip","typing-indicator","emoji-picker","sticker-picker","gif-picker","expression-panel","reaction-picker","attach-menu","reply-preview","scroll-to-bottom","side-panel","list","switch","chat-extras","call","toast","alert-banner","emoji","chat-search","contact-picker","media-composer","message-info","message-media","poll-composer","shortcuts-dialog","status","dialog"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/chat-app/page.tsx", type: "registry:page", target: "app/chat/page.tsx" },
       { path: "src/registry/fastwa/blocks/chat-app/chat-app.tsx", type: "registry:component" },
@@ -132,7 +132,7 @@ const items = [
     name: "settings-app", type: "registry:block", title: "Settings App",
     description: "Settings drawer: profile, account, privacy, chats, notifications, help, shortcuts and log out.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","button","chat-header","dialog","list","radio-group","search-input","separator","shortcuts-dialog","side-panel","switch","toast"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","button","chat-header","dialog","list","radio-group","search-input","separator","shortcuts-dialog","side-panel","switch","toast","checkbox","progress","alert-banner","dropdown-menu"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/settings-app/page.tsx", type: "registry:page", target: "app/settings/page.tsx" },
       { path: "src/registry/fastwa/blocks/settings-app/settings-app.tsx", type: "registry:component" },

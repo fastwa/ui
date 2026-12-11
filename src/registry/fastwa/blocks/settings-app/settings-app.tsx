@@ -12,6 +12,8 @@ import {
   Check,
   MessageSquareText,
   Pencil,
+  RefreshCw,
+  Users,
   Settings,
 } from "lucide-react"
 
@@ -45,6 +47,8 @@ import {
   ListItemTrailing,
   ListSection,
 } from "@/registry/fastwa/ui/list"
+import { Checkbox } from "@/registry/fastwa/ui/checkbox"
+import { Progress } from "@/registry/fastwa/ui/progress"
 import { RadioGroup, RadioGroupItem, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import { Separator } from "@/registry/fastwa/ui/separator"
@@ -55,13 +59,14 @@ import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
 /** Drawers one level below a settings page. */
-type SubPage = "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif"
+type SubPage = "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
 const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   privacyCalls: { title: "Calls", parent: "privacy" },
   msgNotif: { title: "Messages", parent: "notifications" },
   groupNotif: { title: "Groups", parent: "notifications" },
   callsNotif: { title: "Calls", parent: "notifications" },
   statusNotif: { title: "Status", parent: "notifications" },
+  downloadQuality: { title: "Auto-download quality", parent: "chats" },
 }
 type VisibilityKey = "lastSeen" | "photo" | "aboutVis" | "groups" | "status"
 
@@ -84,6 +89,7 @@ const VISIBILITY: Record<VisibilityKey, { title: string; heading: string; option
   status: { title: "Status", heading: "Who can see my status updates", options: ["My contacts", "My contacts except...", "Only share with..."] },
 }
 
+/** Row icons use content-deemphasized (WAWebSettingsStepIcon); rows route to drawers or popups (WAWebSettingsPopupSteps). */
 const PAGES: { id: Exclude<Page, "root" | "profile">; title: string; description: string; icon: React.ReactNode }[] = [
   { id: "account", title: "Account", description: "Security notifications, account info", icon: <KeyRound /> },
   { id: "privacy", title: "Privacy", description: "Blocked contacts, disappearing messages", icon: <Lock /> },
@@ -92,7 +98,7 @@ const PAGES: { id: Exclude<Page, "root" | "profile">; title: string; description
   { id: "help", title: "Help", description: "Help center, contact us, privacy policy", icon: <CircleHelp /> },
 ]
 
-/** Radio choice dialog used by "Last seen", "Theme", etc. */
+/** Radio choice dialog used by "Last seen", "Theme", etc. (WAWebSettingsPopup: radio list + Confirm). */
 function ChoiceDialog({
   open,
   onOpenChange,
@@ -142,13 +148,34 @@ function ChoiceDialog({
               onOpenChange(false)
             }}
           >
-            OK
+            Confirm
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
+
+/**
+ * WAWebSettingsListGrid: ArrowUp/ArrowDown move focus between the rows and
+ * switches of a settings drawer.
+ */
+function onSettingsGridKeyDown(e: React.KeyboardEvent<HTMLElement>) {
+  if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-slot=list-item]:not(label), [role="switch"]:not([disabled]), [role="checkbox"]:not([disabled])')]
+  const at = items.findIndex((el) => el === document.activeElement || el.contains(document.activeElement))
+  const next = items[at === -1 ? 0 : Math.min(items.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))]
+  if (!next) return
+  e.preventDefault()
+  next.focus()
+}
+
+const AUTO_DOWNLOAD_QUALITY = [
+  { value: "Auto", description: "Photos will be automatically downloaded in HD quality, but videos will not." },
+  { value: "Standard quality", description: "You can choose which photos or videos to download in HD quality." },
+  { value: "HD quality", description: "Photos and videos will be automatically downloaded in HD quality." },
+]
+const AUTO_DOWNLOAD_DEFAULT = { Photos: true, Audio: false, Videos: false, Documents: false }
 
 function Toggle({
   title,
@@ -240,6 +267,12 @@ export function SettingsApp() {
   })
   /** WAWebNotificationBanners on the settings root. */
   const [chooseBanner, setChooseBanner] = React.useState(true)
+  /** WAWebAutoDownloadSettings + WAWebMediaAutoDownloadQualitySettings */
+  const [autoDownload, setAutoDownload] = React.useState(AUTO_DOWNLOAD_DEFAULT)
+  const [downloadQuality, setDownloadQuality] = React.useState("Auto")
+  /** WAWebHistorySyncSettingItem progress (demo value). */
+  const [syncOpen, setSyncOpen] = React.useState(false)
+  const syncProgress = 42
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS((p) => ({ ...p, [k]: v }))
 
   const visible = PAGES.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
@@ -267,7 +300,7 @@ export function SettingsApp() {
           <SidePanelHeader title={title} variant="back" onClose={() => setPage(isVisibility ? "privacy" : sub ? sub.parent : "root")} />
         )}
 
-        <div key={page} className="min-h-0 flex-1 overflow-y-auto duration-200 animate-in fade-in-0 slide-in-from-left-4">
+        <div key={page} onKeyDown={onSettingsGridKeyDown} className="min-h-0 flex-1 overflow-y-auto duration-200 animate-in fade-in-0 slide-in-from-left-4">
           {page === "root" && (
             <>
               {chooseBanner && !query && (
@@ -306,6 +339,16 @@ export function SettingsApp() {
                     </ListItemContent>
                   </ListItem>
                 ))}
+                {!query && (
+                  /* WAWebHistorySyncSettingItem */
+                  <ListItem onClick={() => setSyncOpen(true)}>
+                    <ListItemIcon><RefreshCw /></ListItemIcon>
+                    <ListItemContent>
+                      <ListItemTitle>Syncing older messages</ListItemTitle>
+                      <ListItemDescription>{syncProgress}% complete</ListItemDescription>
+                    </ListItemContent>
+                  </ListItem>
+                )}
                 {(!query || "keyboard shortcuts".includes(query.toLowerCase())) && (
                   <ListItem onClick={() => setShortcuts(true)}>
                     <ListItemIcon><Keyboard /></ListItemIcon>
@@ -359,6 +402,16 @@ export function SettingsApp() {
 
           {page === "privacy" && (
             <List>
+              {/* WAWebGroupAddPrivacyTipBanner (WAWebPrivacyTipBanner) */}
+              <AlertBanner variant="info" className="mx-3 mb-2 w-[calc(100%-1.5rem)]">
+                <Users />
+                <AlertBannerContent>
+                  <AlertBannerTitle className="text-sm">Control who can add you to groups.</AlertBannerTitle>
+                  <button type="button" onClick={() => setPage("groups")} className="self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+                    Review privacy settings
+                  </button>
+                </AlertBannerContent>
+              </AlertBanner>
               <ListSection title="Who can see my personal info">
                 <Choice title="Last seen and online" value={s.lastSeen} onClick={() => setPage("lastSeen")} />
                 <Choice title="Profile picture" value={s.photo} onClick={() => setPage("photo")} />
@@ -421,6 +474,30 @@ export function SettingsApp() {
               {/* WAWebMediaUploadQualitySettings */}
               <ListSection title="Media quality">
                 <Choice title="Media upload quality" value={s.hdUpload ? "HD quality" : "Standard quality"} onClick={() => setDialog("upload")} />
+                <Choice title="Auto-download quality" value={downloadQuality} onClick={() => setPage("downloadQuality")} />
+              </ListSection>
+              <Separator />
+              {/* WAWebAutoDownloadSettings */}
+              <ListSection title="Media auto-download">
+                {(Object.keys(autoDownload) as (keyof typeof autoDownload)[]).map((k) => (
+                  <ListItem key={k} asChild>
+                    <label>
+                      <ListItemContent><ListItemTitle>{k}</ListItemTitle></ListItemContent>
+                      <ListItemTrailing>
+                        <Checkbox checked={autoDownload[k]} onCheckedChange={(v) => setAutoDownload((a) => ({ ...a, [k]: !!v }))} />
+                      </ListItemTrailing>
+                    </label>
+                  </ListItem>
+                ))}
+                <p className="px-6 py-2 text-sm text-muted-foreground">Voice messages are always automatically downloaded for the best communication experience.</p>
+                <button
+                  type="button"
+                  disabled={Object.entries(autoDownload).every(([k, v]) => AUTO_DOWNLOAD_DEFAULT[k as keyof typeof AUTO_DOWNLOAD_DEFAULT] === v)}
+                  onClick={() => setAutoDownload(AUTO_DOWNLOAD_DEFAULT)}
+                  className="cursor-pointer px-6 py-2 text-left text-sm text-wa-action-emphasized hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
+                >
+                  Reset auto-download settings
+                </button>
               </ListSection>
             </List>
           )}
@@ -554,6 +631,15 @@ export function SettingsApp() {
             </List>
           )}
 
+          {page === "downloadQuality" && (
+            /* WAWebMediaAutoDownloadQualitySettings (WAWebPrivacyVisibilityOption rows, 30px inline padding) */
+            <RadioGroup value={downloadQuality} onValueChange={setDownloadQuality} className="gap-0 px-[30px] py-2">
+              {AUTO_DOWNLOAD_QUALITY.map((o) => (
+                <VisibilityOption key={o.value} value={o.value} title={o.value} description={o.description} />
+              ))}
+            </RadioGroup>
+          )}
+
           {page === "statusNotif" && (
             /* WAWebStatusUpdatesNotificationsDrawer */
             <List>
@@ -603,6 +689,21 @@ export function SettingsApp() {
           </ul>
           <DialogFooter>
             <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={syncOpen} onOpenChange={setSyncOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Syncing older messages</DialogTitle>
+            <DialogDescription>
+              Keep WhatsApp open on your phone while syncing older messages. To see your full chat history, check your phone.
+            </DialogDescription>
+          </DialogHeader>
+          <Progress value={syncProgress} />
+          <p className="text-sm text-muted-foreground">{syncProgress}% complete</p>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
