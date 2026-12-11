@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Mic, Pause, Play } from "lucide-react"
+import { ArrowDown, ArrowUp, Mic, Pause, Play } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -40,8 +40,16 @@ function VoiceMessage({
   time,
   meta,
   bars = 40,
+  variant = "voice",
+  mediaState,
+  onMediaAction,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** "audio" for forwarded audio files (WAWebPttAudioPlayer). */
+  variant?: "voice" | "audio"
+  /** File not on this device yet / not uploaded yet (WAWebPttAudioMediaState). */
+  mediaState?: "download" | "upload"
+  onMediaAction?: () => void
   src?: string
   /** Seconds, shown before metadata loads. */
   duration?: number
@@ -128,9 +136,19 @@ function VoiceMessage({
         </div>
       ) : null}
 
+      {mediaState ? (
+        <button
+          type="button"
+          aria-label={mediaState === "download" ? "Download voice message" : "Upload voice message"}
+          onClick={onMediaAction}
+          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-wa-bubble-meta text-wa-bubble-meta"
+        >
+          {mediaState === "download" ? <ArrowDown className="size-5" /> : <ArrowUp className="size-5" />}
+        </button>
+      ) : (
       <button
         type="button"
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={variant === "audio" ? (playing ? "Pause audio" : "Play audio") : playing ? "Pause voice message" : "Play voice message"}
         onClick={toggle}
         className="flex size-9 shrink-0 cursor-pointer items-center justify-center text-wa-bubble-meta transition-transform active:scale-90"
       >
@@ -140,11 +158,12 @@ function VoiceMessage({
           <Play className="size-7 fill-current stroke-0" />
         )}
       </button>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div
           role="slider"
-          aria-label="Seek"
+          aria-label={variant === "audio" ? "Audio file" : "Voice note progress slider"}
           aria-valuemin={0}
           aria-valuemax={Math.round(duration)}
           aria-valuenow={Math.round(current)}

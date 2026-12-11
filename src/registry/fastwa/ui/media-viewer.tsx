@@ -12,6 +12,10 @@ import {
   X,
   ZoomIn,
   ZoomOut,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  VolumeX,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -163,4 +167,105 @@ function MediaViewer({
   )
 }
 
-export { MediaViewer }
+
+/**
+ * Floating picture-in-picture player for shared video links
+ * (WAWebPipSharedVideoPlayer, WAWebPipVideoControls, WAWebPipButton,
+ * WAWebPipFullscreenToggleButton).
+ */
+function PipPlayer({
+  className,
+  title,
+  href,
+  playable = false,
+  onClose,
+  ...props
+}: React.ComponentProps<"div"> & {
+  title: string
+  href: string
+  /** Demo players can't load third-party video: shows the fallback. */
+  playable?: boolean
+  onClose: () => void
+}) {
+  const [full, setFull] = React.useState(false)
+  const [progress, setProgress] = React.useState(0)
+  return (
+    <div
+      data-slot="pip-player"
+      role="dialog"
+      aria-label="Picture-in-picture mode"
+      className={cn(
+        "z-40 flex flex-col overflow-hidden rounded-xl bg-black text-white shadow-wa-floating",
+        full ? "fixed inset-4" : "absolute right-4 bottom-24 w-[320px]",
+        className
+      )}
+      {...props}
+    >
+      <div className="flex items-center gap-1 px-2 py-1">
+        <span className="min-w-0 flex-1 truncate text-xs">{title}</span>
+        <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => setFull((f) => !f)} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
+          {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+        </button>
+        <button type="button" aria-label="Close" onClick={onClose} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
+          <X className="size-4" />
+        </button>
+      </div>
+      <div className="flex aspect-video flex-1 flex-col items-center justify-center gap-2 bg-neutral-900 text-sm">
+        {playable ? (
+          <span className="text-white/60">This video is playing in picture in picture.</span>
+        ) : (
+          <>
+            <span>The video can&apos;t be played.</span>
+            <a href={href} target="_blank" rel="noreferrer noopener" className="text-wa-link hover:underline">Open the link</a>
+          </>
+        )}
+      </div>
+      <div className="flex items-center gap-2 px-2 py-1.5">
+        <button type="button" aria-label="Replay" onClick={() => setProgress(0)} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
+          <RotateCcw className="size-4" />
+        </button>
+        <input
+          type="range"
+          aria-label="Video seek slider"
+          min={0}
+          max={100}
+          value={progress}
+          onChange={(e) => setProgress(+e.target.value)}
+          className="h-1 flex-1 cursor-pointer accent-white"
+        />
+        <span title="Audio is disabled" aria-label="Audio is disabled" className="flex size-7 items-center justify-center text-white/60">
+          <VolumeX className="size-4" />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** WAWebMediaHubEmptyGalleryEntryPoint / WAWebMediaGalleryView empty states. */
+const GALLERY_EMPTY = {
+  media: { title: "No media", body: "Media shared in this chat will appear here.", all: "View media from all chats" },
+  docs: { title: "No documents", body: "Docs shared in this chat will appear here.", all: "View docs from all chats" },
+  links: { title: "No links", body: "Links shared in this chat will appear here.", all: "View links from all chats" },
+} as const
+
+function MediaGalleryEmpty({
+  className,
+  tab,
+  onViewAll,
+  ...props
+}: React.ComponentProps<"div"> & { tab: keyof typeof GALLERY_EMPTY; onViewAll?: () => void }) {
+  const e = GALLERY_EMPTY[tab]
+  return (
+    <div data-slot="media-gallery-empty" className={cn("flex flex-col items-center gap-2 px-8 py-12 text-center", className)} {...props}>
+      <span className="text-base">{e.title}</span>
+      <span className="text-sm text-muted-foreground">{e.body}</span>
+      {onViewAll && (
+        <button type="button" onClick={onViewAll} className="mt-2 cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+          {e.all}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export { MediaViewer, PipPlayer, MediaGalleryEmpty }

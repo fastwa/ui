@@ -14,8 +14,11 @@ function ReplyPreview({
   onClose,
   accentClassName = "bg-primary",
   authorClassName = "text-wa-action-emphasized",
+  missing,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Quoted status that expired or was deleted (WAWebQuotedMsg). */
+  missing?: "status"
   author: React.ReactNode
   thumbnail?: string
   onClose?: () => void
@@ -35,7 +38,7 @@ function ReplyPreview({
         <span className={cn("w-1 shrink-0", accentClassName)} />
         <div className="min-w-0 flex-1 px-3 py-2">
           <div className={cn("truncate text-[13px] font-medium", authorClassName)}>{author}</div>
-          <div className="line-clamp-2 text-[13px] text-muted-foreground">{children}</div>
+          <div className="line-clamp-2 text-[13px] text-muted-foreground">{missing === "status" ? <span className="italic">Status update not found</span> : children}</div>
         </div>
         {thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element

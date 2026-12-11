@@ -70,7 +70,7 @@ function AudioRecorder({
         </div>
         <button
           type="button"
-          aria-label={paused ? "Resume" : "Pause"}
+          aria-label={paused ? "Resume recording" : "Pause recording"}
           onClick={onPauseToggle}
           className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-destructive hover:bg-wa-highlight"
         >

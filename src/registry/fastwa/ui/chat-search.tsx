@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Search, X } from "lucide-react"
+import { CalendarDays, Search, X, History } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -44,8 +44,13 @@ function ChatSearch({
   onSelect,
   onPickDate,
   title,
+  recent,
+  onClearRecent,
   ...props
 }: Omit<React.ComponentProps<"div">, "onSelect" | "results"> & {
+  /** WAWebSearchZeroState: previous queries, shown before typing. */
+  recent?: string[]
+  onClearRecent?: () => void
   query: string
   onQueryChange: (q: string) => void
   results: SearchHit[]
@@ -61,6 +66,7 @@ function ChatSearch({
           <button
             type="button"
             aria-label="Search by date"
+            title="Jump to date"
             onClick={onPickDate}
             className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight"
           >
@@ -84,7 +90,9 @@ function ChatSearch({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {!query ? (
+        {!query && recent?.length ? (
+          <RecentSearches recent={recent} onPick={onQueryChange} onClear={onClearRecent} />
+        ) : !query ? (
           <p className="px-8 py-10 text-center text-sm text-muted-foreground">
             Search for messages{title ? ` with ${title}` : ""}.
           </p>
@@ -107,6 +115,47 @@ function ChatSearch({
           ))
         )}
       </div>
+    </div>
+  )
+}
+
+function RecentSearches({ recent, onPick, onClear }: { recent: string[]; onPick: (q: string) => void; onClear?: () => void }) {
+  const [confirming, setConfirming] = React.useState(false)
+  return (
+    <div data-slot="recent-searches" className="flex flex-col">
+      <div className="flex items-center justify-between px-6 pt-3 pb-1">
+        <span className="text-sm text-wa-action-emphasized">Recent searches</span>
+        {onClear && (
+          <button type="button" onClick={() => setConfirming(true)} className="cursor-pointer text-sm text-wa-action-emphasized hover:underline">
+            Clear all
+          </button>
+        )}
+      </div>
+      {confirming && (
+        <div role="alertdialog" aria-label="Clear search history?" className="mx-4 my-2 flex flex-col gap-2 rounded-xl bg-wa-wash p-3 text-sm">
+          <span className="font-medium">Clear search history?</span>
+          <span className="text-muted-foreground">You won&apos;t be able to undo this.</span>
+          <span className="flex justify-end gap-2">
+            <button type="button" onClick={() => setConfirming(false)} className="cursor-pointer px-2 text-wa-action-emphasized">Cancel</button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirming(false)
+                onClear?.()
+              }}
+              className="cursor-pointer px-2 font-medium text-wa-action-emphasized"
+            >
+              Clear all
+            </button>
+          </span>
+        </div>
+      )}
+      {recent.map((q) => (
+        <button key={q} type="button" onClick={() => onPick(q)} className="mx-3 flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-wa-highlight">
+          <History className="size-4 text-muted-foreground" />
+          {q}
+        </button>
+      ))}
     </div>
   )
 }

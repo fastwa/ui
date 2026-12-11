@@ -5,6 +5,7 @@ import {
   Archive,
   BellOff,
   Ban,
+  Play,
   MessagesSquare,
   UserRound,
   Globe,
@@ -99,7 +100,7 @@ import {
 import { ChatMessages, ChatPanel } from "@/registry/fastwa/ui/chat-panel"
 import { ChatThemeChip, ChatThemeDrawer, chatThemeStyle, DEFAULT_CHAT_THEME, type ChatThemeValue } from "@/registry/fastwa/ui/chat-theme"
 import { ChipGroup, ChipGroupItem } from "@/registry/fastwa/ui/chip"
-import { Composer } from "@/registry/fastwa/ui/composer"
+import { Composer, ComposerNotice } from "@/registry/fastwa/ui/composer"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -122,7 +123,7 @@ import { EmojiPicker } from "@/registry/fastwa/ui/emoji-picker"
 import { ExpressionPanel } from "@/registry/fastwa/ui/expression-panel"
 import { GifPicker, type Gif } from "@/registry/fastwa/ui/gif-picker"
 import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle, ListItemTrailing } from "@/registry/fastwa/ui/list"
-import { ContactMessage, ContactMessageAction, DocumentMessage, GroupInviteMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
+import { COPY_LINK_TOAST, ContactMessage, ContactMessageAction, DocumentMessage, LinkSafetyContent, GroupInviteMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
 import {
   MessageAuthor,
   MessageAvatar,
@@ -165,6 +166,8 @@ import { TypingIndicator, TypingText } from "@/registry/fastwa/ui/typing-indicat
 import { VoiceMessage } from "@/registry/fastwa/ui/voice-message"
 import { EmojiSpriteProvider, EmojiText } from "@/registry/fastwa/ui/emoji"
 import { ChatSearch, type SearchHit } from "@/registry/fastwa/ui/chat-search"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/fastwa/ui/tabs"
+import { MediaGalleryEmpty, PipPlayer } from "@/registry/fastwa/ui/media-viewer"
 import { ContactPicker, ContactPickerAction, PhoneNumberField, UnknownContactRow, COUNTRIES, type PhoneLookup } from "@/registry/fastwa/ui/contact-picker"
 import { MediaComposer, type ComposerMedia } from "@/registry/fastwa/ui/media-composer"
 import { MessageInfo } from "@/registry/fastwa/ui/message-info"
@@ -201,6 +204,8 @@ type Chat = {
   reactedTo?: { src?: string }
   blocked?: boolean
   locked?: boolean
+  /** Replaces the composer: announcement group, left group, suspended group. */
+  sendBlocked?: "admins" | "left" | "suspended"
 }
 
 type Message = {
@@ -220,9 +225,9 @@ type Message = {
   failReason?: SendFailReason
 } & (
   | { kind: "text"; text: string }
-  | { kind: "voice"; duration: number }
+  | { kind: "voice"; duration: number; audio?: boolean; mediaState?: "download" | "upload" }
   | { kind: "document"; name: string; size: string; pages?: number; quarantined?: boolean; issue?: "missing" | "harmful" | "unsupported" | "changed" }
-  | { kind: "link"; text: string; url: string; title: string; description: string }
+  | { kind: "link"; text: string; url: string; title: string; description: string; video?: boolean }
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
   | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number; group?: boolean; unanswered?: boolean }
   | { kind: "sticker"; src: string }
@@ -241,14 +246,15 @@ const initialChats: Chat[] = [
   { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
   { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
-  { id: "5", name: "Família", group: true, community: "Família Souza", time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
+  { id: "5", name: "Família", group: true, community: "Família Souza", sendBlocked: "admins", time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
   { id: "6", name: "Rafael Souza", time: "Terça", preview: "Reacted 👍 to:", reactedTo: { src: svgData('<rect width="100%" height="100%" fill="#5e47de"/>', 40, 40) }, status: { total: 2, seen: 2 } },
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
   /* WAWebScheduledChatPreview */
   { id: "8", name: "Carla Mendes", time: "Scheduled", preview: "You scheduled a message", scheduled: true },
   /* WAWebChatGroupSafetyCheckedMessagePreview / WAWebChatGroupSuspendedMessagePreview */
   { id: "9", name: "Promoções Imperdíveis", group: true, time: "Domingo", preview: "Added by non-contact" },
-  { id: "10", name: "Grupo da Rifa", group: true, time: "12/03", preview: "This group is no longer available" },
+  { id: "10", name: "Grupo da Rifa", group: true, sendBlocked: "suspended", time: "12/03", preview: "This group is no longer available" },
+  { id: "12", name: "Turma 2015", group: true, sendBlocked: "left", time: "11/03", preview: "You left" },
   { id: "11", name: "Diário de bordo", time: "Ontem", preview: "Até quinta!", locked: true },
 ]
 
@@ -268,6 +274,10 @@ const initialMessages: Message[] = [
   { id: "m5s", kind: "sticker", from: "Pedro", src: emojiSticker("🥳", "#d1c4ff"), time: "10:39" },
   { id: "m5q", kind: "document", from: "Carla", name: "fatura-2024.zip", size: "2.1 MB", quarantined: true, time: "10:39" },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
+  { id: "m5b", kind: "voice", from: "Pedro", duration: 41, time: "10:39", mediaState: "download" },
+  { id: "m5c", kind: "voice", from: "Ana", duration: 95, time: "10:40", audio: true },
+  { id: "m5d", kind: "link", from: "Carla", text: "https://fastwа.dev/login", url: "https://xn--fastw-6ve.dev/login", title: "fastwа.dev", description: "Link preview", time: "10:40" },
+  { id: "m5e", kind: "link", from: "Ana", text: "https://video.example.com/watch/demo", url: "https://video.example.com/watch/demo", title: "Demo do protótipo", description: "video.example.com", video: true, time: "10:40" },
   {
     id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
     options: [{ id: "a", label: "8px", votes: 1 }, { id: "b", label: "12px", votes: 3 }, { id: "c", label: "16px", votes: 0 }],
@@ -443,6 +453,9 @@ export function ChatApp() {
   /** WAWebMultiSelectChatList (Forward). */
   const [forwarding, setForwarding] = React.useState<null | { message: Message; ids: string[] }>(null)
   const [listWidth, setListWidth] = React.useState<number | null>(null)
+  const [openLink, setOpenLink] = React.useState<string | null>(null)
+  const [pip, setPip] = React.useState<null | { title: string; url: string }>(null)
+  const [recentSearches, setRecentSearches] = React.useState(["protótipo", "reunião"])
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
@@ -500,7 +513,7 @@ export function ChatApp() {
   const [trayOpen, setTrayOpen] = React.useState(false)
   const [pollVariant, setPollVariant] = React.useState<"poll" | "quiz">("poll")
   const [atBottom, setAtBottom] = React.useState(true)
-  const [panel, setPanel] = React.useState<null | "info" | "search" | "permissions" | "theme" | { message: Message }>(null)
+  const [panel, setPanel] = React.useState<null | "info" | "search" | "media" | "permissions" | "theme" | { message: Message }>(null)
   const [themes, setThemes] = React.useState<Record<string, ChatThemeValue>>({})
   /** WAWebLimitSharingSettingRow ("Advanced chat privacy"). */
   const [limitSharing, setLimitSharing] = React.useState(false)
@@ -1176,7 +1189,7 @@ export function ChatApp() {
             </Avatar>
             <ChatHeaderInfo onClick={() => setPanel("info")}>
               <ChatHeaderTitle>{active.name}</ChatHeaderTitle>
-              <ChatHeaderSubtitle>{active.group ? "Ana, Pedro, Você" : "online"}</ChatHeaderSubtitle>
+              <ChatHeaderSubtitle>{active.sendBlocked === "admins" ? "Only admins can send messages" : active.group ? "Ana, Pedro, Você" : "online"}</ChatHeaderSubtitle>
             </ChatHeaderInfo>
             <ChatHeaderActions>
               {active.group ? (
@@ -1437,7 +1450,7 @@ export function ChatApp() {
                             </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
-                          <MessageBody message={m} onDocIssue={(issue, name) => setConfirm({ kind: "docIssue", issue, name })} onVcard={(name, choose) => setVcard({ name, choose })} rsvp={rsvp} onRsvp={(id, r) => {
+                          <MessageBody message={m} onLink={(href) => setOpenLink(href)} onVideo={(v) => setPip(v)} onDocIssue={(issue, name) => setConfirm({ kind: "docIssue", issue, name })} onVcard={(name, choose) => setVcard({ name, choose })} rsvp={rsvp} onRsvp={(id, r) => {
                             setRsvp((x) => ({ ...x, [id]: r }))
                             /* WAWebChatLastMsg: RSVP preview in the chat list */
                             if (m.kind === "event") updateChat(active.id, { preview: `${r === "going" ? "Going to" : r === "maybe" ? "Maybe going to" : "Not going to"} ${m.title}`, previewStatus: undefined })
@@ -1489,7 +1502,23 @@ export function ChatApp() {
             </button>
           )}
 
-          {recording ? (
+          {active.sendBlocked ? (
+            <ComposerNotice
+              action={
+                active.sendBlocked === "admins" ? (
+                  <Button variant="tonal" size="sm" onClick={() => toast("Opening a chat with a group admin")}>Message admin</Button>
+                ) : active.sendBlocked === "suspended" ? (
+                  <Button variant="tonal" size="sm" onClick={() => toast("Review requested")}>Request review</Button>
+                ) : null
+              }
+            >
+              {active.sendBlocked === "admins"
+                ? "Only admins can send messages"
+                : active.sendBlocked === "left"
+                  ? "You can't send messages to this group because you're no longer a member."
+                  : "This group was suspended for violating WhatsApp's Terms of Service."}
+            </ComposerNotice>
+          ) : recording ? (
             <AudioRecorder
               seconds={recording.seconds}
               levels={recording.levels}
@@ -1514,6 +1543,7 @@ export function ChatApp() {
               />
             )}
             <Composer
+              maxLength={65536}
               value={draft}
               onValueChange={setDraft}
               textareaRef={textareaRef}
@@ -1612,6 +1642,26 @@ export function ChatApp() {
           )}
         </ChatPanel>
 
+        {panel === "media" && (
+          /* WAWebMediaGalleryView with WAWebMediaHubEmptyGalleryEntryPoint */
+          <div className="w-[clamp(300px,30%,420px)] shrink-0">
+            <SidePanel>
+              <SidePanelHeader title="Media, links and docs" onClose={() => setPanel("info")} />
+              <Tabs defaultValue="media" className="min-h-0 flex-1">
+                <TabsList className="mx-4">
+                  <TabsTrigger value="media">Media</TabsTrigger>
+                  <TabsTrigger value="docs">Docs</TabsTrigger>
+                  <TabsTrigger value="links">Links</TabsTrigger>
+                </TabsList>
+                {(["media", "docs", "links"] as const).map((t) => (
+                  <TabsContent key={t} value={t}>
+                    <MediaGalleryEmpty tab={t} onViewAll={() => toast("Opening media from all chats")} />
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </SidePanel>
+          </div>
+        )}
         {panel === "search" && (
           <div className="w-[clamp(300px,30%,420px)] shrink-0">
             <SidePanel>
@@ -1621,6 +1671,8 @@ export function ChatApp() {
                 query={searchQuery}
                 onQueryChange={setSearchQuery}
                 onPickDate={() => toast("Date picker would open here")}
+                recent={recentSearches}
+                onClearRecent={() => setRecentSearches([])}
                 results={messages
                   .filter((m): m is Extract<Message, { kind: "text" }> => m.kind === "text" && m.text.toLowerCase().includes(searchQuery.toLowerCase()))
                   .map((m): SearchHit => ({ id: m.id, date: `Today ${m.time}`, text: m.text, author: m.from === "me" ? "You" : m.from }))}
@@ -1847,7 +1899,7 @@ export function ChatApp() {
                 </SidePanelSection>
                 <SidePanelSection>
                   <List>
-                    <ListItem>
+                    <ListItem onClick={() => setPanel("media")}>
                       <ListItemContent>
                         <ListItemTitle>Media, links and docs</ListItemTitle>
                       </ListItemContent>
@@ -2438,8 +2490,8 @@ export function ChatApp() {
                 <Button
                   onClick={() => {
                     navigator.clipboard?.writeText("https://wa.me/invite").then(
-                      () => toast("Link copied"),
-                      () => toast.error("Couldn't copy link")
+                      () => toast(COPY_LINK_TOAST.ok),
+                      () => toast.error(COPY_LINK_TOAST.error)
                     )
                     setConfirm(null)
                   }}
@@ -3034,6 +3086,24 @@ export function ChatApp() {
         </DialogContent>
       </Dialog>
 
+      {/* WAWebExternalLinkPopup / WAWebSuspiciousLinkPopup */}
+      <Dialog open={openLink !== null} onOpenChange={(o) => !o && setOpenLink(null)}>
+        <DialogContent className="sm:max-w-[420px]" aria-describedby={undefined}>
+          <DialogTitle className="sr-only">Open this link?</DialogTitle>
+          {openLink && (
+            <LinkSafetyContent
+              href={openLink}
+              onCancel={() => setOpenLink(null)}
+              onOpen={() => {
+                window.open(openLink, "_blank", "noopener,noreferrer")
+                setOpenLink(null)
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+      {pip && <PipPlayer title={pip.title} href={pip.url} onClose={() => setPip(null)} />}
+
       {/* Forward: WAWebMultiSelectChatList */}
       <Dialog open={forwarding !== null} onOpenChange={(o) => !o && setForwarding(null)}>
         <DialogContent className="flex max-h-[600px] flex-col sm:max-w-[420px]">
@@ -3233,6 +3303,8 @@ function MessageBody({
   onRsvp,
   onVcard,
   onDocIssue,
+  onLink,
+  onVideo,
 }: {
   message: Message
   onVote: (id: string) => void
@@ -3241,6 +3313,8 @@ function MessageBody({
   onRsvp?: (id: string, r: "going" | "maybe" | "not-going") => void
   onVcard?: (name: string, choose: boolean) => void
   onDocIssue?: (issue: "missing" | "harmful" | "unsupported" | "changed", name: string) => void
+  onLink?: (href: string) => void
+  onVideo?: (m: { title: string; url: string }) => void
 }) {
   switch (m.kind) {
     case "text":
@@ -3257,8 +3331,15 @@ function MessageBody({
       return (
         <>
           <LinkPreview url={m.url} title={m.title} description={m.description} />
+          {m.video && (
+            /* WAWebMediaVideoLinkPreview */
+            <div className="flex gap-2 px-[7px] pt-1">
+              <Button variant="tonal" size="sm" onClick={() => onVideo?.(m)}><Play /> Open video player</Button>
+              <Button variant="ghost" size="sm" onClick={() => onLink?.(m.url)}>Open link</Button>
+            </div>
+          )}
           <MessageContent time={m.time} status={m.status}>
-            <MessageLink href={m.url}>{m.text}</MessageLink>
+            <MessageLink href={m.url} onOpenRequest={onLink}>{m.text}</MessageLink>
           </MessageContent>
         </>
       )
@@ -3266,6 +3347,9 @@ function MessageBody({
       return (
         <VoiceMessage
           duration={m.duration}
+          variant={m.audio ? "audio" : "voice"}
+          mediaState={m.mediaState}
+          onMediaAction={() => toast("Downloading voice message")}
           avatar={
             <Avatar size="md">
               <AvatarFallback color={getAvatarColor(m.from)}>{initials(m.from === "me" ? "Eu" : m.from)}</AvatarFallback>

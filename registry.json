@@ -1541,7 +1541,9 @@
         "@fastwa/empty-state",
         "@fastwa/radio-group",
         "@fastwa/spinner",
-        "@fastwa/date-picker"
+        "@fastwa/date-picker",
+        "@fastwa/media-viewer",
+        "@fastwa/tabs"
       ],
       "files": [
         {

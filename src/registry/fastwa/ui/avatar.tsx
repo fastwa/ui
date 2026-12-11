@@ -137,6 +137,21 @@ function AvatarIndicator({
   )
 }
 
+/** WAWebAvatarSpinner: ring spinner over an avatar while the photo loads. */
+function AvatarLoading({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      role="status"
+      aria-label="Loading photo"
+      data-slot="avatar-loading"
+      className={cn("absolute inset-0 flex items-center justify-center rounded-[inherit] bg-black/30", className)}
+      {...props}
+    >
+      <span className="size-1/2 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+    </span>
+  )
+}
+
 function DefaultPersonIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -215,6 +230,7 @@ function FacePile({
 }
 
 export {
+  AvatarLoading,
   Avatar,
   FacePile,
   AvatarSplit,

@@ -25,8 +25,14 @@ function Composer({
   renderAttach,
   textareaRef,
   above,
+  mode = "compose",
+  maxLength,
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
+  /** "edit" while editing a sent message (WAWebMessageEditComposer). */
+  mode?: "compose" | "edit"
+  /** Shows "Characters remaining:" when near the limit (WAWebRichTextField). */
+  maxLength?: number
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
@@ -79,6 +85,11 @@ function Composer({
       {...props}
     >
       {above}
+      {maxLength != null && text.length > maxLength - 100 && (
+        <p aria-live="polite" className="px-8 pb-1 text-right text-xs text-muted-foreground">
+          Characters remaining: {maxLength - text.length}
+        </p>
+      )}
       <div className="flex items-end gap-2 px-4">
       <div className="flex min-h-[52px] flex-1 items-end gap-1 rounded-[26px] bg-wa-composer px-1.5 py-1.5 shadow-wa-bubble">
         {(() => {
@@ -91,7 +102,7 @@ function Composer({
         })()}
         <ComposerIconButton
           // WAWebComposeBoxPanelsMenu labels.
-          label={emojiOpen ? "Close panel" : "Open emojis panel, message compose"}
+          label={emojiOpen ? "Close panel" : mode === "edit" ? "Open emojis panel, message edit" : "Open emojis panel, message compose"}
           aria-pressed={emojiOpen}
           onClick={() => {
             onEmoji?.()
@@ -107,6 +118,7 @@ function Composer({
           value={text}
           disabled={disabled}
           placeholder={placeholder}
+          maxLength={maxLength}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -160,4 +172,23 @@ function ComposerIconButton({
   )
 }
 
-export { Composer, ComposerIconButton }
+/**
+ * Bar that replaces the composer when you can't send
+ * (WAWebAnnouncementsOnlyMsgBar, WAWebNonMemberGroupMsgBar,
+ * WAWebSuspendedOrTerminatedGroupMsgBarV2).
+ */
+function ComposerNotice({ className, action, children, ...props }: React.ComponentProps<"div"> & { action?: React.ReactNode }) {
+  return (
+    <div
+      data-slot="composer-notice"
+      role="status"
+      className={cn("flex shrink-0 flex-col items-center gap-2 bg-background px-4 py-3 text-center text-sm text-muted-foreground", className)}
+      {...props}
+    >
+      <span>{children}</span>
+      {action}
+    </div>
+  )
+}
+
+export { Composer, ComposerIconButton, ComposerNotice }

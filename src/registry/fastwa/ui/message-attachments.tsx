@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Ban, Download, FileText, MapPin, UserRound } from "lucide-react"
+import { Ban, Download, FileText, MapPin, UserRound, TriangleAlert } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -134,16 +134,75 @@ function LinkPreview({
 }
 
 /** Inline link inside message text. */
-function MessageLink({ className, ...props }: React.ComponentProps<"a">) {
+function MessageLink({
+  className,
+  onOpenRequest,
+  onClick,
+  ...props
+}: React.ComponentProps<"a"> & {
+  /** Intercept the click to confirm first (see LinkSafetyDialog). */
+  onOpenRequest?: (href: string) => void
+}) {
   return (
     <a
       target="_blank"
       rel="noreferrer noopener"
       className={cn("break-all text-wa-link underline-offset-2 hover:underline", className)}
+      onClick={(e) => {
+        onClick?.(e)
+        if (onOpenRequest && props.href) {
+          e.preventDefault()
+          onOpenRequest(props.href)
+        }
+      }}
       {...props}
     />
   )
 }
+
+/** Hosts with non-ASCII or punycode labels may imitate another site. */
+function isSuspiciousUrl(href: string) {
+  try {
+    const host = new URL(href).hostname
+    return host.split(".").some((l) => l.startsWith("xn--")) || /[^\x00-\x7f]/.test(href.split("/")[2] ?? "")
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Confirmation before leaving WhatsApp: WAWebExternalLinkPopup ("Open this
+ * link?"), WAWebSuspiciousLinkPopup and WAWebLongLinkPop for long URLs.
+ */
+function LinkSafetyContent({ href, onOpen, onCancel }: { href: string; onOpen: () => void; onCancel: () => void }) {
+  const suspicious = isSuspiciousUrl(href)
+  const long = href.length > 80
+  return (
+    <div data-slot="link-safety" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">{suspicious ? "Suspicious link" : long ? "Open link" : "Open this link?"}</h2>
+        {suspicious && (
+          <p className="flex gap-2 text-sm text-muted-foreground">
+            <TriangleAlert className="size-5 shrink-0 text-wa-warning" />
+            This link contains unusual characters. It may be trying to appear as another site.
+          </p>
+        )}
+        <p className="rounded-lg bg-wa-wash p-3 text-sm break-all">{href}</p>
+      </div>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="h-10 cursor-pointer rounded-full px-5 text-sm font-medium text-wa-action-emphasized hover:bg-wa-highlight">
+          No, cancel
+        </button>
+        <button type="button" onClick={onOpen} className="h-10 cursor-pointer rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">
+          {suspicious ? "Open link" : long ? "Open in browser" : "Yes, open"}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** WAWebCopyLinkToast copy. */
+const COPY_LINK_TOAST = { ok: "Link copied to clipboard.", error: "Couldn't copy to clipboard. Copy using mouse or keyboard." } as const
 
 /* ------------------------------ Contact card ----------------------------- */
 
@@ -383,6 +442,9 @@ function ForwardedLabel({
 }
 
 export {
+  COPY_LINK_TOAST,
+  LinkSafetyContent,
+  isSuspiciousUrl,
   GroupInviteMessage,
   DocumentMessage,
   LinkPreview,
