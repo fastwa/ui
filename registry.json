@@ -1034,7 +1034,7 @@
       "name": "reaction-picker",
       "type": "registry:ui",
       "title": "Reaction Picker",
-      "description": "Quick reaction bar and hover trigger.",
+      "description": "Quick reaction bar, hover trigger and who-reacted pane.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1046,6 +1046,26 @@
       "files": [
         {
           "path": "src/registry/fastwa/ui/reaction-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chat-theme",
+      "type": "registry:ui",
+      "title": "Chat Theme",
+      "description": "Per-chat theme drawer: themes, bubble colour, wallpaper, doodles.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme",
+        "@fastwa/switch"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/chat-theme.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1475,7 +1495,9 @@
         "@fastwa/status",
         "@fastwa/dialog",
         "@fastwa/popover",
-        "@fastwa/checkbox"
+        "@fastwa/checkbox",
+        "@fastwa/chat-theme",
+        "@fastwa/input"
       ],
       "files": [
         {

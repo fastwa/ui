@@ -330,7 +330,37 @@ function EmojiMessage({
   )
 }
 
+/**
+ * Hidden spoiler text (WAWebSpoiler): transparent text over a speckled
+ * mask until clicked; the mask fades out over 0.45s after a 0.15s delay.
+ */
+function Spoiler({ className, children, ...props }: React.ComponentProps<"span">) {
+  const [shown, setShown] = React.useState(false)
+  return (
+    <span
+      data-slot="spoiler"
+      role={shown ? undefined : "button"}
+      tabIndex={shown ? undefined : 0}
+      aria-label={shown ? undefined : "Hidden spoiler. Click to reveal."}
+      onClick={() => setShown(true)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setShown(true)}
+      className={cn("relative rounded-[4px] px-0.5", !shown && "cursor-pointer text-transparent select-none", className)}
+      {...props}
+    >
+      {children}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 rounded-[4px] bg-[radial-gradient(currentColor_0.6px,transparent_0.8px)] bg-[length:4px_4px] text-foreground/50 transition-opacity delay-150 duration-450 ease-out",
+          shown && "opacity-0"
+        )}
+      />
+    </span>
+  )
+}
+
 export {
+  Spoiler,
   EmojiMessage,
   emojiOnly,
   MessageGroup,

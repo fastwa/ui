@@ -67,6 +67,7 @@ import {
   ChatListItemTitle,
 } from "@/registry/fastwa/ui/chat-list"
 import { ChatMessages, ChatPanel } from "@/registry/fastwa/ui/chat-panel"
+import { ChatThemeChip, ChatThemeDrawer, chatThemeStyle, DEFAULT_CHAT_THEME, type ChatThemeValue } from "@/registry/fastwa/ui/chat-theme"
 import { ChipGroup, ChipGroupItem } from "@/registry/fastwa/ui/chip"
 import { Composer } from "@/registry/fastwa/ui/composer"
 import {
@@ -98,10 +99,11 @@ import {
   MessageQuote,
   MessageReactions,
 } from "@/registry/fastwa/ui/message-bubble"
-import { EmojiMessage, emojiOnly, MessageMeta } from "@/registry/fastwa/ui/message-bubble"
+import { EmojiMessage, emojiOnly, MessageMeta, Spoiler } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
+import { Input } from "@/registry/fastwa/ui/input"
 import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
 import { ReactionDetails, ReactionPicker } from "@/registry/fastwa/ui/reaction-picker"
 import { ReplyPreview } from "@/registry/fastwa/ui/reply-preview"
@@ -194,6 +196,7 @@ const initialMessages: Message[] = [
   { id: "m2e", kind: "text", from: "Pedro", text: "🔥🚀", time: "10:34" },
   { id: "m3", kind: "text", from: "me", text: "Ficou muito bom! Só achei o espaçamento entre o avatar e o nome um pouco grande", time: "10:35", status: "read", reactions: ["❤️", "👍"] },
   { id: "m4", kind: "text", from: "Pedro", text: "Concordo, 12px já resolve", time: "10:38", quote: { author: "Você", text: "Só achei o espaçamento entre o avatar e o nome um pouco grande" } },
+  { id: "m4s", kind: "text", from: "Ana", text: "Vi o final da série ontem: ||o vilão era o irmão|| 😱", time: "10:38" },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
   {
     id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
@@ -302,13 +305,17 @@ export function ChatApp() {
   const [callingBanner, setCallingBanner] = React.useState(true)
   const [notifBar, setNotifBar] = React.useState(true)
   const [callsNux, setCallsNux] = React.useState(true)
+  /** WAWebChatLockCodeModal: null = closed. Demo secret code is 1234. */
+  const [lockCode, setLockCode] = React.useState<string | null>(null)
+  const [lockError, setLockError] = React.useState(false)
   const [callPick, setCallPick] = React.useState<string[]>([])
   const [messages, setMessages] = React.useState(initialMessages)
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
   const [trayOpen, setTrayOpen] = React.useState(false)
   const [atBottom, setAtBottom] = React.useState(true)
-  const [panel, setPanel] = React.useState<null | "info" | "search" | "permissions" | { message: Message }>(null)
+  const [panel, setPanel] = React.useState<null | "info" | "search" | "permissions" | "theme" | { message: Message }>(null)
+  const [themes, setThemes] = React.useState<Record<string, ChatThemeValue>>({})
   /** WAWebLimitSharingSettingRow ("Advanced chat privacy"). */
   const [limitSharing, setLimitSharing] = React.useState(false)
   /** WAWebPrivacyNarrativeE2ESummary dialog. */
@@ -515,6 +522,15 @@ export function ChatApp() {
               <span className="flex-1 text-left">Archived</span>
               <span className="text-xs font-medium text-primary">4</span>
             </button>
+            {/* WAWebChatLockedEntryPoint */}
+            <button
+              type="button"
+              onClick={() => setLockCode("")}
+              className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-6 rounded-xl px-6 text-base hover:bg-wa-highlight"
+            >
+              <Lock className="size-5 text-primary" />
+              <span className="flex-1 text-left">Locked chats</span>
+            </button>
             {notifBar && (
               /* WAWebNotificationsM1Butterbar */
               <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
@@ -652,7 +668,7 @@ export function ChatApp() {
         </aside>
 
         {/* Conversation */}
-        <ChatPanel>
+        <ChatPanel pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles} style={chatThemeStyle(themes[active.id] ?? DEFAULT_CHAT_THEME)}>
           <ChatHeader>
             <Avatar>
               <AvatarFallback color={getAvatarColor(active.name)}>
@@ -978,6 +994,16 @@ export function ChatApp() {
           </div>
         )}
 
+        {panel === "theme" && (
+          <div className="w-[clamp(300px,30%,420px)] shrink-0 border-l">
+            <ChatThemeDrawer
+              value={themes[active.id] ?? DEFAULT_CHAT_THEME}
+              onValueChange={(v) => setThemes((t) => ({ ...t, [active.id]: v }))}
+              onClose={() => setPanel("info")}
+            />
+          </div>
+        )}
+
         {panel === "permissions" && (
           /* WAWebNewGroupPermissionsSettings */
           <div className="w-[clamp(300px,30%,420px)] shrink-0">
@@ -1086,6 +1112,11 @@ export function ChatApp() {
                         <ListItemTrailing chevron />
                       </ListItem>
                     )}
+                    <ListItem onClick={() => setPanel("theme")}>
+                      <ListItemIcon><ChatThemeChip color={(themes[active.id] ?? DEFAULT_CHAT_THEME).bubble} className="size-6" /></ListItemIcon>
+                      <ListItemContent><ListItemTitle>Chat theme</ListItemTitle></ListItemContent>
+                      <ListItemTrailing chevron />
+                    </ListItem>
                     <ListItem interactive={false}>
                       <ListItemIcon><BellOff /></ListItemIcon>
                       <ListItemContent>
@@ -1198,6 +1229,45 @@ export function ChatApp() {
         </DialogContent>
       </Dialog>
 
+      <Dialog
+        open={lockCode !== null}
+        onOpenChange={(o) => {
+          if (!o) setLockCode(null)
+          setLockError(false)
+        }}
+      >
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Enter your secret code</DialogTitle>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (lockCode === "1234") {
+                setLockCode(null)
+                toast("Chat unlocked")
+              } else setLockError(true)
+            }}
+          >
+            <Input
+              type="password"
+              aria-label="Secret code"
+              placeholder="Secret code"
+              aria-invalid={lockError || undefined}
+              value={lockCode ?? ""}
+              onChange={(e) => {
+                setLockCode(e.target.value)
+                setLockError(false)
+              }}
+            />
+            {lockError && <p className="text-sm text-wa-negative-emphasized">That&apos;s not the right secret code. Try again.</p>}
+            <DialogFooter className="pt-2">
+              <Button type="submit" disabled={!lockCode}>Unlock</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Toaster />
       </div>
     </TooltipProvider>
@@ -1212,7 +1282,13 @@ export function ChatApp() {
 function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: string) => void }) {
   switch (m.kind) {
     case "text":
-      return <MessageContent time={m.time} status={m.status}><EmojiText>{m.text}</EmojiText></MessageContent>
+      return (
+        <MessageContent time={m.time} status={m.status}>
+          {m.text.split(/\|\|(.+?)\|\|/).map((part, i) =>
+            i % 2 ? <Spoiler key={i}><EmojiText>{part}</EmojiText></Spoiler> : <EmojiText key={i}>{part}</EmojiText>
+          )}
+        </MessageContent>
+      )
     case "link":
       return (
         <>

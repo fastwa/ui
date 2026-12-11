@@ -78,7 +78,8 @@ const items = [
   ui("sticker-picker", "Sticker Picker", "Sticker packs picker and sticker message.", ["lucide-react"]),
   ui("gif-picker", "GIF Picker", "GIF search with suggestion chips and masonry grid.", ["lucide-react"]),
   ui("expression-panel", "Expression Panel", "Emoji / GIF / Stickers tray above the composer.", ["lucide-react"]),
-  ui("reaction-picker", "Reaction Picker", "Quick reaction bar and hover trigger.", ["lucide-react"], [`${NS}/emoji`]),
+  ui("reaction-picker", "Reaction Picker", "Quick reaction bar, hover trigger and who-reacted pane.", ["lucide-react"], [`${NS}/emoji`]),
+  ui("chat-theme", "Chat Theme", "Per-chat theme drawer: themes, bubble colour, wallpaper, doodles.", ["lucide-react"], [`${NS}/switch`]),
   ui("voice-message", "Voice Message", "Voice note player with waveform seek and playback speed.", ["lucide-react"]),
   ui("audio-recorder", "Audio Recorder", "Voice note recording bar.", ["lucide-react"]),
   ui("message-attachments", "Message Attachments", "Document, link preview, contact card, poll, location, deleted and forwarded messages.", ["lucide-react"]),
@@ -102,7 +103,7 @@ const items = [
     name: "chat-app", type: "registry:block", title: "Chat App",
     description: "Full messenger layout: nav rail, chat list with filters, conversation and composer.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","badge","button","chat-header","chat-list","chat-panel","chip","composer","dropdown-menu","context-menu","message-bubble","message-status","message-attachments","voice-message","audio-recorder","nav-rail","search-input","system-message","tooltip","typing-indicator","emoji-picker","sticker-picker","gif-picker","expression-panel","reaction-picker","attach-menu","reply-preview","scroll-to-bottom","side-panel","list","switch","chat-extras","call","toast","alert-banner","emoji","chat-search","contact-picker","media-composer","message-info","message-media","poll-composer","shortcuts-dialog","status","dialog","popover","checkbox"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","badge","button","chat-header","chat-list","chat-panel","chip","composer","dropdown-menu","context-menu","message-bubble","message-status","message-attachments","voice-message","audio-recorder","nav-rail","search-input","system-message","tooltip","typing-indicator","emoji-picker","sticker-picker","gif-picker","expression-panel","reaction-picker","attach-menu","reply-preview","scroll-to-bottom","side-panel","list","switch","chat-extras","call","toast","alert-banner","emoji","chat-search","contact-picker","media-composer","message-info","message-media","poll-composer","shortcuts-dialog","status","dialog","popover","checkbox","chat-theme","input"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/chat-app/page.tsx", type: "registry:page", target: "app/chat/page.tsx" },
       { path: "src/registry/fastwa/blocks/chat-app/chat-app.tsx", type: "registry:component" },
