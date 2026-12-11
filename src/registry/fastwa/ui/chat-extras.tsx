@@ -184,7 +184,7 @@ function MessageMenuTrigger({ className, ...props }: React.ComponentProps<"butto
   return (
     <button
       type="button"
-      aria-label="Message options"
+      aria-label="Open message options"
       data-slot="message-menu-trigger"
       className={cn(
         "absolute top-0.5 right-0.5 z-[1] flex h-6 w-9 cursor-pointer items-start justify-end rounded-tr-lg pr-1 pt-0.5 text-wa-bubble-meta opacity-0 transition-opacity group-hover/bubble:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",

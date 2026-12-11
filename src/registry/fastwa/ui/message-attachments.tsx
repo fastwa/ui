@@ -178,6 +178,44 @@ function ContactMessage({
   )
 }
 
+/**
+ * Group invite message (WAWebGroupsV4InviteMsg): group photo, name,
+ * "WhatsApp group invite" and View invite, or "Invite expired".
+ */
+function GroupInviteMessage({
+  className,
+  name,
+  avatar,
+  expired = false,
+  onView,
+  ...props
+}: React.ComponentProps<"div"> & { name: string; avatar?: React.ReactNode; expired?: boolean; onView?: () => void }) {
+  return (
+    <div data-slot="group-invite-message" className={cn("w-[min(300px,100%)]", className)} {...props}>
+      <div className="flex items-center gap-3 px-3 pt-3 pb-2">
+        {avatar ?? (
+          <span className="flex size-12 items-center justify-center rounded-full bg-wa-avatar-gray text-wa-avatar-gray-foreground">
+            <UserRound className="size-6" />
+          </span>
+        )}
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-base font-medium">{name}</span>
+          <span className="text-sm text-wa-bubble-meta">{expired ? "Invite expired" : "WhatsApp group invite"}</span>
+        </span>
+      </div>
+      {!expired && onView && (
+        <button
+          type="button"
+          onClick={onView}
+          className="mt-1 h-11 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
+        >
+          View invite
+        </button>
+      )}
+    </div>
+  )
+}
+
 function ContactMessageAction({ className, ...props }: React.ComponentProps<"button">) {
   return (
     <button
@@ -345,6 +383,7 @@ function ForwardedLabel({
 }
 
 export {
+  GroupInviteMessage,
   DocumentMessage,
   LinkPreview,
   MessageLink,

@@ -102,7 +102,7 @@ import { EmojiPicker } from "@/registry/fastwa/ui/emoji-picker"
 import { ExpressionPanel } from "@/registry/fastwa/ui/expression-panel"
 import { GifPicker, type Gif } from "@/registry/fastwa/ui/gif-picker"
 import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle, ListItemTrailing } from "@/registry/fastwa/ui/list"
-import { DocumentMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
+import { ContactMessage, ContactMessageAction, DocumentMessage, GroupInviteMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
 import {
   MessageAuthor,
   MessageAvatar,
@@ -117,6 +117,8 @@ import { EmojiMessage, emojiOnly, MessageMeta, ReadMore, Spoiler } from "@/regis
 import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
+import { Spinner } from "@/registry/fastwa/ui/spinner"
+import { RadioGroup, RadioGroupItem } from "@/registry/fastwa/ui/radio-group"
 import { EmptyState } from "@/registry/fastwa/ui/empty-state"
 import { Input } from "@/registry/fastwa/ui/input"
 import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
@@ -146,7 +148,7 @@ import { ChatSearch, type SearchHit } from "@/registry/fastwa/ui/chat-search"
 import { ContactPicker, ContactPickerAction } from "@/registry/fastwa/ui/contact-picker"
 import { MediaComposer, type ComposerMedia } from "@/registry/fastwa/ui/media-composer"
 import { MessageInfo } from "@/registry/fastwa/ui/message-info"
-import { AlbumMessage, EventMessage } from "@/registry/fastwa/ui/message-media"
+import { AlbumMessage, EventMessage, ViewOnceMessage } from "@/registry/fastwa/ui/message-media"
 import { PollComposer } from "@/registry/fastwa/ui/poll-composer"
 import { ShortcutsDialog } from "@/registry/fastwa/ui/shortcuts-dialog"
 
@@ -186,6 +188,12 @@ type Message = {
   status?: MessageStatusValue
   quote?: { author: string; text: string }
   reactions?: string[]
+  edited?: boolean
+  /** Kept in a disappearing-messages chat. */
+  kept?: boolean
+  disappearing?: boolean
+  /** ms timestamp for messages sent this session (edit window). */
+  sentAt?: number
 } & (
   | { kind: "text"; text: string }
   | { kind: "voice"; duration: number }
@@ -196,7 +204,12 @@ type Message = {
   | { kind: "sticker"; src: string }
   | { kind: "image"; src: string; caption?: string; hd?: boolean; gif?: boolean }
   | { kind: "album"; images: { id: string; src: string }[] }
-  | { kind: "event"; title: string; date: string; location?: string }
+  | { kind: "event"; title: string; date: string; location?: string; call?: "voice" | "video"; canceled?: boolean }
+  | { kind: "invite"; group: string; expired?: boolean }
+  | { kind: "contact"; name: string }
+  | { kind: "viewOnce"; media: "photo" | "video" | "voice"; expired?: boolean }
+  | { kind: "liveLocation" }
+  | { kind: "unsupported" }
 )
 
 const initialChats: Chat[] = [
@@ -209,6 +222,9 @@ const initialChats: Chat[] = [
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
   /* WAWebScheduledChatPreview */
   { id: "8", name: "Carla Mendes", time: "Scheduled", preview: "You scheduled a message", scheduled: true },
+  /* WAWebChatGroupSafetyCheckedMessagePreview / WAWebChatGroupSuspendedMessagePreview */
+  { id: "9", name: "Promoções Imperdíveis", group: true, time: "Domingo", preview: "Added by non-contact" },
+  { id: "10", name: "Grupo da Rifa", group: true, time: "12/03", preview: "This group is no longer available" },
 ]
 
 const initialMessages: Message[] = [
@@ -230,6 +246,17 @@ const initialMessages: Message[] = [
     options: [{ id: "a", label: "8px", votes: 1 }, { id: "b", label: "12px", votes: 3 }, { id: "c", label: "16px", votes: 0 }],
   },
   { id: "m6b", kind: "event", from: "Ana", title: "Sprint review", date: "Fri, 15:00 – 16:00", location: "Sala 3 / Google Meet", time: "10:40" },
+  { id: "x6c", kind: "event", from: "me", title: "Retro do ciclo", date: "Mon, 10:00 – 10:30", call: "video", time: "10:40", status: "read" },
+  { id: "x6d", kind: "event", from: "Pedro", title: "Happy hour", date: "Thu, 18:00", location: "Bar do Zé", canceled: true, time: "10:40" },
+  { id: "x6e", kind: "invite", from: "Carla", group: "Design System", time: "10:41" },
+  { id: "x6f", kind: "invite", from: "Carla", group: "Hackathon 2025", expired: true, time: "10:41" },
+  { id: "x6g", kind: "contact", from: "Pedro", name: "Juliana Prado", time: "10:41" },
+  { id: "x6h", kind: "viewOnce", from: "Ana", media: "video", expired: true, time: "10:41" },
+  { id: "x6i", kind: "liveLocation", from: "Pedro", time: "10:41" },
+  { id: "x6j", kind: "unsupported", from: "Carla", time: "10:41" },
+  { id: "x6k", kind: "text", from: "me", text: "Esse eu guardei para não sumir 🙂", kept: true, disappearing: false, time: "10:41", status: "read" },
+  { id: "x6l", kind: "text", from: "me", text: "Mensagem que não foi enviada", time: "10:42", status: "error" },
+  { id: "x6m", kind: "text", from: "Ana", text: "Essa some em 24 horas ⏳", disappearing: true, time: "10:42" },
   { id: "m6c", kind: "album", from: "Pedro", time: "10:40", images: ["#1daa61", "#5e47de", "#d42a66", "#027eb5", "#c4532d", "#9d6c2c"].map((c, i) => ({ id: `al${i}`, src: svgData(`<rect width="100%" height="100%" fill="${c}"/><circle cx="80" cy="64" r="22" fill="white" opacity=".5"/><path d="M0 160 60 96l40 40 20-20 40 44Z" fill="white" opacity=".35"/>`) })) },
   { id: "m7", kind: "text", from: "me", text: "Ajustado ✅", time: "10:41", status: "delivered" },
 ]
@@ -297,6 +324,9 @@ function now() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
 }
 
+/** Edits are allowed for 15 minutes after sending (WAWebMessageEditModal). */
+const editWindowPassed = (sentAt: number) => Date.now() - sentAt > 15 * 60_000
+
 function previewOf(m: Message) {
   switch (m.kind) {
     case "text":
@@ -318,6 +348,16 @@ function previewOf(m: Message) {
       return `📷 ${m.images.length} photos`
     case "event":
       return `📅 ${m.title}`
+    case "invite":
+      return "WhatsApp group invite"
+    case "contact":
+      return `👤 ${m.name}`
+    case "viewOnce":
+      return m.media === "photo" ? "View once photo" : m.media === "video" ? "View once video" : "View once voice message"
+    case "liveLocation":
+      return "Live location"
+    case "unsupported":
+      return "Message"
   }
 }
 
@@ -337,6 +377,23 @@ export function ChatApp() {
   const [lockError, setLockError] = React.useState(false)
   const [unmuteAsk, setUnmuteAsk] = React.useState(false)
   const [quarantine, setQuarantine] = React.useState(false)
+  const [rsvp, setRsvp] = React.useState<Record<string, "going" | "maybe" | "not-going">>({})
+  /** WAWebMessageEditModal / WAWebPinMessageModal state. */
+  const [editing, setEditing] = React.useState<{ id: string; text: string } | null>(null)
+  const [pinning, setPinning] = React.useState<Message | null>(null)
+  const [pinned, setPinned] = React.useState<string[]>([])
+  const [editLimit, setEditLimit] = React.useState(false)
+  const [pinFor, setPinFor] = React.useState("7 days")
+  const [scheduling, setScheduling] = React.useState<string | null>(null)
+  const [scheduledCount, setScheduledCount] = React.useState(1)
+  const [scheduleLimit, setScheduleLimit] = React.useState(false)
+  const [moreLoaded, setMoreLoaded] = React.useState<"idle" | "loading" | "done">("idle")
+  const startEdit = (m: Message) => {
+    if (m.kind !== "text") return
+    // WAWebMessageEditModal: 15 minutes to edit; demo messages are older.
+    if (!m.sentAt || editWindowPassed(m.sentAt)) return setEditLimit(true)
+    setEditing({ id: m.id, text: m.text })
+  }
   const [showArchived, setShowArchived] = React.useState(false)
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
@@ -430,6 +487,7 @@ export function ChatApp() {
       from: "me",
       time: now(),
       status: "sent",
+      sentAt: Date.now(),
       quote: replyTo ? { author: replyTo.from === "me" ? "Você" : replyTo.from, text: previewOf(replyTo) } : undefined,
     } as Message
     setMessages((ms) => [...ms, msg])
@@ -967,6 +1025,8 @@ export function ChatApp() {
                   >
                     <Copy /> Copy selection
                   </DropdownMenuItem>
+                  {/* WAWebScheduleMessageButton */}
+                  <DropdownMenuItem onSelect={() => (scheduledCount >= 3 ? setScheduleLimit(true) : setScheduling(""))}><CalendarClock /> Schedule message</DropdownMenuItem>
                   {/* WAWebExportChatMenuItem */}
                   <DropdownMenuItem onSelect={() => toast("Exporting chat…")}><FileDown /> Export chat</DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -988,6 +1048,30 @@ export function ChatApp() {
               setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80)
             }}
           >
+            {/* WAWebConversationLoadMoreMessages */}
+            {moreLoaded !== "done" && (
+              <button
+                type="button"
+                disabled={moreLoaded === "loading"}
+                onClick={() => {
+                  setMoreLoaded("loading")
+                  setTimeout(() => setMoreLoaded("done"), 900)
+                }}
+                className="mx-auto my-2 flex cursor-pointer items-center gap-2 rounded-full bg-wa-bubble-system px-3 py-1.5 text-xs text-muted-foreground shadow-wa-bubble disabled:cursor-default"
+              >
+                {moreLoaded === "loading" ? <><Spinner size={14} /> Loading messages…</> : "Load earlier messages…"}
+              </button>
+            )}
+            {active.id === "7" && (
+              /* WAWebConversationSpam: message from someone not in your contacts */
+              <SystemMessage className="flex flex-col items-center gap-2">
+                <span>The sender won&apos;t see if you read their messages until you reply or add them as a contact.</span>
+                <span className="flex gap-2">
+                  <Button size="sm" variant="destructive-tonal" onClick={() => setConfirm({ kind: "block", chat: active })}>Block</Button>
+                  <Button size="sm" variant="tonal" onClick={() => toast("Contact saved")}>Add contact</Button>
+                </span>
+              </SystemMessage>
+            )}
             <SystemMessage variant="e2e">
               Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.
             </SystemMessage>
@@ -1059,7 +1143,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1072,7 +1156,7 @@ export function ChatApp() {
                             </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
-                          <MessageBody message={m} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
+                          <MessageBody message={m} rsvp={rsvp} onRsvp={(id, r) => setRsvp((x) => ({ ...x, [id]: r }))} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
                           {m.reactions && m.reactions.length > 0 && (
                             <Popover>
                               <PopoverTrigger asChild>
@@ -1097,7 +1181,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} />
                   </div>
@@ -1774,6 +1858,122 @@ export function ChatApp() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Dialog open={scheduling !== null} onOpenChange={(o) => !o && setScheduling(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Schedule message</DialogTitle>
+          </DialogHeader>
+          <Input aria-label="Message" placeholder="Type a message" value={scheduling ?? ""} onChange={(e) => setScheduling(e.target.value)} />
+          <Input aria-label="Send at" type="datetime-local" defaultValue="2026-12-12T09:00" />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!scheduling?.trim()}
+              onClick={() => {
+                setScheduledCount((n) => n + 1)
+                updateChat(active.id, { preview: "You scheduled a message", scheduled: true })
+                setScheduling(null)
+                toast("Scheduled", { action: { label: "Review scheduled messages", onClick: () => toast(`${scheduledCount + 1} scheduled messages`) } })
+              }}
+            >
+              Schedule message
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* WAWebScheduledMsgLimitDialog */}
+      <Dialog open={scheduleLimit} onOpenChange={setScheduleLimit}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Schedule message</DialogTitle>
+            <DialogDescription>You&apos;ve reached the maximum number of messages you can schedule.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => toast(`${scheduledCount} scheduled messages`)}>Review scheduled messages</Button>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebMessageEditModal */}
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="sm:max-w-[460px]">
+          <DialogHeader>
+            <DialogTitle>Edit message</DialogTitle>
+          </DialogHeader>
+          <Input aria-label="Edit message" value={editing?.text ?? ""} onChange={(e) => setEditing((x) => x && { ...x, text: e.target.value })} />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              aria-label="Send edited message"
+              disabled={!editing?.text.trim()}
+              onClick={() => {
+                const ed = editing!
+                setMessages((ms) => ms.map((x) => (x.id === ed.id && x.kind === "text" ? { ...x, text: ed.text.trim(), edited: true } : x)))
+                setEditing(null)
+              }}
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={editLimit} onOpenChange={setEditLimit}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Time limit has passed</DialogTitle>
+            <DialogDescription>You have 15 minutes to start and then finish editing a message.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebPinMessageModal: 3 pins per chat; the 4th replaces the oldest */}
+      <Dialog open={pinning !== null} onOpenChange={(o) => !o && setPinning(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          {pinning && pinned.length >= 3 && !pinned.includes(pinning.id) ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Replace oldest pin?</DialogTitle>
+                <DialogDescription>Your new pin will replace the oldest one.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button onClick={() => setPinned((p) => p.slice(1))}>Continue</Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>{pinned.length ? "Choose how long your new pin lasts" : "Choose how long your pin lasts"}</DialogTitle>
+                <DialogDescription>You can unpin at any time.{pinning?.disappearing ? " Message may disappear before the pin." : ""}</DialogDescription>
+              </DialogHeader>
+              <RadioGroup value={pinFor} onValueChange={setPinFor} className="gap-0">
+                {["24 hours", "7 days", "30 days"].map((d) => (
+                  <label key={d} className="flex h-12 cursor-pointer items-center gap-4 px-1 text-base">
+                    <RadioGroupItem value={d} /> {d}
+                  </label>
+                ))}
+              </RadioGroup>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    setPinned((p) => [...p.filter((x) => x !== pinning!.id), pinning!.id])
+                    toast(`Message pinned for ${pinFor}`)
+                    setPinning(null)
+                  }}
+                >
+                  Pin
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* WAWebQuarantinedAttachmentInterstitial */}
       <Dialog open={quarantine} onOpenChange={setQuarantine}>
         <DialogContent className="sm:max-w-[420px]">
@@ -1817,11 +2017,23 @@ export function ChatApp() {
 /*                                  Helpers                                   */
 /* -------------------------------------------------------------------------- */
 
-function MessageBody({ message: m, onVote, onQuarantined }: { message: Message; onVote: (id: string) => void; onQuarantined?: () => void }) {
+function MessageBody({
+  message: m,
+  onVote,
+  onQuarantined,
+  rsvp = {},
+  onRsvp,
+}: {
+  message: Message
+  onVote: (id: string) => void
+  onQuarantined?: () => void
+  rsvp?: Record<string, "going" | "maybe" | "not-going">
+  onRsvp?: (id: string, r: "going" | "maybe" | "not-going") => void
+}) {
   switch (m.kind) {
     case "text":
       return (
-        <MessageContent time={m.time} status={m.status}>
+        <MessageContent time={m.time} status={m.status} edited={m.edited} kept={m.kept} disappearing={m.disappearing}>
           <ReadMore lines={6}>
           {m.text.split(/\|\|(.+?)\|\|/).map((part, i) =>
             i % 2 ? <Spoiler key={i}><EmojiText>{part}</EmojiText></Spoiler> : <EmojiText key={i}>{part}</EmojiText>
@@ -1905,9 +2117,59 @@ function MessageBody({ message: m, onVote, onQuarantined }: { message: Message; 
     case "event":
       return (
         <>
-          <EventMessage title={m.title} date={m.date} location={m.location} going={3} onRespond={() => toast("RSVP sent")} />
+          <EventMessage
+            title={m.title}
+            date={m.date}
+            location={m.location}
+            call={m.call}
+            canceled={m.canceled}
+            going={3}
+            response={rsvp[m.id]}
+            onResponse={m.from === "me" ? undefined : (r) => onRsvp?.(m.id, r)}
+            onEdit={m.from === "me" ? () => toast("Edit event") : undefined}
+          />
           <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} />
         </>
+      )
+    case "invite":
+      return (
+        <>
+          <GroupInviteMessage name={m.group} expired={m.expired} onView={() => toast(`Opening invite to ${m.group}`)} />
+          <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} />
+        </>
+      )
+    case "contact":
+      /* WAWebMessageVcard */
+      return (
+        <>
+          <ContactMessage
+            name={m.name}
+            actions={
+              <>
+                <ContactMessageAction onClick={() => toast("Download contact?")}>Save contact</ContactMessageAction>
+                <ContactMessageAction onClick={() => toast("You're no longer a group admin. Only group admins can add members to the group.")}>Add to group</ContactMessageAction>
+              </>
+            }
+          />
+          <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} />
+        </>
+      )
+    case "viewOnce":
+      return <ViewOnceMessage kind={m.media} expired={m.expired} time={m.time} />
+    case "liveLocation":
+      /* WAWebMessageLiveLocation */
+      return (
+        <MessageContent time={m.time}>
+          <span className="block font-medium">Live location not available</span>
+          <span className="text-sm text-wa-bubble-meta">Live location is not available on this device. View location on your phone.</span>
+        </MessageContent>
+      )
+    case "unsupported":
+      /* WAWebMessageComponent: unknown message type */
+      return (
+        <MessageContent time={m.time}>
+          <span className="text-sm text-wa-bubble-meta italic">This message type isn&apos;t supported. To see it, get the latest version of WhatsApp.</span>
+        </MessageContent>
       )
     case "image":
       return (
@@ -1942,12 +2204,16 @@ function MessageMenu({
   onReply,
   onDelete,
   onInfo,
+  onEdit,
+  onPin,
   kind,
 }: {
   message: Message
   onInfo: () => void
   onReply: () => void
   onDelete: () => void
+  onEdit?: () => void
+  onPin?: () => void
   kind: "context" | "dropdown"
 }) {
   const Content = kind === "context" ? ContextMenuContent : DropdownMenuContent
@@ -1982,7 +2248,8 @@ function MessageMenu({
       )}
       {message.from !== "me" && <Item onSelect={() => toast("Private reply to " + message.from)}><Reply /> Reply privately</Item>}
       <Item onSelect={() => toast("Forward dialog would open here")}><Forward /> Forward</Item>
-      <Item onSelect={() => toast("Message pinned")}><Pin /> Pin</Item>
+      {message.from === "me" && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
+      <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
       <Sep />
       <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>

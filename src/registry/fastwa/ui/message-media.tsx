@@ -62,12 +62,18 @@ function ViewOnceMessage({
   className,
   kind = "photo",
   opened = false,
+  expired = false,
+  onRetry,
   time,
   meta,
   ...props
 }: Omit<React.ComponentProps<"button">, "type"> & {
   kind?: "photo" | "video" | "voice"
   opened?: boolean
+  /** Media no longer available on the server (WAWebMessageViewOnce). */
+  expired?: boolean
+  /** Download failed: shows Retry. */
+  onRetry?: () => void
   time?: React.ReactNode
   meta?: React.ReactNode
 }) {
@@ -75,7 +81,8 @@ function ViewOnceMessage({
     <button
       type="button"
       data-slot="view-once-message"
-      disabled={opened}
+      aria-label={kind === "photo" ? "View once photo" : kind === "video" ? "View once video" : "View once voice message"}
+      disabled={opened || expired}
       className={cn("flex w-[min(240px,100%)] cursor-pointer items-center gap-2.5 px-3 pt-2.5 pb-2 text-left disabled:cursor-default", className)}
       {...props}
     >
@@ -87,9 +94,34 @@ function ViewOnceMessage({
       >
         1
       </span>
-      <span className={cn("flex-1 text-sm", opened && "text-wa-bubble-meta italic")}>
-        {opened ? "Opened" : kind === "photo" ? "Photo" : kind === "video" ? "Video" : "Voice message"}
+      <span className={cn("flex-1 text-sm", (opened || expired) && "text-wa-bubble-meta italic")}>
+        {expired
+          ? kind === "photo"
+            ? "Photo expired"
+            : kind === "video"
+              ? "Video expired"
+              : "Expired"
+          : opened
+            ? "Opened"
+            : kind === "photo"
+              ? "Photo"
+              : kind === "video"
+                ? "Video"
+                : "Voice message"}
       </span>
+      {onRetry && !opened && !expired && (
+        <span
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.stopPropagation()
+            onRetry()
+          }}
+          className="text-sm font-medium text-wa-action-emphasized hover:underline"
+        >
+          Retry
+        </span>
+      )}
       <span className="flex items-center gap-[3px] self-end text-[11px] text-wa-bubble-meta">
         {time}
         {meta}
@@ -158,6 +190,11 @@ function EventMessage({
   description,
   going,
   onRespond,
+  call,
+  canceled = false,
+  response,
+  onResponse,
+  onEdit,
   ...props
 }: React.ComponentProps<"div"> & {
   title: string
@@ -167,6 +204,15 @@ function EventMessage({
   /** "N going". */
   going?: number
   onRespond?: () => void
+  /** Event happens on a WhatsApp call instead of a place. */
+  call?: "voice" | "video"
+  /** "Event canceled" (WAWebEventsMessageComponent). */
+  canceled?: boolean
+  /** Your RSVP; with `onResponse` the Going / Maybe / Not going row is shown. */
+  response?: "going" | "maybe" | "not-going"
+  onResponse?: (r: "going" | "maybe" | "not-going") => void
+  /** Creator only: "Edit event". */
+  onEdit?: () => void
 }) {
   return (
     <div data-slot="event-message" className={cn("w-[min(320px,100%)]", className)} {...props}>
@@ -175,14 +221,53 @@ function EventMessage({
           <CalendarDays className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-base leading-[21px] font-medium">{title}</div>
+          <div className={cn("text-base leading-[21px] font-medium", canceled && "line-through")}>{title}</div>
+          {canceled && <div className="text-sm text-wa-negative-emphasized">Event canceled</div>}
           <div className="text-sm text-wa-bubble-meta">{date}</div>
-          {location && <div className="text-sm text-wa-link">{location}</div>}
+          {call ? (
+            <div className="text-sm text-wa-link">{call === "video" ? "WhatsApp video call" : "WhatsApp voice call"}</div>
+          ) : (
+            location && <div className="text-sm text-wa-link">{location}</div>
+          )}
           {description && <div className="mt-1 line-clamp-3 text-sm">{description}</div>}
           {going != null && <div className="mt-1 text-xs text-wa-bubble-meta">{going} going</div>}
         </div>
       </div>
-      {onRespond && (
+      {onResponse && !canceled && (
+        <div role="radiogroup" aria-label="Respond" className="flex border-t border-black/10 dark:border-white/10 [&>*+*]:border-l [&>*+*]:border-black/10 dark:[&>*+*]:border-white/10">
+          {(
+            [
+              ["going", "Going"],
+              ["maybe", "Maybe"],
+              ["not-going", "Not going"],
+            ] as const
+          ).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={response === v}
+              onClick={() => onResponse(v)}
+              className={cn(
+                "h-10 flex-1 cursor-pointer text-sm transition-colors hover:bg-wa-bubble-overlay",
+                response === v ? "font-medium text-wa-action-emphasized" : "text-foreground"
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {onEdit && !canceled && (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="h-10 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
+        >
+          Edit event
+        </button>
+      )}
+      {onRespond && !onResponse && (
         <button
           type="button"
           onClick={onRespond}

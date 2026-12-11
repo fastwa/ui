@@ -15,7 +15,8 @@ function MessageStatus({
     <span
       data-slot="message-status"
       data-status={status}
-      aria-label={status}
+      aria-label={status === "error" ? "Your message was not sent." : status}
+      title={status === "error" ? "Something went wrong. Click to learn more." : undefined}
       className={cn(
         "inline-flex shrink-0 items-center text-wa-bubble-meta data-[status=error]:text-destructive data-[status=read]:text-wa-read",
         className

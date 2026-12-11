@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import { Camera, Pencil, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
-  Trash2, UserPlus, Users, UsersRound } from "lucide-react"
+  Trash2, UserPlus, Users, UsersRound, ArrowLeft } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
-import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
 import {
@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/fastwa/ui/dropdown-menu"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
+import { GroupContextCard, SystemMessage } from "@/registry/fastwa/ui/system-message"
 import { Input } from "@/registry/fastwa/ui/input"
 import { cn } from "@/lib/utils"
 import {
@@ -179,7 +180,13 @@ export function CommunitiesApp() {
   /** WAWebCagPhoneNumberPrivacyNux: first visit to Announcements as an admin. */
   const [phoneNux, setPhoneNux] = React.useState<null | "open" | "seen">(null)
   /** Main area: community home or its Announcements chat. */
-  const [view, setView] = React.useState<"home" | "announcements">("home")
+  const [view, setView] = React.useState<"home" | "announcements" | "group">("home")
+  const [groupId, setGroupId] = React.useState<string | null>(null)
+  const openGroup = (id: string) => {
+    setGroupId(id)
+    setView("group")
+    setInfoTab(null)
+  }
   /** WAWebCommunityTabbedInfoDrawer tab, when open. */
   const [infoTab, setInfoTab] = React.useState<null | "community" | "announcements">(null)
   const openAnnouncements = (id: string) => {
@@ -448,7 +455,72 @@ export function CommunitiesApp() {
       </aside>
 
       <main className="relative flex min-w-0 flex-1 overflow-hidden bg-wa-wash">
-        {active && view === "announcements" ? (
+        {active && view === "group" && groupId ? (
+          (() => {
+            const g = active.groups.find((x) => x.id === groupId)
+            if (!g) return null
+            const general = active.groups.findIndex((x) => x.id === g.id) === 0
+            return (
+              <div className="flex min-w-0 flex-1 flex-col">
+                <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4">
+                  <Button variant="ghost" size="icon" aria-label="Back" onClick={() => setView("announcements")}><ArrowLeft /></Button>
+                  <Avatar><AvatarFallback color={getAvatarColor(g.name)}><Users className="size-5" /></AvatarFallback></Avatar>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-base">{g.name}</span>
+                    <span className="truncate text-xs text-muted-foreground">{active.name}</span>
+                  </span>
+                </header>
+                <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-[6%] py-4">
+                  {general ? (
+                    <>
+                      {/* WAWebMessageCommunityGeneralChatWelcome */}
+                      <GroupContextCard
+                        title="You were added to this group when you joined the community."
+                        note="All community members can use this chat to talk with each other. Any new community members will automatically be added here."
+                        actions={<Button variant="outline" onClick={() => setView("home")}>Explore the community</Button>}
+                      />
+                      {/* WAWebMessageCommunityGeneralChatAutoAddDisabledNotification */}
+                      <SystemMessage>New community members will no longer be automatically added.</SystemMessage>
+                    </>
+                  ) : active.id === "c1" ? (
+                    <>
+                      {/* WAWebMessageCommunityLinkGroupTitle / WAWebMessageCommunityLinkGroup */}
+                      <GroupContextCard
+                        title="You added this group to a community"
+                        note={
+                          <>
+                            Members in this group are now community members.{" "}
+                            {g.access === "invite"
+                              ? "Only people in the community who have been invited can see and join this group."
+                              : g.access === "request"
+                                ? "Anyone in the community can request to join this group."
+                                : "Anyone in the community can join this group."}
+                          </>
+                        }
+                        actions={<Button variant="outline" onClick={() => setView("home")}>Explore the community</Button>}
+                      />
+                      {/* WAWebMessageCommunityEmptySubgroupWelcome */}
+                      <SystemMessage>{g.name}: It was added to the community.</SystemMessage>
+                    </>
+                  ) : (
+                    /* WAWebMessageCommunitySubgroupWelcomeTitle / WAWebMessageCommunitySubgroupWelcome */
+                    <GroupContextCard
+                      title="You joined a group via invite in a community"
+                      note="As a member, you can join groups in the community and get admin announcements. Your profile is visible to admins."
+                      actions={<Button variant="outline" onClick={() => setView("home")}>Explore the community</Button>}
+                    />
+                  )}
+                  {g.preview && (
+                    <div className="max-w-[65%] self-start rounded-lg rounded-tl-none bg-background px-3 py-1.5 text-sm shadow-wa-bubble">
+                      {g.preview}
+                      <span className="ml-2 text-[11px] text-muted-foreground">{g.time}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
+          })()
+        ) : active && view === "announcements" ? (
           <>
             <div className="flex min-w-0 flex-1 flex-col">
               <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4">
@@ -468,7 +540,7 @@ export function CommunitiesApp() {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => setInfoTab(null)}><Megaphone /> Announcements</DropdownMenuItem>
                     {active.groups.filter((g) => g.joined).map((g) => (
-                      <DropdownMenuItem key={g.id} onSelect={() => toast(`Open ${g.name}`)}><Users /> {g.name}</DropdownMenuItem>
+                      <DropdownMenuItem key={g.id} onSelect={() => openGroup(g.id)}><Users /> {g.name}</DropdownMenuItem>
                     ))}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => { setPicked([]); setAdding("pick") }}><Plus /> Add group</DropdownMenuItem>
@@ -476,6 +548,27 @@ export function CommunitiesApp() {
                 </DropdownMenu>
               </header>
               <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-[6%] py-4">
+                {active.suspended ? (
+                  /* WAWebMessageCommunityCard */
+                  <GroupContextCard className="mb-2" title="This community no longer exists" />
+                ) : active.id === "c1" ? (
+                  /* WAWebMessageCommunityWelcomeAdminTitle / WAWebMessageCommunityWelcomeAdmin */
+                  <GroupContextCard
+                    className="mb-2"
+                    avatar={<Avatar shape="square"><AvatarFallback color={active.color}><Megaphone className="size-7" /></AvatarFallback></Avatar>}
+                    title="Welcome to your community!"
+                    note="Send important admin updates to all your members at once."
+                    actions={<Button variant="outline" onClick={() => openCommunity(active.id)}>Manage community</Button>}
+                  />
+                ) : (
+                  /* WAWebMessageCommunityWelcomeMember / WAWebMessageCommunityWelcomeSubgroup */
+                  <GroupContextCard
+                    className="mb-2"
+                    title={active.id === "c2" ? "You joined this community." : "You were added because one of your groups was added to this community."}
+                    note="Admins will send all members important community announcements here."
+                    actions={<Button variant="outline" onClick={() => setInfoTab("community")}>See community info</Button>}
+                  />
+                )}
                 <div className="max-w-[65%] self-start rounded-lg rounded-tl-none bg-background px-3 py-1.5 text-sm shadow-wa-bubble">
                   {active.announcements.preview}
                   <span className="ml-2 text-[11px] text-muted-foreground">{active.announcements.time}</span>

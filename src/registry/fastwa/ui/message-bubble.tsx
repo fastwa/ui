@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Bookmark, Timer } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Emoji, EmojiText } from "@/registry/fastwa/ui/emoji"
@@ -57,9 +58,12 @@ function MessageBubble({
       data-slot="message-bubble"
       data-direction={direction ?? "incoming"}
       className={cn(bubbleVariants({ direction, tail }), tail && "mt-1.5", className)}
+      // WAWebTextBubbleRow keyboard hint for screen readers.
+      aria-description="For more options, press left or right arrow key to access context menu"
       {...props}
     >
       {tail && <BubbleTail direction={direction ?? "incoming"} />}
+      {direction === "outgoing" && <span className="sr-only">You:</span>}
       {children}
     </div>
   )
@@ -139,11 +143,17 @@ function MessageContent({
   time,
   status,
   edited,
+  kept,
+  disappearing,
+  automated,
   ...props
 }: React.ComponentProps<"div"> & {
   time?: React.ReactNode
   status?: MessageStatusValue
   edited?: boolean
+  kept?: boolean
+  disappearing?: boolean
+  automated?: boolean
 }) {
   return (
     <div
@@ -162,7 +172,9 @@ function MessageContent({
             className={cn(
               "inline-block h-px align-middle",
               status ? "w-[84px]" : "w-[60px]",
-              edited && "w-[124px]"
+              edited && "w-[124px]",
+              (kept || disappearing) && "w-[100px]",
+              automated && "w-[200px]"
             )}
           />
           <MessageMeta
@@ -170,6 +182,9 @@ function MessageContent({
             time={time}
             status={status}
             edited={edited}
+            kept={kept}
+            disappearing={disappearing}
+            automated={automated}
           />
         </>
       )}
@@ -182,12 +197,21 @@ function MessageMeta({
   time,
   status,
   edited,
+  kept,
+  disappearing,
+  automated,
   overlay = false,
   ...props
 }: React.ComponentProps<"div"> & {
   time: React.ReactNode
   status?: MessageStatusValue
   edited?: boolean
+  /** Kept in a disappearing-messages chat (WAWebMessageMeta, WAWebTextBubbleMeta). */
+  kept?: boolean
+  /** Disappearing message (WAWebTextBubbleRow). */
+  disappearing?: boolean
+  /** "Automated greeting" (WAWebMessageMeta). */
+  automated?: boolean
   /** White meta on a dark gradient, for media bubbles. */
   overlay?: boolean
 }) {
@@ -201,6 +225,9 @@ function MessageMeta({
       )}
       {...props}
     >
+      {automated && <span>Automated greeting ·</span>}
+      {kept && <Bookmark aria-label="Kept message" className="size-3 fill-current" />}
+      {disappearing && <Timer aria-label="This is a disappearing message" className="size-3" />}
       {edited && <span>Edited</span>}
       <span>{time}</span>
       {status && <MessageStatus status={status} />}
