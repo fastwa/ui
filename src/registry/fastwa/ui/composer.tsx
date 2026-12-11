@@ -1,0 +1,162 @@
+"use client"
+
+import * as React from "react"
+import { Keyboard, Mic, Plus, SendHorizontal, Smile } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+/**
+ * Message composer: a floating pill (systems-chat-surface-composer) with
+ * attach / emoji on the left, an auto-growing textarea and a mic that
+ * becomes a send button once there is text.
+ */
+function Composer({
+  className,
+  value,
+  defaultValue,
+  onValueChange,
+  onSend,
+  onAttach,
+  onEmoji,
+  onVoice,
+  placeholder = "Type a message",
+  disabled,
+  emojiOpen = false,
+  renderAttach,
+  textareaRef,
+  above,
+  ...props
+}: Omit<React.ComponentProps<"form">, "onSubmit"> & {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  onSend?: (value: string) => void
+  onAttach?: () => void
+  onEmoji?: () => void
+  onVoice?: () => void
+  placeholder?: string
+  disabled?: boolean
+  /** Swaps the smiley for a keyboard icon while the emoji tray is open. */
+  emojiOpen?: boolean
+  /** Wrap the attach button, e.g. in an AttachMenu: (btn) => <AttachMenu>{btn}</AttachMenu>. */
+  renderAttach?: (button: React.ReactElement) => React.ReactNode
+  textareaRef?: React.Ref<HTMLTextAreaElement>
+  /** Content rendered right above the input pill (reply preview, mentions). */
+  above?: React.ReactNode
+}) {
+  const [inner, setInner] = React.useState(defaultValue ?? "")
+  const text = value ?? inner
+  const ref = React.useRef<HTMLTextAreaElement>(null)
+  React.useImperativeHandle(textareaRef, () => ref.current!, [])
+
+  const setText = (v: string) => {
+    if (value === undefined) setInner(v)
+    onValueChange?.(v)
+  }
+
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = "0px"
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`
+  }, [text])
+
+  const send = () => {
+    const v = text.trim()
+    if (!v) return
+    onSend?.(v)
+    setText("")
+  }
+
+  return (
+    <form
+      data-slot="composer"
+      onSubmit={(e) => {
+        e.preventDefault()
+        send()
+      }}
+      className={cn("flex shrink-0 flex-col pt-1 pb-3", className)}
+      {...props}
+    >
+      {above}
+      <div className="flex items-end gap-2 px-4">
+      <div className="flex min-h-[52px] flex-1 items-end gap-1 rounded-[26px] bg-wa-composer px-1.5 py-1.5 shadow-wa-bubble">
+        {(() => {
+          const attach = (
+            <ComposerIconButton label="Attach" onClick={onAttach} disabled={disabled}>
+              <Plus className="size-6" />
+            </ComposerIconButton>
+          )
+          return renderAttach ? renderAttach(attach) : attach
+        })()}
+        <ComposerIconButton
+          label={emojiOpen ? "Keyboard" : "Emoji"}
+          aria-pressed={emojiOpen}
+          onClick={() => {
+            onEmoji?.()
+            if (emojiOpen) ref.current?.focus()
+          }}
+          disabled={disabled}
+        >
+          {emojiOpen ? <Keyboard className="size-6" /> : <Smile className="size-6" />}
+        </ComposerIconButton>
+        <textarea
+          ref={ref}
+          rows={1}
+          value={text}
+          disabled={disabled}
+          placeholder={placeholder}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault()
+              send()
+            }
+          }}
+          className="max-h-[140px] min-h-10 flex-1 resize-none bg-transparent px-2 py-[9px] text-[15px] leading-5 text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40"
+        />
+      </div>
+      {text.trim() ? (
+        <button
+          type="submit"
+          aria-label="Send"
+          disabled={disabled}
+          className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-wa-bubble transition-transform active:scale-95 disabled:opacity-40"
+        >
+          <SendHorizontal className="size-6" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          aria-label="Voice message"
+          onClick={onVoice}
+          disabled={disabled}
+          className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-wa-composer text-wa-action shadow-wa-bubble transition-transform active:scale-95 disabled:opacity-40"
+        >
+          <Mic className="size-6" />
+        </button>
+      )}
+      </div>
+    </form>
+  )
+}
+
+function ComposerIconButton({
+  className,
+  label,
+  ...props
+}: React.ComponentProps<"button"> & { label: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={cn(
+        "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors hover:bg-wa-highlight disabled:opacity-40",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export { Composer, ComposerIconButton }

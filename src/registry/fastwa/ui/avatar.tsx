@@ -1,0 +1,156 @@
+"use client"
+
+import * as React from "react"
+import { Avatar as AvatarPrimitive } from "radix-ui"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/lib/utils"
+
+const avatarVariants = cva(
+  "relative flex shrink-0 overflow-visible rounded-full",
+  {
+    variants: {
+      size: {
+        xs: "size-6 text-[10px]",
+        sm: "size-8 text-xs",
+        default: "size-10 text-sm",
+        md: "size-[49px] text-base",
+        lg: "size-20 text-2xl",
+        xl: "size-[200px] text-6xl",
+      },
+      shape: {
+        circle: "",
+        /** Communities use a rounded square. */
+        square: "rounded-[28%] [&>*]:rounded-[inherit]",
+      },
+      ring: {
+        none: "",
+        /** Unseen status update. */
+        status:
+          "outline-2 outline-offset-2 outline-wa-activity",
+        /** All status updates seen. */
+        seen: "outline-2 outline-offset-2 outline-wa-status-seen",
+      },
+    },
+    defaultVariants: { size: "default", ring: "none", shape: "circle" },
+  }
+)
+
+const avatarColors = {
+  brown: "bg-wa-avatar-brown text-wa-avatar-brown-foreground",
+  cobalt: "bg-wa-avatar-cobalt text-wa-avatar-cobalt-foreground",
+  gray: "bg-wa-avatar-gray text-wa-avatar-gray-foreground",
+  green: "bg-wa-avatar-green text-wa-avatar-green-foreground",
+  orange: "bg-wa-avatar-orange text-wa-avatar-orange-foreground",
+  pink: "bg-wa-avatar-pink text-wa-avatar-pink-foreground",
+  purple: "bg-wa-avatar-purple text-wa-avatar-purple-foreground",
+  red: "bg-wa-avatar-red text-wa-avatar-red-foreground",
+  "sky-blue": "bg-wa-avatar-sky-blue text-wa-avatar-sky-blue-foreground",
+  teal: "bg-wa-avatar-teal text-wa-avatar-teal-foreground",
+  yellow: "bg-wa-avatar-yellow text-wa-avatar-yellow-foreground",
+} as const
+
+type AvatarColor = keyof typeof avatarColors
+
+const colorKeys = Object.keys(avatarColors) as AvatarColor[]
+
+/** Stable color for a contact, derived from its id or name. */
+function getAvatarColor(seed: string): AvatarColor {
+  let hash = 0
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0
+  }
+  return colorKeys[Math.abs(hash) % colorKeys.length]
+}
+
+function Avatar({
+  className,
+  size,
+  ring,
+  shape,
+  ...props
+}: React.ComponentProps<typeof AvatarPrimitive.Root> &
+  VariantProps<typeof avatarVariants>) {
+  return (
+    <AvatarPrimitive.Root
+      data-slot="avatar"
+      data-shape={shape ?? "circle"}
+      className={cn(avatarVariants({ size, ring, shape }), className)}
+      {...props}
+    />
+  )
+}
+
+function AvatarImage({
+  className,
+  ...props
+}: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+  return (
+    <AvatarPrimitive.Image
+      data-slot="avatar-image"
+      className={cn(
+        "aspect-square size-full rounded-full object-cover shadow-[inset_0_0_0_1px] shadow-wa-badge-muted",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function AvatarFallback({
+  className,
+  color = "gray",
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof AvatarPrimitive.Fallback>, "color"> & {
+  color?: AvatarColor
+}) {
+  return (
+    <AvatarPrimitive.Fallback
+      data-slot="avatar-fallback"
+      className={cn(
+        "flex size-full items-center justify-center rounded-full font-medium uppercase [&_svg]:size-[55%]",
+        avatarColors[color],
+        className
+      )}
+      {...props}
+    >
+      {children ?? <DefaultPersonIcon />}
+    </AvatarPrimitive.Fallback>
+  )
+}
+
+/** Small dot in the bottom-right corner (online, unread status...). */
+function AvatarIndicator({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="avatar-indicator"
+      className={cn(
+        "absolute right-0 bottom-0 size-[28%] min-h-2 min-w-2 rounded-full border-2 border-background bg-wa-activity",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DefaultPersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-3.67 0-8 1.83-8 4.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-2.67-4.33-4.5-8-4.5Z" />
+    </svg>
+  )
+}
+
+export {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarIndicator,
+  avatarVariants,
+  getAvatarColor,
+  type AvatarColor,
+}
