@@ -464,6 +464,12 @@ export function ChatApp() {
   const [listWidth, setListWidth] = React.useState<number | null>(null)
   const [openLink, setOpenLink] = React.useState<string | null>(null)
   const [listQuery, setListQuery] = React.useState("")
+  /** WAWebCartDrawer opened from WAWebJumpToButtons. */
+  const [cartOpen, setCartOpen] = React.useState(false)
+  const [cart, setCart] = React.useState([
+    { id: "p1", name: "Camiseta Fastwa", price: 59.9, qty: 1 },
+    { id: "p2", name: "Caneca de cerâmica", price: 34.5, qty: 2 },
+  ])
   const [pip, setPip] = React.useState<null | { title: string; url: string }>(null)
   const [recentSearches, setRecentSearches] = React.useState(["protótipo", "reunião"])
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
@@ -1019,7 +1025,7 @@ export function ChatApp() {
               </AlertBanner>
             )}
             <ChatList>
-              {listQuery.trim() && <OrgSearching key={listQuery} />}
+              {listQuery.trim() && <OrgSearching key={listQuery} query={listQuery.trim()} onOpen={(n) => toast(`Starting chat with ${n}`)} />}
               {filter === "favorites" && !showLocked && !showArchived && (
                 /* WAWebAddFavoriteButton */
                 <button type="button" onClick={() => toast("Choose chats to add to Favorites")} className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-4 rounded-xl px-4 text-left text-sm text-wa-action-emphasized hover:bg-wa-highlight">
@@ -1619,7 +1625,7 @@ export function ChatApp() {
 
           {active.id === "4" && (
             /* WAWebJumpToButtons (cart) */
-            <Button variant="tonal" size="sm" className="absolute right-5 bottom-[136px] z-10 shadow-wa-floating" onClick={() => toast("Your cart: 2 items")}>
+            <Button variant="tonal" size="sm" className="absolute right-5 bottom-[136px] z-10 shadow-wa-floating" onClick={() => setCartOpen(true)}>
               <ShoppingCart /> View cart
             </Button>
           )}
@@ -3414,6 +3420,49 @@ export function ChatApp() {
       </Dialog>
       {pip && <PipPlayer title={pip.title} href={pip.url} onClose={() => setPip(null)} />}
 
+      {/* WAWebCartDrawer */}
+      <Dialog open={cartOpen} onOpenChange={setCartOpen}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Your cart</DialogTitle>
+            <DialogDescription>{active.name} · {cart.reduce((n, i) => n + i.qty, 0)} items</DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col divide-y">
+            {cart.map((i) => (
+              <li key={i.id} className="flex items-center gap-3 py-3">
+                <span className="flex size-12 items-center justify-center rounded-lg bg-wa-wash"><ShoppingCart className="size-5 text-muted-foreground" /></span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate">{i.name}</span>
+                  <span className="text-sm text-muted-foreground">R$ {(i.price * i.qty).toFixed(2).replace(".", ",")}</span>
+                </span>
+                <span className="flex items-center rounded-full border">
+                  <button type="button" aria-label="Decrease quantity" onClick={() => setCart((c) => c.map((x) => (x.id === i.id ? { ...x, qty: x.qty - 1 } : x)).filter((x) => x.qty > 0))} className="size-8 cursor-pointer">−</button>
+                  <span className="w-6 text-center text-sm">{i.qty}</span>
+                  <button type="button" aria-label="Increase quantity" onClick={() => setCart((c) => c.map((x) => (x.id === i.id ? { ...x, qty: x.qty + 1 } : x)))} className="size-8 cursor-pointer">+</button>
+                </span>
+              </li>
+            ))}
+            {cart.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">Your cart is empty</li>}
+          </ul>
+          <p className="flex justify-between text-base font-medium">
+            <span>Estimated total</span>
+            <span>R$ {cart.reduce((n, i) => n + i.price * i.qty, 0).toFixed(2).replace(".", ",")}</span>
+          </p>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Continue shopping</Button></DialogClose>
+            <Button
+              disabled={cart.length === 0}
+              onClick={() => {
+                send({ kind: "text", text: `🛒 ${cart.map((i) => `${i.qty}× ${i.name}`).join(", ")}` })
+                setCartOpen(false)
+              }}
+            >
+              Send to business
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Forward: WAWebMultiSelectChatList */}
       <Dialog open={forwarding !== null} onOpenChange={(o) => !o && setForwarding(null)}>
         <DialogContent className="flex max-h-[600px] flex-col sm:max-w-[420px]">
@@ -3838,17 +3887,32 @@ type ButterKind =
   | "contactsNux"
 
 /** WAWebChatlistPanelFunctionalLegacy: directory lookup row while searching. */
-function OrgSearching() {
+const ORG_DIRECTORY = ["Helena Duarte", "Igor Matos", "Marcos Vieira", "Paula Rocha"]
+
+function OrgSearching({ query, onOpen }: { query: string; onOpen: (name: string) => void }) {
   const [done, setDone] = React.useState(false)
   React.useEffect(() => {
     const t = setTimeout(() => setDone(true), 800)
     return () => clearTimeout(t)
   }, [])
-  if (done) return null
+  if (!done)
+    return (
+      <p role="status" className="flex items-center gap-3 px-6 py-2 text-sm text-muted-foreground">
+        <Spinner size={16} /> Searching for organization members
+      </p>
+    )
+  const hits = ORG_DIRECTORY.filter((n) => n.toLowerCase().includes(query.toLowerCase()))
+  if (!hits.length) return null
   return (
-    <p role="status" className="flex items-center gap-3 px-6 py-2 text-sm text-muted-foreground">
-      <Spinner size={16} /> Searching for organization members
-    </p>
+    <section aria-label="Organization members">
+      <h3 className="px-6 pt-2 pb-1 text-sm text-wa-action-emphasized">Organization members</h3>
+      {hits.map((n) => (
+        <button key={n} type="button" onClick={() => onOpen(n)} className="mx-3 flex h-14 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left hover:bg-wa-highlight">
+          <Avatar size="md"><AvatarFallback color={getAvatarColor(n)}>{initials(n)}</AvatarFallback></Avatar>
+          <span className="flex flex-col"><span>{n}</span><span className="text-xs text-muted-foreground">Fastwa · Directory</span></span>
+        </button>
+      ))}
+    </section>
   )
 }
 
