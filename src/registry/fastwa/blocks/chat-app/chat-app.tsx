@@ -101,7 +101,7 @@ import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import { SidePanel, SidePanelAction, SidePanelBody, SidePanelHeader, SidePanelProfile, SidePanelSection } from "@/registry/fastwa/ui/side-panel"
 import { StickerMessage, StickerPicker, type StickerPack } from "@/registry/fastwa/ui/sticker-picker"
 import { Switch } from "@/registry/fastwa/ui/switch"
-import { DateDivider, SystemMessage } from "@/registry/fastwa/ui/system-message"
+import { DateDivider, GroupContextCard, SystemMessage } from "@/registry/fastwa/ui/system-message"
 import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 import { TooltipProvider } from "@/registry/fastwa/ui/tooltip"
 import { TypingIndicator, TypingText } from "@/registry/fastwa/ui/typing-indicator"
@@ -280,6 +280,7 @@ export function ChatApp() {
   const [activeId, setActiveId] = React.useState("1")
   const [filter, setFilter] = React.useState("all")
   const [callingBanner, setCallingBanner] = React.useState(true)
+  const [notifBar, setNotifBar] = React.useState(true)
   const [messages, setMessages] = React.useState(initialMessages)
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
@@ -462,7 +463,20 @@ export function ChatApp() {
               <span className="flex-1 text-left">Archived</span>
               <span className="text-xs font-medium text-primary">4</span>
             </button>
-            {callingBanner && (
+            {notifBar && (
+              /* WAWebNotificationsM1Butterbar */
+              <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
+                <BellOff />
+                <AlertBannerContent>
+                  <AlertBannerTitle className="text-sm">Get message notifications</AlertBannerTitle>
+                  <AlertBannerDescription className="text-xs">Make sure you know when you have new messages.</AlertBannerDescription>
+                  <button type="button" onClick={() => setNotifBar(false)} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+                    Turn on
+                  </button>
+                </AlertBannerContent>
+              </AlertBanner>
+            )}
+            {!notifBar && callingBanner && (
               /* WAWebChatlistCallingActivationBanner */
               <AlertBanner variant="accent" className="mx-3 my-2 w-auto" onDismiss={() => setCallingBanner(false)}>
                 <Phone />
@@ -604,6 +618,27 @@ export function ChatApp() {
             <SystemMessage variant="e2e">
               Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.
             </SystemMessage>
+            {active.group && (
+              <GroupContextCard
+                className="my-2"
+                avatar={<Avatar><AvatarFallback color={getAvatarColor(active.name)}><Users /></AvatarFallback></Avatar>}
+                title="You created this group"
+                subtitle="Group · 3 members"
+                note={
+                  <>
+                    Members can add people or invite them using a link.{" "}
+                    <button type="button" className="cursor-pointer hover:underline" onClick={() => toast("Group permissions would open here")}>Edit</button>
+                  </>
+                }
+                actions={
+                  <>
+                    <Button variant="outline" size="sm" onClick={() => toast("Add members")}>Add members</Button>
+                    <Button variant="outline" size="sm" onClick={() => setPanel("info")}>Group info</Button>
+                    <Button variant="outline" size="sm" onClick={() => toast("Invite link copied")}>Invite to group via link</Button>
+                  </>
+                }
+              />
+            )}
             <DateDivider>Today</DateDivider>
             <MessageGroup>
               {messages.map((m, i) => {

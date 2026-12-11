@@ -15,7 +15,15 @@ import {
   Settings,
 } from "lucide-react"
 
+import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/registry/fastwa/ui/dropdown-menu"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
 import {
@@ -47,11 +55,13 @@ import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
 /** Drawers one level below a settings page. */
-type SubPage = "privacyCalls" | "msgNotif" | "groupNotif"
+type SubPage = "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif"
 const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   privacyCalls: { title: "Calls", parent: "privacy" },
   msgNotif: { title: "Messages", parent: "notifications" },
   groupNotif: { title: "Groups", parent: "notifications" },
+  callsNotif: { title: "Calls", parent: "notifications" },
+  statusNotif: { title: "Status", parent: "notifications" },
 }
 type VisibilityKey = "lastSeen" | "photo" | "aboutVis" | "groups" | "status"
 
@@ -145,21 +155,23 @@ function Toggle({
   description,
   checked,
   onCheckedChange,
+  disabled,
 }: {
   title: string
   description?: string
   checked: boolean
   onCheckedChange: (v: boolean) => void
+  disabled?: boolean
 }) {
   return (
     <ListItem asChild>
-      <label>
+      <label className={disabled ? "pointer-events-none opacity-60" : undefined}>
         <ListItemContent>
           <ListItemTitle>{title}</ListItemTitle>
           {description && <ListItemDescription>{description}</ListItemDescription>}
         </ListItemContent>
         <ListItemTrailing>
-          <Switch checked={checked} onCheckedChange={onCheckedChange} />
+          <Switch checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
         </ListItemTrailing>
       </label>
     </ListItem>
@@ -186,7 +198,7 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
-  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening">(null)
+  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening" | "statusTone">(null)
   /** WAWebDoNotDisturbSettings test-notification states. */
   const [testState, setTestState] = React.useState<"idle" | "sent">("idle")
   const [shortcuts, setShortcuts] = React.useState(false)
@@ -209,6 +221,12 @@ export function SettingsApp() {
     groupNotifications: true,
     groupTone: "Default",
     groupSounds: true,
+    /** WAWebCallingNotificationsDropdown: "On", "Off" or an "Off for …" duration. */
+    callNotifications: "On",
+    callSounds: true,
+    offlineCalls: true,
+    statusNotifications: true,
+    statusTone: "Default",
     disappearing: "Off",
     theme: "System default",
     readReceipts: true,
@@ -220,6 +238,8 @@ export function SettingsApp() {
     reactions: true,
     sounds: true,
   })
+  /** WAWebNotificationBanners on the settings root. */
+  const [chooseBanner, setChooseBanner] = React.useState(true)
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS((p) => ({ ...p, [k]: v }))
 
   const visible = PAGES.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
@@ -250,6 +270,19 @@ export function SettingsApp() {
         <div key={page} className="min-h-0 flex-1 overflow-y-auto duration-200 animate-in fade-in-0 slide-in-from-left-4">
           {page === "root" && (
             <>
+              {chooseBanner && !query && (
+                /* WAWebNotificationBanners */
+                <AlertBanner variant="accent" className="mx-3 mb-2 w-auto" onDismiss={() => setChooseBanner(false)}>
+                  <Bell />
+                  <AlertBannerContent>
+                    <AlertBannerTitle className="text-sm">Choose your notifications</AlertBannerTitle>
+                    <AlertBannerDescription className="text-xs">Get notifications for messages, groups or your status.</AlertBannerDescription>
+                    <button type="button" onClick={() => setPage("notifications")} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+                      Choose now
+                    </button>
+                  </AlertBannerContent>
+                </AlertBanner>
+              )}
               <div className="px-3 pb-2">
                 <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search settings" />
               </div>
@@ -397,6 +430,8 @@ export function SettingsApp() {
               <ListSection title="Notifications">
                 <Choice title="Messages" value={s.messageNotifications ? `On · ${s.tone}` : "Off"} onClick={() => setPage("msgNotif")} />
                 <Choice title="Groups" value={s.groupNotifications ? `On · ${s.groupTone}` : "Off"} onClick={() => setPage("groupNotif")} />
+                <Choice title="Calls" value={s.callNotifications} onClick={() => setPage("callsNotif")} />
+                <Choice title="Status" value={s.statusNotifications ? `On · ${s.statusTone}` : "Off"} onClick={() => setPage("statusNotif")} />
                 <Toggle title="Show previews" description="Preview message text inside message notifications." checked={s.previews} onCheckedChange={(v) => set("previews", v)} />
                 <Toggle title="Show reaction notifications" checked={s.reactions} onCheckedChange={(v) => set("reactions", v)} />
               </ListSection>
@@ -477,6 +512,56 @@ export function SettingsApp() {
             </List>
           )}
 
+          {page === "callsNotif" && (
+            /* WAWebCallsNotificationsDrawer: WAWebCallingNotificationsDropdown + WAWebCallingNotificationsSection + WAWebOfflineCallNotificationsToggle */
+            <List>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <ListItem aria-label={`Calls: ${s.callNotifications}`}>
+                    <ListItemContent>
+                      <ListItemTitle>Calls</ListItemTitle>
+                      <ListItemDescription>{s.callNotifications}</ListItemDescription>
+                    </ListItemContent>
+                    <ListItemTrailing chevron />
+                  </ListItem>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {s.callNotifications === "On" ? (
+                    <>
+                      <DropdownMenuLabel>Turn off for</DropdownMenuLabel>
+                      {["30 minutes", "1 hour", "8 hours", "24 hours", "7 days", "Always"].map((d) => (
+                        <DropdownMenuItem key={d} onSelect={() => set("callNotifications", d === "Always" ? "Off" : `Off for ${d}`)}>{d}</DropdownMenuItem>
+                      ))}
+                    </>
+                  ) : (
+                    <DropdownMenuItem onSelect={() => set("callNotifications", "On")}>Turn on</DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Toggle
+                title="Incoming calls"
+                description="Show notifications for incoming calls"
+                checked={s.callNotifications === "On"}
+                onCheckedChange={(v) => set("callNotifications", v ? "On" : "Off")}
+              />
+              <Toggle title="Play sounds for incoming calls" checked={s.callSounds} onCheckedChange={(v) => set("callSounds", v)} />
+              <Toggle
+                title="Get call notifications when WhatsApp is closed"
+                checked={s.callNotifications === "On" && s.offlineCalls}
+                disabled={s.callNotifications !== "On"}
+                onCheckedChange={(v) => set("offlineCalls", v)}
+              />
+            </List>
+          )}
+
+          {page === "statusNotif" && (
+            /* WAWebStatusUpdatesNotificationsDrawer */
+            <List>
+              <Toggle title="Show notifications" checked={s.statusNotifications} onCheckedChange={(v) => set("statusNotifications", v)} />
+              <Choice title="Notification tone" value={s.statusTone} onClick={() => setDialog("statusTone")} />
+            </List>
+          )}
+
           {page === "help" && (
             <List>
               {["Help center", "Contact us", "Terms and Privacy Policy", "Licenses"].map((t) => (
@@ -521,6 +606,7 @@ export function SettingsApp() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ChoiceDialog open={dialog === "statusTone"} onOpenChange={(o) => !o && setDialog(null)} title="Status notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.statusTone} onChange={(v) => set("statusTone", v)} />
       <ChoiceDialog open={dialog === "upload"} onOpenChange={(o) => !o && setDialog(null)} title="Media upload quality" description="Standard media uses less storage and is faster to send" options={["Standard quality", "HD quality"]} value={s.hdUpload ? "HD quality" : "Standard quality"} onChange={(v) => set("hdUpload", v === "HD quality")} />
       <ChoiceDialog open={dialog === "theme"} onOpenChange={(o) => !o && setDialog(null)} title="Choose theme" options={["Light", "Dark", "System default"]} value={s.theme} onChange={(v) => set("theme", v)} />
       <Dialog open={dialog === "logout"} onOpenChange={(o) => !o && setDialog(null)}>

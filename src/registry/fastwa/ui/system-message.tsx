@@ -84,4 +84,44 @@ function UnreadDivider({
   )
 }
 
-export { SystemMessage, DateDivider, UnreadDivider, systemMessageVariants }
+/**
+ * Group context card (WAWebGroupNotificationContextCard +
+ * WAWebGroupNotificationContextCardActions): centred, max 352px, shown at
+ * the start of a group: how you got here ("You created this group"), a
+ * subtitle, the add-members note with an Edit link, then outline actions.
+ */
+function GroupContextCard({
+  className,
+  avatar,
+  title,
+  subtitle,
+  note,
+  actions,
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  avatar?: React.ReactNode
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  note?: React.ReactNode
+  /** Outline buttons (Add members, Group info, Invite to group via link…). */
+  actions?: React.ReactNode
+}) {
+  return (
+    <div
+      data-slot="group-context-card"
+      className={cn(
+        "mx-auto flex w-full max-w-[352px] min-w-min flex-col items-center rounded-xl bg-background px-4 pt-4 pb-4 text-center whitespace-normal shadow-wa-bubble",
+        className
+      )}
+      {...props}
+    >
+      {avatar && <div className="mb-3 size-16 [&>*]:!size-full">{avatar}</div>}
+      <div className="text-[15px] leading-5 font-semibold break-words text-primary">{title}</div>
+      {subtitle && <div className="pt-1 text-[13px] leading-5 text-muted-foreground">{subtitle}</div>}
+      {note && <div className="px-4 pt-3 text-[13px] leading-5 text-muted-foreground [&_a]:text-wa-action-emphasized [&_button]:text-wa-action-emphasized">{note}</div>}
+      {actions && <div className="flex w-full flex-col items-center gap-2 pt-4 [&>*]:w-full">{actions}</div>}
+    </div>
+  )
+}
+
+export { GroupContextCard, SystemMessage, DateDivider, UnreadDivider, systemMessageVariants }

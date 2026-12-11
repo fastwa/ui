@@ -4,24 +4,20 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 57 |
+| Ported (module cited in kit source) | 66 |
 | Equivalent in kit (implemented, not cited by name) | 38 |
-| Not ported (visible UI) | 56 |
-| Out of scope (listeners, managers, portals, Business/Newsletter/AI agents) | 36 |
+| Not ported (visible UI) | 46 |
+| Out of scope (listeners, managers, portals, Business/Newsletter/AI agents) | 37 |
 
 ## Not ported
 
 - [ ] `WAWebAutoDownloadSettings`
-- [ ] `WAWebBroadcastNotification`
 - [ ] `WAWebCagPhoneNumberPrivacyNux`
 - [ ] `WAWebCallLinkPreviewThumbnail`
 - [ ] `WAWebCallLogDataUsageText`
 - [ ] `WAWebCallLogEntryChatImage`
 - [ ] `WAWebCallLogIcceBubble`
 - [ ] `WAWebCallLogJoinOngoingCell`
-- [ ] `WAWebCallingNotificationsDropdown`
-- [ ] `WAWebCallingNotificationsSection`
-- [ ] `WAWebCallsNotificationsDrawer`
 - [ ] `WAWebChangeNumberNotificationBanner`
 - [ ] `WAWebCommunityAnnouncementsMsgBar`
 - [ ] `WAWebCommunityLinkingFailedModal`
@@ -38,16 +34,11 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 - [ ] `WAWebGroupAddPrivacyTipBanner`
 - [ ] `WAWebGroupCallDropdownWithTrigger`
 - [ ] `WAWebGroupCallParticipantSelector`
-- [ ] `WAWebGroupNotificationContextCard`
-- [ ] `WAWebGroupNotificationContextCardActions`
 - [ ] `WAWebGroupSettingsConfirmationContent`
 - [ ] `WAWebHistorySyncSettingItem`
 - [ ] `WAWebLimitSharingSettingRow`
 - [ ] `WAWebMediaAutoDownloadQualitySettings`
 - [ ] `WAWebNewGroupPermissionsSettings`
-- [ ] `WAWebNotificationBanners`
-- [ ] `WAWebNotificationsM1Butterbar`
-- [ ] `WAWebOfflineCallNotificationsToggle`
 - [ ] `WAWebOneOnOneIcceCallBubble`
 - [ ] `WAWebPhoneNumberPrivacyNux`
 - [ ] `WAWebPrivacyModeBlurPresetDrawer`
@@ -60,7 +51,6 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 - [ ] `WAWebSettingsPopup`
 - [ ] `WAWebSettingsPopupSteps`
 - [ ] `WAWebSettingsStepIcon`
-- [ ] `WAWebStatusUpdatesNotificationsDrawer`
 - [ ] `WAWebSuspendedCommunityMsgBar`
 - [ ] `WAWebVoipCallLinkLoadingPreview`
 - [ ] `WAWebVoipCallTransferJoinHereButton`
@@ -111,6 +101,15 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 ## Ported
 
+- `WAWebStatusUpdatesNotificationsDrawer`
+- `WAWebOfflineCallNotificationsToggle`
+- `WAWebNotificationsM1Butterbar`
+- `WAWebNotificationBanners`
+- `WAWebGroupNotificationContextCardActions`
+- `WAWebGroupNotificationContextCard`
+- `WAWebCallsNotificationsDrawer`
+- `WAWebCallingNotificationsSection`
+- `WAWebCallingNotificationsDropdown`
 - `WAWebChatlistOngoingGroupCallJoin`
 - `WAWebChatlistOngoingCallLogPreviewText`
 - `WAWebChatlistMissedCallCallback`
@@ -171,6 +170,7 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 ## Out of scope
 
+- `WAWebBroadcastNotification` (Business only)
 - `WAWebAcp2SettingRow`
 - `WAWebAcp2SettingRowView`
 - `WAWebAgentsSettingsDrawer`
