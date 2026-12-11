@@ -8,6 +8,7 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  Check,
   MessageSquareText,
   Pencil,
   Settings,
@@ -184,7 +185,9 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
-  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone">(null)
+  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload">(null)
+  /** WAWebDoNotDisturbSettings test-notification states. */
+  const [testState, setTestState] = React.useState<"idle" | "sent">("idle")
   const [shortcuts, setShortcuts] = React.useState(false)
   const [s, setS] = React.useState({
     name: "Você",
@@ -198,6 +201,7 @@ export function SettingsApp() {
     autoplay: true,
     emoji: true,
     hdUpload: false,
+    groupMuted: true,
     outgoingSounds: true,
     backgroundSync: false,
     tone: "Default",
@@ -380,8 +384,9 @@ export function SettingsApp() {
                 <Toggle title="Autoplay animated images" description="Make emojis and GIFs move automatically" checked={s.autoplay} onCheckedChange={(v) => set("autoplay", v)} />
               </ListSection>
               <Separator />
+              {/* WAWebMediaUploadQualitySettings */}
               <ListSection title="Media quality">
-                <Toggle title="Send media in HD" description="Photos and videos will be sent in HD quality" checked={s.hdUpload} onCheckedChange={(v) => set("hdUpload", v)} />
+                <Choice title="Media upload quality" value={s.hdUpload ? "HD quality" : "Standard quality"} onClick={() => setDialog("upload")} />
               </ListSection>
             </List>
           )}
@@ -399,10 +404,30 @@ export function SettingsApp() {
                 <Toggle title="Outgoing sounds" description="Play sound for outgoing messages" checked={s.outgoingSounds} onCheckedChange={(v) => set("outgoingSounds", v)} />
               </ListSection>
               <Separator />
+              <Toggle title="Group muted chats" description="Muted chats are grouped together in the chat list." checked={s.groupMuted} onCheckedChange={(v) => set("groupMuted", v)} />
+              <Separator />
               <Toggle title="Background sync" description="Get faster performance by syncing messages in the background." checked={s.backgroundSync} onCheckedChange={(v) => set("backgroundSync", v)} />
-              <div className="flex flex-col items-start gap-2 px-6 py-4">
-                <p className="text-sm text-muted-foreground">To get notifications, make sure they’re allowed in your browser and device settings.</p>
-                <Button variant="tonal" size="sm" onClick={() => toast("Test successful")}>Send test notification</Button>
+              {/* WAWebNotReceivingNotificationsBanner + DoNotDisturbSettings test flow */}
+              <div className="mx-4 my-3 flex flex-col items-start gap-3 rounded-xl bg-wa-wash p-4">
+                {testState === "idle" ? (
+                  <>
+                    <span className="text-base">Not receiving notifications?</span>
+                    <p className="text-sm text-muted-foreground">
+                      To get notifications, make sure they’re allowed in your browser and device settings.{" "}
+                      <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">Learn more</a>
+                    </p>
+                    <Button variant="tonal" size="sm" onClick={() => setTestState("sent")}>Send test notification</Button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex items-center gap-2 text-base"><Check className="size-5 text-primary" />Test successful</span>
+                    <p className="text-sm text-muted-foreground">Not seeing a notification?</p>
+                    <div className="flex gap-2">
+                      <Button variant="tonal" size="sm" onClick={() => toast("Test notification sent")}>Send again</Button>
+                      <Button variant="outline" size="sm" onClick={() => toast("Device settings would open here")}>Open device settings</Button>
+                    </div>
+                  </>
+                )}
               </div>
             </List>
           )}
@@ -464,6 +489,7 @@ export function SettingsApp() {
       <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="Start new chats with disappearing messages set to your timer." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => set("disappearing", v)} />
       <ChoiceDialog open={dialog === "tone"} onOpenChange={(o) => !o && setDialog(null)} title="Notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.tone} onChange={(v) => set("tone", v)} />
       <ChoiceDialog open={dialog === "groupTone"} onOpenChange={(o) => !o && setDialog(null)} title="Group notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.groupTone} onChange={(v) => set("groupTone", v)} />
+      <ChoiceDialog open={dialog === "upload"} onOpenChange={(o) => !o && setDialog(null)} title="Media upload quality" description="Standard media uses less storage and is faster to send" options={["Standard quality", "HD quality"]} value={s.hdUpload ? "HD quality" : "Standard quality"} onChange={(v) => set("hdUpload", v === "HD quality")} />
       <ChoiceDialog open={dialog === "theme"} onOpenChange={(o) => !o && setDialog(null)} title="Choose theme" options={["Light", "Dark", "System default"]} value={s.theme} onChange={(v) => set("theme", v)} />
       <Dialog open={dialog === "logout"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent className="sm:max-w-[400px]">
