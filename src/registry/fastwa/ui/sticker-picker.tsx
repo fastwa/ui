@@ -53,7 +53,7 @@ function StickerPicker({
   onCreate,
   onCopy,
   onStoreSearch,
-  columns = 4,
+  columns = 5,
   searchPlaceholder = "Search stickers",
   ...props
 }: Omit<React.ComponentProps<"div">, "onSelect"> & {
@@ -118,7 +118,7 @@ function StickerPicker({
 
   return (
     <div data-slot="sticker-picker" className={cn("flex h-[360px] w-full min-w-0 flex-col bg-wa-tray", className)} {...props}>
-      <div role="tablist" className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b px-2 [scrollbar-width:none]">
+      <div role="tablist" className="flex h-12 shrink-0 items-stretch gap-1 overflow-x-auto px-2 [scrollbar-width:none]">
         {onCreate && (
           <button
             type="button"
@@ -154,8 +154,9 @@ function StickerPicker({
                 setActiveId(t.id)
               }}
               className={cn(
-                "relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-wa-highlight",
-                isActive && "bg-wa-highlight text-wa-action-emphasized"
+                "relative flex w-11 shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground",
+                "after:absolute after:inset-x-2 after:bottom-0 after:h-1 after:rounded-t-full after:bg-primary after:opacity-0 after:transition-opacity",
+                isActive && "text-wa-action-emphasized after:opacity-100"
               )}
             >
               {icon}
@@ -165,7 +166,7 @@ function StickerPicker({
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 px-3 py-2">
-        <div className="flex h-9 flex-1 items-center gap-2 rounded-full bg-background px-3 ring-ring focus-within:ring-2">
+        <div className="flex h-10 flex-1 items-center gap-3 rounded-full bg-wa-wash px-4 ring-primary transition-colors focus-within:bg-background focus-within:ring-2">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -216,10 +217,21 @@ function StickerPicker({
             )}
           </div>
         )}
-        {items.length === 0 ? (
+        {items.length === 0 && !(onCreate && !results && active?.id === "__recent") ? (
           <p className="p-6 text-center text-sm text-muted-foreground">{empty}</p>
         ) : (
           <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {onCreate && !results && (active?.id === "__recent" || active?.id === "__favorites") && (
+              /* WAWebStickerMakerEntryPoint tile */
+              <button
+                type="button"
+                onClick={onCreate}
+                className="m-1.5 flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border text-xs text-muted-foreground hover:bg-wa-highlight"
+              >
+                <Plus className="size-6" />
+                Create
+              </button>
+            )}
             {items.map((st) => (
               <ContextMenu key={st.id}>
                 <ContextMenuTrigger asChild>

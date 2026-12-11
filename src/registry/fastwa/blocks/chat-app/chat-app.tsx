@@ -1734,11 +1734,13 @@ export function ChatApp() {
 
           {trayOpen && !recording && (
             <ExpressionPanel
-              className="h-[400px] shrink-0"
-              emoji={<EmojiPicker className="h-[352px]" onSelect={insertEmoji} />}
+              variant="floating"
+              onClose={() => setTrayOpen(false)}
+              className="absolute bottom-[76px] left-4 z-30 h-[540px] max-h-[calc(100%-96px)] w-[min(560px,calc(100%-2rem))]"
+              emoji={<EmojiPicker className="min-h-0 h-full" onSelect={insertEmoji} />}
               gif={
                 <GifPicker
-                  className="h-[352px]"
+                  className="h-full"
                   gifs={demoGifs}
                   attribution="Demo GIFs — connect Tenor or Giphy via onSearch"
                   onSelect={(g) => {
@@ -1749,7 +1751,7 @@ export function ChatApp() {
               }
               sticker={
                 <StickerPicker
-                  className="h-[352px]"
+                  className="h-full"
                   packs={stickerPacks}
                   favorites={stickerPacks[0].stickers.slice(0, 2)}
                   onCopy={() => toast("Sticker image copied")}

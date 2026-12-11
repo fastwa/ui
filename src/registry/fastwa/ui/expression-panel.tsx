@@ -19,8 +19,17 @@ function ExpressionPanel({
   defaultTab = "emoji",
   tab,
   onTabChange,
+  variant = "floating",
+  onClose,
   ...props
 }: React.ComponentProps<"div"> & {
+  /**
+   * "floating": the web client's popover card above the composer
+   * (rounded, shadowed, pill tab switcher). "tray": full-width drawer.
+   */
+  variant?: "floating" | "tray"
+  /** Escape / click outside (floating only). */
+  onClose?: () => void
   emoji?: React.ReactNode
   gif?: React.ReactNode
   sticker?: React.ReactNode
@@ -42,11 +51,36 @@ function ExpressionPanel({
     sticker && { id: "sticker" as const, label: "Stickers selector", icon: <StickerIcon className="size-5" /> },
   ].filter(Boolean) as { id: ExpressionTab; label: string; icon: React.ReactNode }[]
 
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (variant !== "floating" || !onClose) return
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose()
+    const down = (e: PointerEvent) => {
+      const t = e.target as Element
+      // Clicks on the composer's own toggle are handled by the toggle.
+      if (ref.current && !ref.current.contains(t) && !t.closest?.("[data-slot=composer]")) onClose()
+    }
+    document.addEventListener("keydown", key)
+    document.addEventListener("pointerdown", down)
+    return () => {
+      document.removeEventListener("keydown", key)
+      document.removeEventListener("pointerdown", down)
+    }
+  }, [variant, onClose])
+
   return (
     <div
+      ref={ref}
       data-slot="expression-panel"
+      data-variant={variant}
+      role={variant === "floating" ? "dialog" : undefined}
+      aria-label={variant === "floating" ? "Emojis, GIFs, Stickers" : undefined}
       className={cn(
-        "flex w-full flex-col overflow-hidden border-t bg-wa-tray duration-200 ease-wa-emphasized animate-in slide-in-from-bottom-4 fade-in-0",
+        "flex flex-col overflow-hidden duration-200 ease-wa-emphasized animate-in fade-in-0",
+        variant === "floating"
+          ? // Pickers paint with wa-tray: map it to the popover surface here.
+            "rounded-2xl bg-popover shadow-wa-menu slide-in-from-bottom-2 zoom-in-[0.98] origin-bottom-left [--color-wa-tray:var(--color-popover)]"
+          : "w-full border-t bg-wa-tray slide-in-from-bottom-4",
         className
       )}
       {...props}
@@ -57,7 +91,15 @@ function ExpressionPanel({
         {current === "sticker" && sticker}
       </div>
       {tabs.length > 1 && (
-        <div role="tablist" aria-label="Emojis, GIFs, Stickers" className="flex h-12 shrink-0 items-center justify-center gap-2 border-t">
+        <div
+          role="tablist"
+          aria-label="Emojis, GIFs, Stickers"
+          className={cn(
+            "flex shrink-0 items-center justify-center",
+            variant === "floating" ? "py-2" : "h-12 gap-2 border-t"
+          )}
+        >
+          <div className={cn("flex items-center", variant === "floating" && "divide-x overflow-hidden rounded-full border")}>
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -68,13 +110,18 @@ function ExpressionPanel({
               title={t.label}
               onClick={() => set(t.id)}
               className={cn(
-                "flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-muted-foreground transition-colors hover:bg-wa-highlight",
-                current === t.id && "bg-wa-filter-selected text-wa-accent-emphasized hover:bg-wa-filter-selected"
+                "flex h-9 cursor-pointer items-center justify-center px-4 text-muted-foreground transition-colors hover:bg-wa-highlight",
+                variant === "floating" ? "w-[68px]" : "rounded-full",
+                current === t.id &&
+                  (variant === "floating"
+                    ? "bg-wa-highlight text-foreground"
+                    : "bg-wa-filter-selected text-wa-accent-emphasized hover:bg-wa-filter-selected")
               )}
             >
               {t.icon}
             </button>
           ))}
+          </div>
         </div>
       )}
     </div>

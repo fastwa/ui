@@ -220,10 +220,21 @@ function EmojiPicker({
     )
   }, [query, emojis])
 
-  const pick = (e: EmojiData) => {
+  const pick = (e: EmojiData, t: SkinTone = tone) => {
     const next = [e.hexcode, ...recent.filter((h) => h !== e.hexcode)].slice(0, maxRecent)
     writeStore(recentKey, JSON.stringify(next))
-    onSelect?.(withSkin(e, tone), e)
+    onSelect?.(withSkin(e, t), e)
+  }
+
+  /** Per-emoji skin tone bubble (right click or long press), as on the web client. */
+  const [variants, setVariants] = React.useState<null | { e: EmojiData; top: number; left: number }>(null)
+  const pressTimer = React.useRef<number | null>(null)
+  const openVariants = (e: EmojiData, el: HTMLElement) => {
+    const root = scrollRef.current
+    if (!root || !e.skins?.length) return
+    const r = el.getBoundingClientRect()
+    const rr = root.getBoundingClientRect()
+    setVariants({ e, top: r.top - rr.top + root.scrollTop, left: Math.min(Math.max(r.left - rr.left + r.width / 2, 134), rr.width - 134) })
   }
 
   const chooseTone = (t: SkinTone) => {
@@ -273,6 +284,17 @@ function EmojiPicker({
           title={e.label}
           aria-label={e.label}
           onClick={() => pick(e)}
+          onContextMenu={(ev) => {
+            if (!e.skins?.length) return
+            ev.preventDefault()
+            openVariants(e, ev.currentTarget)
+          }}
+          onPointerDown={(ev) => {
+            if (ev.pointerType === "mouse" || !e.skins?.length) return
+            const el = ev.currentTarget
+            pressTimer.current = window.setTimeout(() => openVariants(e, el), 450)
+          }}
+          onPointerUp={() => pressTimer.current != null && clearTimeout(pressTimer.current)}
           className="flex h-11 cursor-pointer items-center justify-center rounded-lg text-[28px] leading-none transition-colors outline-none hover:bg-wa-highlight focus-visible:bg-wa-highlight"
           style={{ fontFamily: '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif' }}
         >
@@ -301,7 +323,7 @@ function EmojiPicker({
       {...props}
     >
       {/* Category tabs */}
-      <div role="tablist" className="flex h-11 shrink-0 items-stretch border-b px-2">
+      <div role="tablist" className="flex h-11 shrink-0 items-stretch px-2">
         {CATEGORIES.filter((c) => sections.some((s) => s.id === c.id) || !emojis).map((c) => {
           const Icon = c.icon
           const active = !results && activeCat === c.id
@@ -329,7 +351,7 @@ function EmojiPicker({
       {/* Search + skin tone */}
       {showSearch && (
         <div className="flex shrink-0 items-center gap-2 px-3 py-2">
-          <div className="flex h-9 flex-1 items-center gap-2 rounded-full bg-background px-3 ring-ring focus-within:ring-2">
+          <div className="flex h-10 flex-1 items-center gap-3 rounded-full bg-wa-wash px-4 ring-primary transition-colors focus-within:bg-background focus-within:ring-2">
             <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -384,7 +406,43 @@ function EmojiPicker({
         ref={scrollRef}
         onScroll={onScroll}
         className="relative min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-width:thin]"
+        onPointerDown={(ev) => variants && !(ev.target as Element).closest("[data-slot=emoji-variants]") && setVariants(null)}
+        onKeyDown={(ev) => ev.key === "Escape" && variants && (ev.stopPropagation(), setVariants(null))}
       >
+        {variants && (
+          <div
+            data-slot="emoji-variants"
+            role="listbox"
+            aria-label="Skin tones"
+            style={{ top: Math.max(4, variants.top - 52), left: variants.left }}
+            className="absolute z-10 flex -translate-x-1/2 gap-0.5 rounded-xl bg-popover p-1 shadow-wa-menu duration-150 animate-in fade-in-0 zoom-in-95"
+          >
+            {([0, 1, 2, 3, 4, 5] as SkinTone[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="option"
+                aria-selected={t === tone}
+                aria-label={withSkin(variants.e, t)}
+                onClick={() => {
+                  pick(variants.e, t)
+                  setVariants(null)
+                }}
+                className="flex size-10 cursor-pointer items-center justify-center rounded-lg text-[28px] leading-none hover:bg-wa-highlight"
+                style={{ fontFamily: '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif' }}
+              >
+                {imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imageUrl(t > 0 && variants.e.skins?.[t - 1] ? variants.e.skins[t - 1].hexcode : variants.e.hexcode)} alt="" className="size-8" />
+                ) : sprites ? (
+                  <Emoji emoji={withSkin(variants.e, t)} size={32} />
+                ) : (
+                  withSkin(variants.e, t)
+                )}
+              </button>
+            ))}
+          </div>
+        )}
         {!emojis && !error && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1 px-3 pt-2">
             {Array.from({ length: 45 }, (_, i) => (
