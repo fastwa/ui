@@ -5,6 +5,11 @@ import {
   Archive,
   BellOff,
   Ban,
+  Tag,
+  UserX,
+  ListMinus,
+  AtSign,
+  Flag,
   Heart,
   ArrowLeft,
   ShieldAlert,
@@ -145,7 +150,7 @@ import { TypingIndicator, TypingText } from "@/registry/fastwa/ui/typing-indicat
 import { VoiceMessage } from "@/registry/fastwa/ui/voice-message"
 import { EmojiSpriteProvider, EmojiText } from "@/registry/fastwa/ui/emoji"
 import { ChatSearch, type SearchHit } from "@/registry/fastwa/ui/chat-search"
-import { ContactPicker, ContactPickerAction } from "@/registry/fastwa/ui/contact-picker"
+import { ContactPicker, ContactPickerAction, PhoneNumberField, UnknownContactRow, COUNTRIES, type PhoneLookup } from "@/registry/fastwa/ui/contact-picker"
 import { MediaComposer, type ComposerMedia } from "@/registry/fastwa/ui/media-composer"
 import { MessageInfo } from "@/registry/fastwa/ui/message-info"
 import { AlbumMessage, EventMessage, ViewOnceMessage } from "@/registry/fastwa/ui/message-media"
@@ -413,7 +418,27 @@ export function ChatApp() {
     | { kind: "lockArchived"; chat: Chat }
     | { kind: "clearSelected" }
     | { kind: "deleteSelected" }
+    | { kind: "deleteContact"; chat: Chat }
+    | { kind: "report"; chat: Chat }
+    | { kind: "adminReview"; message: Message }
+    | { kind: "membersRemoved" }
+    | { kind: "safety" }
+    | { kind: "suspended"; chat: Chat }
+    | { kind: "saveFailed" }
+    | { kind: "invite"; number: string }
+    | { kind: "inviteFailed"; number: string }
   >(null)
+  /** WAWebContactsModal (attach > Contact). */
+  const [contactsOpen, setContactsOpen] = React.useState(false)
+  const [membershipQs, setMembershipQs] = React.useState(false)
+  const [memberTag, setMemberTag] = React.useState("")
+  const [tagDraft, setTagDraft] = React.useState<string | null>(null)
+  /** New group flow: pick members, then WAWebNameGroupModal. */
+  const [newGroup, setNewGroup] = React.useState<null | { step: "pick" | "name"; ids: string[]; name: string }>(null)
+  /** WAWebGroupHistoryNewMemberAddDialog after picking members to add. */
+  const [historyAdd, setHistoryAdd] = React.useState<null | { send: boolean }>(null)
+  /** New contact form (WAWebContactPhoneNumberFields). */
+  const [newContact, setNewContact] = React.useState<null | { first: string; last: string; country: string; phone: string; username: boolean }>(null)
   const [reportToo, setReportToo] = React.useState(false)
   const [keepStarred, setKeepStarred] = React.useState(true)
   /** WAWebDragAndDrop overlay while files are dragged over the conversation. */
@@ -578,7 +603,62 @@ export function ChatApp() {
         </NavRail>
 
         {/* Sidebar */}
-        {newChat && (
+        {newChat && newContact && (
+          (() => {
+            const country = COUNTRIES.find((c) => c.code === newContact.country)!
+            const digits = newContact.phone.replace(/\D/g, "")
+            // Demo lookup: numbers ending in 1234 are saved, in 0 are not on WhatsApp.
+            const lookup: PhoneLookup | undefined = !digits
+              ? undefined
+              : digits.length !== country.length
+                ? "invalid"
+                : digits.endsWith("1234")
+                  ? "in-contacts"
+                  : digits.endsWith("0")
+                    ? "not-on-whatsapp"
+                    : "on-whatsapp"
+            const set = (p: Partial<NonNullable<typeof newContact>>) => setNewContact((x) => x && { ...x, ...p })
+            return (
+              <div className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col">
+                <SidePanel side="left">
+                  <SidePanelHeader title="New contact" variant="back" onClose={() => setNewContact(null)} />
+                  <SidePanelBody className="gap-6 px-6 py-4">
+                    <Input aria-label="First name" placeholder="First name" value={newContact.first} onChange={(e) => set({ first: e.target.value })} />
+                    <Input aria-label="Last name" placeholder="Last name" value={newContact.last} onChange={(e) => set({ last: e.target.value })} />
+                    <PhoneNumberField
+                      country={newContact.country}
+                      onCountryChange={(code) => set({ country: code })}
+                      value={newContact.phone}
+                      onValueChange={(v) => set({ phone: v })}
+                      lookup={lookup}
+                      onViewContact={() => { setNewContact(null); setNewChat(false); setActiveId("2") }}
+                      onInvite={() => setConfirm({ kind: "invite", number: `${country.dial} ${newContact.phone}` })}
+                    />
+                    {/* WAWebContactEditAddInfoButtons */}
+                    {newContact.username ? (
+                      <Input aria-label="Username" placeholder="@username" />
+                    ) : (
+                      <Button variant="ghost" className="self-start" onClick={() => set({ username: true })}><Plus /> Add username</Button>
+                    )}
+                    <Button
+                      className="self-center"
+                      disabled={!newContact.first.trim() || lookup === "invalid" || !digits}
+                      onClick={() => {
+                        // Demo: numbers ending in 0000 fail (WAWebFailedToSaveContactPopup).
+                        if (digits.endsWith("0000")) return setConfirm({ kind: "saveFailed" })
+                        toast(`${newContact.first} saved`)
+                        setNewContact(null)
+                      }}
+                    >
+                      Save
+                    </Button>
+                  </SidePanelBody>
+                </SidePanel>
+              </div>
+            )
+          })()
+        )}
+        {newChat && !newContact && (
           <div className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col">
             <SidePanel side="left">
               <SidePanelHeader title="New chat" variant="back" onClose={() => setNewChat(false)} />
@@ -596,9 +676,14 @@ export function ChatApp() {
                 }))}
                 header={
                   <>
-                    <ContactPickerAction icon={<Users />}>New group</ContactPickerAction>
-                    <ContactPickerAction icon={<UserPlus />}>New contact</ContactPickerAction>
+                    <ContactPickerAction icon={<Users />} onClick={() => setNewGroup({ step: "pick", ids: [], name: "" })}>New group</ContactPickerAction>
+                    <ContactPickerAction icon={<UserPlus />} onClick={() => setNewContact({ first: "", last: "", country: "BR", phone: "", username: false })}>New contact</ContactPickerAction>
                   </>
+                }
+                renderEmpty={(q) =>
+                  q.replace(/\D/g, "").length >= 8 ? (
+                    <UnknownContactRow number={q} blocked={chats.some((c) => c.blocked && c.name === q)} onClick={() => toast(`Starting chat with ${q}`)} />
+                  ) : undefined
                 }
                 onPick={(c) => {
                   setActiveId(c.id)
@@ -621,7 +706,7 @@ export function ChatApp() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem><Users /> New group</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setNewGroup({ step: "pick", ids: [], name: "" })}><Users /> New group</DropdownMenuItem>
                 <DropdownMenuItem><Star /> Starred messages</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select chats</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setConfirm({ kind: "markAll" })}><CheckCheck /> Mark all as read</DropdownMenuItem>
@@ -696,6 +781,17 @@ export function ChatApp() {
                   >
                     <ListPlus /> Change list
                   </DropdownMenuItem>
+                  {lists.some((l) => l.id === filter) && (
+                    /* WAWebMixedMultiSelectBar */
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setLists((ls) => ls.map((l) => (l.id === filter ? { ...l, chatIds: l.chatIds.filter((id) => !selecting.includes(id)) } : l)))
+                        setSelecting(null)
+                      }}
+                    >
+                      <ListMinus /> Remove from a list
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onSelect={() => setConfirm({ kind: "clearSelected" })}><Eraser /> Clear selected chats</DropdownMenuItem>
                   <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ kind: "deleteSelected" })}><Trash2 /> Delete selected chats</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -771,6 +867,7 @@ export function ChatApp() {
                         if (selecting) return setSelecting(selecting.includes(chat.id) ? selecting.filter((x) => x !== chat.id) : [...selecting, chat.id])
                         setActiveId(chat.id)
                         updateChat(chat.id, { unread: undefined })
+                        if (chat.preview === "This group is no longer available") setConfirm({ kind: "suspended", chat })
                       }}
                     >
                       {selecting && (
@@ -1072,6 +1169,19 @@ export function ChatApp() {
                 </span>
               </SystemMessage>
             )}
+            {active.id === "1" && (
+              /* WAWebMembersRemovedAlert */
+              <SystemMessage>
+                <button type="button" className="cursor-pointer" onClick={() => setConfirm({ kind: "membersRemoved" })}>Members removed</button>
+              </SystemMessage>
+            )}
+            {active.id === "9" && (
+              /* WAWebGroupSafetyToolsModal entry */
+              <SystemMessage className="flex flex-col items-center gap-2">
+                <span>You were added by someone who&apos;s not in your contacts.</span>
+                <Button size="sm" variant="tonal" onClick={() => setConfirm({ kind: "safety" })}><ShieldCheck /> Safety tools</Button>
+              </SystemMessage>
+            )}
             <SystemMessage variant="e2e">
               Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.
             </SystemMessage>
@@ -1105,7 +1215,7 @@ export function ChatApp() {
                 }
                 actions={
                   <>
-                    <Button variant="outline" size="sm" onClick={() => toast("Add members")}>Add members</Button>
+                    <Button variant="outline" size="sm" onClick={() => setHistoryAdd({ send: true })}>Add members</Button>
                     <Button variant="outline" size="sm" onClick={() => setPanel("info")}>Group info</Button>
                     <Button variant="outline" size="sm" onClick={() => toast("Invite link copied")}>Invite to group via link</Button>
                   </>
@@ -1143,7 +1253,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1181,7 +1291,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} />
                   </div>
@@ -1192,6 +1302,17 @@ export function ChatApp() {
           </ChatMessages>
 
           {!atBottom && <ScrollToBottom unread={2} onClick={() => scrollToEnd(true)} />}
+          {active.group && active.id === "1" && !atBottom && (
+            /* WAWebGroupCatchUpButton */
+            <button
+              type="button"
+              aria-label="Scroll to mentions"
+              onClick={() => scrollToEnd(true)}
+              className="absolute right-5 bottom-[136px] z-10 flex size-[42px] cursor-pointer items-center justify-center rounded-full bg-background text-primary shadow-wa-floating"
+            >
+              <AtSign className="size-5" />
+            </button>
+          )}
 
           {recording ? (
             <AudioRecorder
@@ -1230,6 +1351,8 @@ export function ChatApp() {
                         type: "image" as const,
                         src: svgData(`<rect width="100%" height="100%" fill="${c}"/><circle cx="80" cy="64" r="22" fill="white" opacity=".5"/><path d="M0 160 60 96l40 40 20-20 40 44Z" fill="white" opacity=".35"/>`, 320, 240),
                       })))
+                    } else if (opt === "contact") {
+                      setContactsOpen(true)
                     } else if (opt === "document") {
                       send({ kind: "document", name: "Relatorio.xlsx", size: "84 kB" })
                     } else {
@@ -1393,6 +1516,21 @@ export function ChatApp() {
                         <Switch checked={perms.approve} onCheckedChange={(v) => (v ? setPerms((p) => ({ ...p, approve: true })) : setApproveConfirm(true))} />
                       </label>
                     </ListItem>
+                    {perms.approve && (
+                      /* WAWebGroupMembershipFormPermissionsRowText */
+                      <ListItem onClick={() => setMembershipQs((v) => !v)}>
+                        <ListItemContent>
+                          <ListItemTitle>Membership questions</ListItemTitle>
+                          <ListItemDescription>{membershipQs ? "Membership questions on" : "Off"}</ListItemDescription>
+                        </ListItemContent>
+                        <ListItemTrailing chevron />
+                      </ListItem>
+                    )}
+                    {/* WAWebExistingGroupPermissionsContent / WAWebGroupAdminSelection */}
+                    <ListItem onClick={() => toast("Edit group admins")}>
+                      <ListItemContent><ListItemTitle>Edit group admins</ListItemTitle></ListItemContent>
+                      <ListItemTrailing chevron />
+                    </ListItem>
                   </List>
                 </SidePanelSection>
                 <SidePanelSection>
@@ -1459,6 +1597,17 @@ export function ChatApp() {
                         <ListItemTrailing chevron />
                       </ListItem>
                     )}
+                    {active.group && (
+                      /* WAWebMemberLabelComponents */
+                      <ListItem onClick={() => setTagDraft(memberTag)}>
+                        <ListItemIcon><Tag /></ListItemIcon>
+                        <ListItemContent>
+                          <ListItemTitle>{memberTag ? "Member tag" : "Add member tag"}</ListItemTitle>
+                          {memberTag && <ListItemDescription>{memberTag}</ListItemDescription>}
+                        </ListItemContent>
+                        <ListItemTrailing chevron />
+                      </ListItem>
+                    )}
                     <ListItem onClick={() => setPanel("theme")}>
                       <ListItemIcon><ChatThemeChip color={(themes[active.id] ?? DEFAULT_CHAT_THEME).bubble} className="size-6" /></ListItemIcon>
                       <ListItemContent><ListItemTitle>Chat theme</ListItemTitle></ListItemContent>
@@ -1487,17 +1636,26 @@ export function ChatApp() {
                 </SidePanelSection>
                 <SidePanelSection>
                   <List>
-                    <ListItem destructive>
-                      <ListItemIcon><Ban /></ListItemIcon>
-                      <ListItemContent><ListItemTitle>Block {active.name}</ListItemTitle></ListItemContent>
-                    </ListItem>
-                    <ListItem destructive>
+                    {!active.group && (
+                      <ListItem destructive onClick={() => setConfirm({ kind: "block", chat: active })}>
+                        <ListItemIcon><Ban /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>Block {active.name}</ListItemTitle></ListItemContent>
+                      </ListItem>
+                    )}
+                    <ListItem destructive onClick={() => setConfirm({ kind: "report", chat: active })}>
                       <ListItemIcon><ThumbsDown /></ListItemIcon>
                       <ListItemContent>
                         <ListItemTitle>Report {active.name}</ListItemTitle>
                         <ListItemDescription>The last 5 messages will be forwarded</ListItemDescription>
                       </ListItemContent>
                     </ListItem>
+                    {!active.group && (
+                      /* WAWebDeleteContactPopup */
+                      <ListItem destructive onClick={() => setConfirm({ kind: "deleteContact", chat: active })}>
+                        <ListItemIcon><UserX /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>Delete contact</ListItemTitle></ListItemContent>
+                      </ListItem>
+                    )}
                     <ListItem destructive>
                       <ListItemIcon><Trash2 /></ListItemIcon>
                       <ListItemContent><ListItemTitle>Delete chat</ListItemTitle></ListItemContent>
@@ -1651,6 +1809,191 @@ export function ChatApp() {
                   }}
                 >
                   Block
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "deleteContact" && (
+            /* WAWebDeleteContactPopup */
+            <>
+              <DialogHeader>
+                <DialogTitle>Delete contact?</DialogTitle>
+                <DialogDescription>This contact will be deleted from WhatsApp and your phone.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel, keep contact</Button></DialogClose>
+                <Button variant="destructive" onClick={() => { toast(`${confirm.chat.name} deleted`); setConfirm(null) }}>Delete contact</Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "report" && (
+            /* WAWebReportContactDialogV2 / WAWebReportGroupDialogV2 */
+            <>
+              <DialogHeader>
+                <DialogTitle>{confirm.chat.group ? "Report this group to WhatsApp?" : `Report ${confirm.chat.name}?`}</DialogTitle>
+                <DialogDescription>
+                  {confirm.chat.group
+                    ? "The last 5 messages in this group will be forwarded to WhatsApp. No one in this group will be notified."
+                    : "The last 5 messages from this contact will be forwarded to WhatsApp. This contact will not be notified."}
+                </DialogDescription>
+              </DialogHeader>
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <Checkbox checked={reportToo} onCheckedChange={(v) => setReportToo(!!v)} />
+                <span>
+                  {confirm.chat.group ? "Exit group" : "Block contact"}
+                  {reportToo && !confirm.chat.group && (
+                    <span className="block text-muted-foreground">If you report and block, this person won&apos;t be able to message or call you.</span>
+                  )}
+                </span>
+              </label>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (reportToo && !confirm.chat.group) updateChat(confirm.chat.id, { blocked: true })
+                    toast("Report sent")
+                    setConfirm(null)
+                  }}
+                >
+                  {reportToo && !confirm.chat.group ? "Report and block" : "Report"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "adminReview" && (
+            /* WAWebReportToAdminPopup */
+            <>
+              <DialogHeader>
+                <DialogTitle>Send for admin review?</DialogTitle>
+                <DialogDescription>This message will be sent to group admins for review. Other group members won&apos;t be notified.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    const id = toast.loading("Sending for admin review")
+                    // Demo: reviews of polls fail.
+                    const fail = confirm.message.kind === "poll"
+                    setTimeout(() => (fail ? toast.error("Couldn't send for admin review", { id }) : toast.success("Sent for admin review", { id })), 900)
+                    setConfirm(null)
+                  }}
+                >
+                  Send
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "membersRemoved" && (
+            /* WAWebMembersRemovedAlert */
+            <>
+              <DialogHeader>
+                <DialogTitle>Members removed</DialogTitle>
+                <DialogDescription>All members who joined using a group link were removed by an admin.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => { setConfirm(null); setPanel("permissions") }}>Manage link permissions</Button>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "safety" && (
+            /* WAWebGroupSafetyToolsModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>Safety tools</DialogTitle>
+                <DialogDescription>Here&apos;s what you can do to stay safe in group chats.</DialogDescription>
+              </DialogHeader>
+              <List>
+                <ListItem>
+                  <ListItemIcon><Flag /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>Report messages in a group</ListItemTitle>
+                    <ListItemDescription>Click on a message to report it. Nobody in the group will be notified.</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon><ThumbsDown /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>Report group</ListItemTitle>
+                    <ListItemDescription>Go to group chat info to report the group. Nobody in the group will know if you do.</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon><LogOut /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>Exit group</ListItemTitle>
+                    <ListItemDescription>Leave the group and stop receiving its messages.</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+              </List>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => { setConfirm(null); setPanel("info") }}>Report group</Button>
+                <DialogClose asChild><Button>Back to chat</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "suspended" && (
+            /* WAWebSuspendedGroupModalV2 */
+            <>
+              <DialogHeader>
+                <DialogTitle>This group is no longer available</DialogTitle>
+                <DialogDescription>No messaging, adding members, downloading or forwarding media.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => toast("This group was suspended for violating WhatsApp's Terms of Service.")}>Why am I seeing this?</Button>
+                <DialogClose asChild><Button>See group</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "saveFailed" && (
+            /* WAWebFailedToSaveContactPopup */
+            <>
+              <DialogHeader>
+                <DialogTitle>Couldn&apos;t save contact</DialogTitle>
+                <DialogDescription>Couldn&apos;t save contact. Try again later.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "invite" && (
+            /* WAWebOutContactInviteConfirmDialog */
+            <>
+              <DialogHeader>
+                <DialogTitle>Invite to WhatsApp</DialogTitle>
+                <DialogDescription>This contact isn&apos;t on WhatsApp. We&apos;ll send an invite for you.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                {/* The web client can't send SMS: the send fails (WAWebOutContactInviteFailureDialog). */}
+                <Button onClick={() => setConfirm({ kind: "inviteFailed", number: confirm.number })}>Send invite</Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "inviteFailed" && (
+            /* WAWebOutContactInviteFailureDialog */
+            <>
+              <DialogHeader>
+                <DialogTitle>Invite not sent</DialogTitle>
+                <DialogDescription>The invite couldn&apos;t be sent. Try inviting from WhatsApp on your phone, or copy the link below to send it a different way.</DialogDescription>
+              </DialogHeader>
+              <p className="text-sm">
+                Copy invite link: <span className="text-wa-link">https://wa.me/invite</span>
+              </p>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    navigator.clipboard?.writeText("https://wa.me/invite").then(
+                      () => toast("Link copied"),
+                      () => toast.error("Couldn't copy link")
+                    )
+                    setConfirm(null)
+                  }}
+                >
+                  Copy link
                 </Button>
               </DialogFooter>
             </>
@@ -1891,6 +2234,123 @@ export function ChatApp() {
           <DialogFooter>
             <Button variant="outline" onClick={() => toast(`${scheduledCount} scheduled messages`)}>Review scheduled messages</Button>
             <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebContactsModal / WAWebSelectModal (attach > Contact) */}
+      <Dialog open={contactsOpen} onOpenChange={setContactsOpen}>
+        <DialogContent className="flex h-[560px] flex-col gap-0 p-0 sm:max-w-[420px]">
+          <DialogHeader className="px-6 pt-5 pb-2">
+            <DialogTitle>Send contacts</DialogTitle>
+          </DialogHeader>
+          <ContactPicker
+            className="min-h-0 flex-1"
+            groupByLetter={false}
+            title="Contacts on WhatsApp"
+            searchPlaceholder="Search contacts"
+            confirmLabel="Send selected contacts"
+            renderEmpty={() => <p className="p-8 text-center text-sm text-muted-foreground">No contacts found</p>}
+            contacts={chats.filter((c) => !c.group).map((c) => ({
+              id: c.id,
+              name: c.name,
+              subtitle: c.id === "7" ? "Inactive" : "Hey there! I am using Fastwa.",
+              avatar: (
+                <Avatar size="md">
+                  <AvatarFallback color={getAvatarColor(c.name)}>{initials(c.name)}</AvatarFallback>
+                </Avatar>
+              ),
+            }))}
+            onConfirm={(ids) => {
+              for (const id of ids) send({ kind: "contact", name: chats.find((c) => c.id === id)!.name })
+              setContactsOpen(false)
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebMemberLabelCreateUpdateModal with its preview */}
+      <Dialog open={tagDraft !== null} onOpenChange={(o) => !o && setTagDraft(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{memberTag ? "Edit member tag" : "Add member tag"}</DialogTitle>
+            <DialogDescription>Your member tag will appear under your name and is visible to everyone in the group.</DialogDescription>
+          </DialogHeader>
+          <div className="rounded-xl bg-wa-chat-wallpaper p-4">
+            <div className="w-fit max-w-full rounded-lg rounded-tl-none bg-wa-bubble-incoming px-2.5 py-1.5 shadow-wa-bubble">
+              <span className="block text-[13px] font-medium text-primary">
+                Você <span className="text-muted-foreground">(You)</span>
+              </span>
+              <span className="block text-xs text-muted-foreground">{tagDraft?.trim() || "Member tag appears here"}</span>
+              <span className="block text-sm">Oi, pessoal!</span>
+            </div>
+          </div>
+          <Input aria-label="Member tag" maxLength={30} value={tagDraft ?? ""} onChange={(e) => setTagDraft(e.target.value)} />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button onClick={() => { setMemberTag(tagDraft?.trim() ?? ""); setTagDraft(null) }}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* New group: members, then WAWebNameGroupModal */}
+      <Dialog open={newGroup?.step === "pick"} onOpenChange={(o) => !o && setNewGroup(null)}>
+        <DialogContent className="flex h-[560px] flex-col gap-0 p-0 sm:max-w-[420px]">
+          <DialogHeader className="px-6 pt-5 pb-2">
+            <DialogTitle>Add group members</DialogTitle>
+          </DialogHeader>
+          <ContactPicker
+            className="min-h-0 flex-1"
+            searchPlaceholder="Search name or number"
+            contacts={chats.filter((c) => !c.group).map((c) => ({
+              id: c.id,
+              name: c.name,
+              avatar: <Avatar size="md"><AvatarFallback color={getAvatarColor(c.name)}>{initials(c.name)}</AvatarFallback></Avatar>,
+            }))}
+            onConfirm={(ids) => setNewGroup({ step: "name", ids, name: "" })}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={newGroup?.step === "name"} onOpenChange={(o) => !o && setNewGroup(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Name your group</DialogTitle>
+            <DialogDescription>{newGroup?.ids.length === 1 ? "1 member" : `${newGroup ? newGroup.ids.length : 0} members`}</DialogDescription>
+          </DialogHeader>
+          <Input aria-label="Group name" placeholder="Group name (optional)" maxLength={100} value={newGroup?.name ?? ""} onChange={(e) => setNewGroup((g) => g && { ...g, name: e.target.value })} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNewGroup((g) => g && { ...g, step: "pick" })}>Back</Button>
+            <Button
+              onClick={() => {
+                if (!newGroup) return
+                const id = `g${chats.length + 1}`
+                const members = newGroup.ids.map((x) => chats.find((c) => c.id === x)?.name.split(" ")[0] ?? x)
+                setChats((cs) => [{ id, name: newGroup.name.trim() || members.join(", "), group: true, time: now(), preview: "You created this group" }, ...cs])
+                setActiveId(id)
+                setNewGroup(null)
+                setNewChat(false)
+              }}
+            >
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebGroupHistoryNewMemberAddDialog with WAWebGroupHistoryNewMemberToggleRow */}
+      <Dialog open={historyAdd !== null} onOpenChange={(o) => !o && setHistoryAdd(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Send recent messages to new members?</DialogTitle>
+            <DialogDescription>New members can see messages from before they joined. All available pinned messages will be included.</DialogDescription>
+          </DialogHeader>
+          <label className="flex cursor-pointer items-center justify-between gap-3 text-[15px]">
+            <span>Message history: <span className="text-muted-foreground">100 recent messages</span></span>
+            <Switch checked={historyAdd?.send ?? false} onCheckedChange={(v) => setHistoryAdd({ send: v })} />
+          </label>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setHistoryAdd(null); toast("Members added") }}>Not now</Button>
+            <Button onClick={() => { toast(historyAdd?.send ? "Members added with 100 recent messages" : "Members added"); setHistoryAdd(null) }}>Add</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -2206,6 +2666,7 @@ function MessageMenu({
   onInfo,
   onEdit,
   onPin,
+  onAdminReview,
   kind,
 }: {
   message: Message
@@ -2214,6 +2675,8 @@ function MessageMenu({
   onDelete: () => void
   onEdit?: () => void
   onPin?: () => void
+  /** Group chats: WAWebReportToAdminPopup. */
+  onAdminReview?: () => void
   kind: "context" | "dropdown"
 }) {
   const Content = kind === "context" ? ContextMenuContent : DropdownMenuContent
@@ -2251,6 +2714,7 @@ function MessageMenu({
       {message.from === "me" && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
       <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
+      {message.from !== "me" && onAdminReview && <Item onSelect={onAdminReview}><ShieldAlert /> Send for admin review</Item>}
       <Sep />
       <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>
     </Content>

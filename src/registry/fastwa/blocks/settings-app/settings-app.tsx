@@ -22,7 +22,8 @@ import {
 } from "lucide-react"
 
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
-import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { ContactPicker } from "@/registry/fastwa/ui/contact-picker"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,6 +81,8 @@ const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   downloadQuality: { title: "Auto-download quality", parent: "chats" },
 }
 type VisibilityKey = "lastSeen" | "photo" | "aboutVis" | "groups" | "status"
+
+const EXCEPT_CONTACTS = ["Ana Ribeiro", "Bruno Teixeira", "Carla Mendes", "Diego Martins", "Elisa Rocha", "Felipe Nunes", "Gabriela Dias"]
 
 /** WAWebPrivacyVisibilityEditDrawer copy for each visibility setting. */
 const VISIBILITY: Record<VisibilityKey, { title: string; heading: string; options: string[]; note?: string }> = {
@@ -301,6 +304,9 @@ export function SettingsApp() {
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS((p) => ({ ...p, [k]: v }))
 
   const visible = PAGES.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
+  /** WAWebSelectContactsExceptModal for the "My contacts except..." option. */
+  const [except, setExcept] = React.useState<VisibilityKey | null>(null)
+  const [excluded, setExcluded] = React.useState<Record<string, string[]>>({})
   const isVisibility = page in VISIBILITY
   const sub = page in SUBPAGES ? SUBPAGES[page as SubPage] : null
   const title =
@@ -476,7 +482,8 @@ export function SettingsApp() {
                 <RadioGroup
                   value={s[key]}
                   onValueChange={(val) => {
-                    if (val.endsWith("...")) toast("Contact picker would open here")
+                    if (val === "My contacts except...") setExcept(key)
+                    else if (val.endsWith("...")) toast("Contact picker would open here")
                     set(key, val)
                   }}
                   className="gap-0"
@@ -918,6 +925,47 @@ export function SettingsApp() {
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <DialogClose asChild><Button variant="destructive" onClick={() => toast("Logged out")}>Log out</Button></DialogClose>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* WAWebSelectContactsExceptModal */}
+      <Dialog open={except !== null} onOpenChange={(o) => !o && setExcept(null)}>
+        <DialogContent className="flex h-[560px] flex-col gap-0 p-0 sm:max-w-[420px]">
+          <DialogHeader className="px-6 pt-5 pb-2">
+            <DialogTitle>
+              {except === "lastSeen"
+                ? "Hide last seen from..."
+                : except === "photo"
+                  ? "Hide profile picture from..."
+                  : except === "aboutVis"
+                    ? "Hide About from..."
+                    : except === "groups"
+                      ? "Who can't add me to groups"
+                      : "Hide status from..."}
+            </DialogTitle>
+          </DialogHeader>
+          <ContactPicker
+            key={except ?? ""}
+            className="min-h-0 flex-1"
+            searchPlaceholder="Search contacts"
+            confirmLabel="Done"
+            renderEmpty={() => <p className="p-8 text-center text-sm text-muted-foreground">No contacts found</p>}
+            defaultSelected={except ? excluded[except] ?? [] : []}
+            contacts={EXCEPT_CONTACTS.map((n, i) => ({
+              id: String(i),
+              name: n,
+              avatar: (
+                <Avatar size="md"><AvatarFallback color={getAvatarColor(n)}>{n.split(" ").map((w) => w[0]).join("").slice(0, 2)}</AvatarFallback></Avatar>
+              ),
+            }))}
+            onConfirm={(ids) => {
+              const k = except!
+              setExcept(null)
+              // Demo: excluding more than 4 contacts fails to save.
+              if (ids.length > 4) return toast.error("Couldn't update privacy settings. Please try again.")
+              setExcluded((x) => ({ ...x, [k]: ids }))
+              toast(`${ids.length} contact${ids.length === 1 ? "" : "s"} excluded`)
+            }}
+          />
         </DialogContent>
       </Dialog>
       <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />

@@ -251,6 +251,9 @@ export function CommunitiesApp() {
     )
     toast("You joined the group")
   }
+  /** WAWebGroupMembershipFormJoinStep: questions + member tag before a join request. */
+  const [joinForm, setJoinForm] = React.useState<null | { cid: string; gid: string; name: string; answer: string; tag: string }>(null)
+  const [discardJoin, setDiscardJoin] = React.useState(false)
   const request = (cid: string, gid: string) => {
     setCommunities((cs) =>
       cs.map((c) => (c.id !== cid ? c : { ...c, groups: c.groups.map((g) => (g.id === gid ? { ...g, requested: true } : g)) }))
@@ -733,7 +736,7 @@ export function CommunitiesApp() {
                             g.requested ? (
                               <span className="text-sm text-muted-foreground">Request sent</span>
                             ) : (
-                              <Button size="sm" variant="tonal" onClick={() => request(active.id, g.id)}>Request to join</Button>
+                              <Button size="sm" variant="tonal" onClick={() => setJoinForm({ cid: active.id, gid: g.id, name: g.name, answer: "", tag: "" })}>Request to join</Button>
                             )
                           ) : (
                             <Button size="sm" variant="tonal" onClick={() => join(active.id, g.id)}>Join</Button>
@@ -1200,6 +1203,72 @@ export function CommunitiesApp() {
         </DialogContent>
       </Dialog>
 
+      {/* WAWebGroupMembershipFormJoinStep */}
+      <Dialog
+        open={joinForm !== null}
+        onOpenChange={(o) => {
+          if (o) return
+          if (joinForm && (joinForm.answer || joinForm.tag)) setDiscardJoin(true)
+          else setJoinForm(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-[440px]">
+          {joinForm && (() => {
+            const badTag = /[<>{}\[\]\\]/.test(joinForm.tag)
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle>Membership questions</DialogTitle>
+                  <DialogDescription>Your answers are only visible to group admins. Admins won&apos;t see your request until you submit.</DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-sm font-medium">Questions from admins (required)</span>
+                  <span className="text-sm text-muted-foreground">Answer this question</span>
+                  <p className="text-[15px]">Você mora no bairro há quanto tempo?</p>
+                  <Input aria-label="Write an answer" placeholder="Write an answer" value={joinForm.answer} onChange={(e) => setJoinForm({ ...joinForm, answer: e.target.value })} />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-sm font-medium">Member tag (required)</span>
+                  <span className="text-sm text-muted-foreground">Your member tag will appear under your name and is visible to everyone in the group.</span>
+                  <Input
+                    aria-label="Add your member tag"
+                    placeholder="Add your member tag"
+                    maxLength={30}
+                    aria-invalid={badTag || undefined}
+                    value={joinForm.tag}
+                    onChange={(e) => setJoinForm({ ...joinForm, tag: e.target.value })}
+                  />
+                  {badTag && <span className="text-[13px] text-destructive">Tag includes an unsupported character.</span>}
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => (joinForm.answer || joinForm.tag ? setDiscardJoin(true) : setJoinForm(null))}>Cancel request</Button>
+                  <Button
+                    disabled={!joinForm.answer.trim() || !joinForm.tag.trim() || badTag}
+                    onClick={() => {
+                      request(joinForm.cid, joinForm.gid)
+                      setJoinForm(null)
+                    }}
+                  >
+                    Submit
+                  </Button>
+                </DialogFooter>
+              </>
+            )
+          })()}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={discardJoin} onOpenChange={setDiscardJoin}>
+        <DialogContent className="sm:max-w-[380px]">
+          <DialogHeader>
+            <DialogTitle>Discard your answers?</DialogTitle>
+            <DialogDescription>Your changes won&apos;t be saved.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Keep editing</Button></DialogClose>
+            <Button variant="destructive" onClick={() => { setDiscardJoin(false); setJoinForm(null) }}>Discard</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Toaster />
     </div>
   )

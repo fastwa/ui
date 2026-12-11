@@ -1518,7 +1518,9 @@
         "@fastwa/checkbox",
         "@fastwa/chat-theme",
         "@fastwa/input",
-        "@fastwa/empty-state"
+        "@fastwa/empty-state",
+        "@fastwa/radio-group",
+        "@fastwa/spinner"
       ],
       "files": [
         {
@@ -1630,7 +1632,8 @@
         "@fastwa/alert-banner",
         "@fastwa/dropdown-menu",
         "@fastwa/empty-state",
-        "@fastwa/input"
+        "@fastwa/input",
+        "@fastwa/contact-picker"
       ],
       "files": [
         {
@@ -1667,7 +1670,8 @@
         "@fastwa/separator",
         "@fastwa/side-panel",
         "@fastwa/toast",
-        "@fastwa/checkbox"
+        "@fastwa/checkbox",
+        "@fastwa/system-message"
       ],
       "files": [
         {
