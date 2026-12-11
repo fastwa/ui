@@ -4,9 +4,9 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 82 |
+| Ported (module cited in kit source) | 92 |
 | Equivalent in kit (implemented, not cited by name) | 38 |
-| Not ported (visible UI) | 30 |
+| Not ported (visible UI) | 20 |
 | Out of scope (listeners, managers, portals, Business/Newsletter/AI agents) | 37 |
 
 ## Not ported
@@ -16,17 +16,8 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 - [ ] `WAWebCallLogEntryChatImage`
 - [ ] `WAWebCallLogIcceBubble`
 - [ ] `WAWebCallLogJoinOngoingCell`
-- [ ] `WAWebCommunityAnnouncementsMsgBar`
-- [ ] `WAWebCommunityLinkingFailedModal`
-- [ ] `WAWebCommunitySpeakerIcon`
-- [ ] `WAWebCommunitySubgroupSuggestion`
-- [ ] `WAWebCommunitySubgroupSuggestionsDrawer`
-- [ ] `WAWebCommunitySubgroupSuggestionsModals`
 - [ ] `WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit`
-- [ ] `WAWebCommunitySubgroupSwitcher`
 - [ ] `WAWebCommunitySubjectChangePopups`
-- [ ] `WAWebCommunitySuspendedMessagePreview`
-- [ ] `WAWebCommunityTabbedInfoDrawer`
 - [ ] `WAWebDialerUnknownContactWithCallButtons`
 - [ ] `WAWebGroupCallDropdownWithTrigger`
 - [ ] `WAWebGroupCallParticipantSelector`
@@ -35,7 +26,6 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 - [ ] `WAWebPrivacyModeBlurPresetDrawer`
 - [ ] `WAWebPrivacyModeCustomizePanel`
 - [ ] `WAWebSettingsCheckList`
-- [ ] `WAWebSuspendedCommunityMsgBar`
 - [ ] `WAWebVoipCallLinkLoadingPreview`
 - [ ] `WAWebVoipCallTransferJoinHereButton`
 - [ ] `WAWebVoipCallingNavNux`
@@ -85,6 +75,16 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 ## Ported
 
+- `WAWebSuspendedCommunityMsgBar`
+- `WAWebCommunityTabbedInfoDrawer`
+- `WAWebCommunitySuspendedMessagePreview`
+- `WAWebCommunitySubgroupSwitcher`
+- `WAWebCommunitySubgroupSuggestionsModals`
+- `WAWebCommunitySubgroupSuggestionsDrawer`
+- `WAWebCommunitySubgroupSuggestion`
+- `WAWebCommunitySpeakerIcon`
+- `WAWebCommunityLinkingFailedModal`
+- `WAWebCommunityAnnouncementsMsgBar`
 - `WAWebSettingsStepIcon`
 - `WAWebSettingsPopupSteps`
 - `WAWebSettingsPopup`

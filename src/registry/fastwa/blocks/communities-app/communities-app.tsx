@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
+import { Camera, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
   Trash2, UserPlus, Users, UsersRound } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
@@ -22,6 +22,7 @@ import {
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/fastwa/ui/dropdown-menu"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
@@ -61,6 +62,8 @@ type Community = {
   description: string
   announcements: { preview: string; time: string; unread?: number }
   groups: Group[]
+  /** Suspended by WhatsApp (WAWebSuspendedCommunityMsgBar). */
+  suspended?: boolean
 }
 
 /** Community subgroup limit used by the demo (announcements included). */
@@ -95,6 +98,23 @@ const COMMUNITIES: Community[] = [
       { id: "g6", name: "Showcase", members: 96, joined: false },
     ],
   },
+  {
+    id: "c3",
+    name: "Feira Antiga",
+    initials: "FA",
+    color: "orange",
+    description: "",
+    announcements: { preview: "", time: "Mar" },
+    groups: [],
+    suspended: true,
+  },
+]
+
+/** Group suggestions from members waiting for admin approval (WAWebCommunitySubgroupSuggestion). */
+const SUGGESTIONS = [
+  { id: "s1", name: "Brechó", by: "Ana Ribeiro", description: "Troca e venda de roupas entre vizinhos." },
+  { id: "s2", name: "Jardinagem", by: "Pedro Martins", description: "" },
+  { id: "s3", name: "Corrida de domingo", by: "Carla Nunes", description: "Saídas às 7h na praça." },
 ]
 
 function CommunityAvatar({ c, size = "md" }: { c: Community; size?: "md" | "lg" }) {
@@ -134,6 +154,7 @@ export function CommunitiesApp() {
   const welcomed = React.useRef(new Set<string>(["c1"]))
   const openCommunity = (id: string) => {
     setActiveId(id)
+    setView("home")
     if (!welcomed.current.has(id)) {
       welcomed.current.add(id)
       setWelcome(id)
@@ -147,7 +168,35 @@ export function CommunitiesApp() {
   const [failing, setFailing] = React.useState(false)
   /** WAWebCagPhoneNumberPrivacyNux: first visit to Announcements as an admin. */
   const [phoneNux, setPhoneNux] = React.useState<null | "open" | "seen">(null)
-  const openAnnouncements = () => (phoneNux === null ? setPhoneNux("open") : toast("Open announcements"))
+  /** Main area: community home or its Announcements chat. */
+  const [view, setView] = React.useState<"home" | "announcements">("home")
+  /** WAWebCommunityTabbedInfoDrawer tab, when open. */
+  const [infoTab, setInfoTab] = React.useState<null | "community" | "announcements">(null)
+  const openAnnouncements = (id: string) => {
+    setActiveId(id)
+    setView("announcements")
+    setInfoTab(null)
+    if (id === "c1" && phoneNux === null) setPhoneNux("open")
+  }
+  /** WAWebCommunitySubgroupSuggestionsDrawer */
+  const [pendingOpen, setPendingOpen] = React.useState(false)
+  const [suggestions, setSuggestions] = React.useState(SUGGESTIONS)
+  const [rejectAll, setRejectAll] = React.useState(false)
+  const [full, setFull] = React.useState<null | { kind: "limit" } | { kind: "partial"; names: string[] }>(null)
+  const approve = (ids: string[]) => {
+    const c = communities.find((x) => x.id === activeId)
+    if (!c) return
+    const room = MAX_SUBGROUPS - (c.groups.length + 1)
+    if (room <= 0) return setFull({ kind: "limit" })
+    const picked = suggestions.filter((x) => ids.includes(x.id))
+    const ok = picked.slice(0, room)
+    const rest = picked.slice(room)
+    setCommunities((cs) =>
+      cs.map((x) => (x.id === c.id ? { ...x, groups: [...x.groups, ...ok.map((g) => ({ id: g.id, name: g.name, members: 1, joined: false, access: "open" as const, recent: true }))] } : x))
+    )
+    setSuggestions((ss) => ss.filter((x) => !ok.some((o) => o.id === x.id)))
+    if (rest.length) setFull({ kind: "partial", names: rest.map((r) => r.name) })
+  }
   /** Add groups flow: picker -> WAWebCommunityAddGroupConfirmationPopup. */
   const [adding, setAdding] = React.useState<null | "pick" | "confirm">(null)
   const [picked, setPicked] = React.useState<string[]>([])
@@ -195,7 +244,42 @@ export function CommunitiesApp() {
   return (
     <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
       <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
-        {creating ? (
+        {pendingOpen && active ? (
+          <>
+            {/* WAWebCommunitySubgroupSuggestionsDrawer */}
+            <SidePanelHeader title="Pending groups" variant="back" onClose={() => setPendingOpen(false)} />
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <p className="px-6 pt-2 pb-3 text-sm text-muted-foreground">
+                Group suggestions from members need admin approval. Change in{" "}
+                <button type="button" onClick={() => setDialog("settings")} className="cursor-pointer text-wa-link hover:underline">community settings</button>
+              </p>
+              <List>
+                {suggestions.map((g) => (
+                  <ListItem key={g.id} interactive={false} className="items-start py-3">
+                    <GroupAvatar />
+                    <ListItemContent>
+                      <ListItemTitle>{g.name}</ListItemTitle>
+                      <ListItemDescription>Suggested by {g.by}</ListItemDescription>
+                      {g.description && <ListItemDescription className="pt-1 text-foreground">{g.description}</ListItemDescription>}
+                      <div className="flex gap-2 pt-2">
+                        <Button size="sm" variant="tonal" onClick={() => approve([g.id])}>Approve</Button>
+                        <Button size="sm" variant="outline" onClick={() => setSuggestions((ss) => ss.filter((x) => x.id !== g.id))}>Reject</Button>
+                        <Button size="sm" variant="borderless" onClick={() => toast(`Message ${g.by}`)}>Message {g.by.split(" ")[0]}</Button>
+                      </div>
+                    </ListItemContent>
+                  </ListItem>
+                ))}
+                {suggestions.length === 0 && <p className="px-6 py-8 text-center text-sm text-muted-foreground">No pending groups</p>}
+              </List>
+            </div>
+            {suggestions.length > 0 && (
+              <div className="flex shrink-0 justify-end gap-2 border-t px-6 py-3">
+                <Button variant="outline" onClick={() => setRejectAll(true)}>Reject all</Button>
+                <Button onClick={() => approve(suggestions.map((g) => g.id))}>Approve all</Button>
+              </div>
+            )}
+          </>
+        ) : creating ? (
           <>
             {/* WAWebNewCommunityInfoDrawer */}
             <SidePanelHeader title="New community" variant="back" onClose={() => setCreating(false)} />
@@ -292,8 +376,17 @@ export function CommunitiesApp() {
                   <CommunityAvatar c={c} />
                   <ListItemContent><ListItemTitle className="text-[17px] font-medium">{c.name}</ListItemTitle></ListItemContent>
                 </ListItem>
+                {c.suspended ? (
+                  <ListItem onClick={() => openCommunity(c.id)}>
+                    <ListItemContent>
+                      {/* WAWebCommunitySuspendedMessagePreview */}
+                      <ListItemDescription className="italic">This community is no longer available</ListItemDescription>
+                    </ListItemContent>
+                  </ListItem>
+                ) : (
+                <>
                 <ListItem
-                  onClick={openAnnouncements}
+                  onClick={() => openAnnouncements(c.id)}
                   onContextMenu={(e) => {
                     e.preventDefault()
                     setActiveId(c.id)
@@ -330,10 +423,12 @@ export function CommunitiesApp() {
                     </ListItemContent>
                   </ListItem>
                 ))}
-                <ListItem onClick={() => setActiveId(c.id)} className="text-muted-foreground">
+                <ListItem onClick={() => openCommunity(c.id)} className="text-muted-foreground">
                   <ChevronRight className="ml-3 size-5" />
                   <ListItemContent><ListItemTitle className="text-muted-foreground">View all</ListItemTitle></ListItemContent>
                 </ListItem>
+                </>
+                )}
               </List>
             </React.Fragment>
           ))}
@@ -342,7 +437,107 @@ export function CommunitiesApp() {
         )}
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-y-auto bg-wa-wash">
+      <main className="relative flex min-w-0 flex-1 overflow-hidden bg-wa-wash">
+        {active && view === "announcements" ? (
+          <>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4">
+                {/* WAWebCommunitySpeakerIcon on the announcements avatar */}
+                <Avatar shape="square"><AvatarFallback color={active.color}><Megaphone className="size-5" /></AvatarFallback></Avatar>
+                <button type="button" onClick={() => setInfoTab("announcements")} className="flex min-w-0 flex-1 cursor-pointer flex-col text-left">
+                  <span className="truncate text-base">Announcements</span>
+                  <span className="truncate text-xs text-muted-foreground">{active.name}</span>
+                </button>
+                {/* WAWebCommunitySubgroupSwitcher */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="Switch group"><ChevronDown /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-56">
+                    <DropdownMenuItem onSelect={() => openCommunity(active.id)}><UsersRound /> View community</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => setInfoTab(null)}><Megaphone /> Announcements</DropdownMenuItem>
+                    {active.groups.filter((g) => g.joined).map((g) => (
+                      <DropdownMenuItem key={g.id} onSelect={() => toast(`Open ${g.name}`)}><Users /> {g.name}</DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={() => { setPicked([]); setAdding("pick") }}><Plus /> Add group</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </header>
+              <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-[6%] py-4">
+                <div className="max-w-[65%] self-start rounded-lg rounded-tl-none bg-background px-3 py-1.5 text-sm shadow-wa-bubble">
+                  {active.announcements.preview}
+                  <span className="ml-2 text-[11px] text-muted-foreground">{active.announcements.time}</span>
+                </div>
+              </div>
+              {active.id === "c1" ? (
+                <div className="flex shrink-0 items-center gap-2 bg-background px-4 py-2.5">
+                  <input placeholder="Type an announcement" className="h-10 flex-1 rounded-full bg-wa-wash px-4 text-sm outline-none" />
+                </div>
+              ) : (
+                /* WAWebCommunityAnnouncementsMsgBar */
+                <div className="flex shrink-0 flex-col items-center gap-2 bg-background px-4 py-3 text-center text-sm text-muted-foreground">
+                  <span>
+                    Only{" "}
+                    <button type="button" onClick={() => setInfoTab("community")} className="cursor-pointer text-wa-action-emphasized hover:underline">community admins</button>{" "}
+                    can send messages
+                  </span>
+                  <Button variant="tonal" size="sm" onClick={() => toast("Choose an admin to message")}>Message community admin</Button>
+                </div>
+              )}
+            </div>
+            {infoTab && (
+              /* WAWebCommunityTabbedInfoDrawer */
+              <aside className="flex w-[clamp(280px,40%,380px)] shrink-0 flex-col border-l bg-background duration-200 animate-in slide-in-from-right-4">
+                <SidePanelHeader title={infoTab === "community" ? "Community info" : "Announcements"} onClose={() => setInfoTab(null)} />
+                <div role="tablist" className="flex border-b px-4">
+                  {(["community", "announcements"] as const).map((t) => (
+                    <button
+                      key={t}
+                      role="tab"
+                      type="button"
+                      aria-selected={infoTab === t}
+                      onClick={() => setInfoTab(t)}
+                      className="-mb-px cursor-pointer border-b-2 border-transparent px-4 py-3 text-sm text-muted-foreground aria-selected:border-primary aria-selected:text-foreground"
+                    >
+                      {t === "community" ? "Community" : "Announcements"}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-col items-center gap-2 px-6 py-6 text-center">
+                  <Avatar size="xl" shape="square" className="size-24 text-3xl">
+                    <AvatarFallback color={active.color}>{infoTab === "community" ? active.initials : <Megaphone className="size-10" />}</AvatarFallback>
+                  </Avatar>
+                  <h3 className="text-xl">{infoTab === "community" ? active.name : "Announcements"}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {infoTab === "community" ? `Community · ${active.groups.length + 1} groups` : `Group · ${members.length} members`}
+                  </p>
+                  {infoTab === "community" && active.description && <p className="pt-2 text-sm">{active.description}</p>}
+                </div>
+              </aside>
+            )}
+          </>
+        ) : active?.suspended ? (
+          <div key={active.id} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+            <Avatar size="xl" shape="square" className="size-[120px] text-4xl opacity-60">
+              <AvatarFallback color={active.color}>{active.initials}</AvatarFallback>
+            </Avatar>
+            <h2 className="text-2xl">{active.name}</h2>
+            {/* WAWebSuspendedCommunityMsgBar */}
+            <div className="flex w-full max-w-[480px] flex-col items-center gap-3 rounded-2xl bg-background px-6 py-5">
+              <p className="text-sm text-muted-foreground">
+                This community is suspended. A community admin has requested a review.{" "}
+                <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">See details</a>
+              </p>
+              <div className="flex gap-2">
+                <Button variant="destructive-tonal" size="sm" onClick={() => setDialog("exit")}>Exit community</Button>
+                <Button variant="outline" size="sm" onClick={() => setDialog("delete")}>Deactivate community</Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+        <div className="min-w-0 flex-1 overflow-y-auto">
         {active ? (
           <div key={active.id} className="mx-auto flex max-w-[560px] flex-col gap-2 px-6 py-8 duration-200 animate-in fade-in-0">
             {/* WAWebCommunityHomeTopCard */}
@@ -374,8 +569,18 @@ export function CommunitiesApp() {
             {/* WAWebCommunityHomeJoinedSubgroups */}
             <div className="rounded-2xl bg-background py-2">
               <List>
+                {active.id === "c1" && suggestions.length > 0 && (
+                  <ListItem onClick={() => setPendingOpen(true)}>
+                    <Avatar><AvatarFallback color="gray"><Clock className="size-5" /></AvatarFallback></Avatar>
+                    <ListItemContent>
+                      <ListItemTitle>Pending groups</ListItemTitle>
+                      <ListItemDescription>{suggestions.length} group suggestions need admin approval</ListItemDescription>
+                    </ListItemContent>
+                    <ListItemTrailing chevron />
+                  </ListItem>
+                )}
                 <ListSection title="Groups you're in">
-                  <ListItem onClick={openAnnouncements}>
+                  <ListItem onClick={() => openAnnouncements(active.id)}>
                     <Avatar shape="square"><AvatarFallback color={active.color}><Megaphone /></AvatarFallback></Avatar>
                     <ListItemContent>
                       <ListItemTitle>Announcements</ListItemTitle>
@@ -520,6 +725,8 @@ export function CommunitiesApp() {
             <h2 className="text-[32px] leading-10 font-light">Create communities</h2>
             <p className="max-w-[420px] text-sm text-muted-foreground">Bring members together in topic-based groups.</p>
           </div>
+        )}
+        </div>
         )}
       </main>
       {/* WAWebCommunitySettingsDrawer */}
@@ -785,6 +992,44 @@ export function CommunitiesApp() {
             >
               Add
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebCommunitySubgroupSuggestionsDrawer reject-all confirmation */}
+      <Dialog open={rejectAll} onOpenChange={setRejectAll}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Reject all group suggestions?</DialogTitle>
+            <DialogDescription>The suggestions won&apos;t be added to the community.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button variant="destructive" onClick={() => { setSuggestions([]); setRejectAll(false) }}>Reject all</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebCommunitySubgroupSuggestionsModals: ApproveLimit ("Community is full") and WAWebCommunityLinkingFailedModal (partial add) */}
+      <Dialog open={full !== null} onOpenChange={(o) => !o && setFull(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Community is full</DialogTitle>
+            <DialogDescription>
+              {full?.kind === "partial"
+                ? `${full.names.join(", ")} couldn't be added because the community is full.`
+                : "You cannot add more groups because this community is full. To add more, you must remove groups."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            {full?.kind === "limit" ? (
+              <>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button onClick={() => { setFull(null); setPendingOpen(false); openCommunity(activeId!) }}>Manage groups</Button>
+              </>
+            ) : (
+              <DialogClose asChild><Button>OK</Button></DialogClose>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
