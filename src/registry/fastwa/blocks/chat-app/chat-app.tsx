@@ -5,6 +5,8 @@ import {
   Archive,
   BellOff,
   Ban,
+  ArrowLeft,
+  ShieldAlert,
   Check,
   Palette,
   Pencil,
@@ -184,12 +186,12 @@ type Message = {
 } & (
   | { kind: "text"; text: string }
   | { kind: "voice"; duration: number }
-  | { kind: "document"; name: string; size: string; pages?: number }
+  | { kind: "document"; name: string; size: string; pages?: number; quarantined?: boolean }
   | { kind: "link"; text: string; url: string; title: string; description: string }
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
   | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number }
   | { kind: "sticker"; src: string }
-  | { kind: "image"; src: string; caption?: string; hd?: boolean }
+  | { kind: "image"; src: string; caption?: string; hd?: boolean; gif?: boolean }
   | { kind: "album"; images: { id: string; src: string }[] }
   | { kind: "event"; title: string; date: string; location?: string }
 )
@@ -218,6 +220,7 @@ const initialMessages: Message[] = [
   { id: "m4s", kind: "text", from: "Ana", text: "Vi o final da série ontem: ||o vilão era o irmão|| 😱", time: "10:38" },
   { id: "m4l", kind: "text", from: "Carla", time: "10:38", text: "Resumo da reunião de ontem:\n1. A lista de conversas ganha filtros por lista personalizada.\n2. O composer passa a aceitar arrastar e soltar arquivos.\n3. As bolhas de chamada mostram quantas pessoas entraram.\n4. O tema por conversa fica para o próximo ciclo.\n5. Revisar acessibilidade dos menus de contexto.\n6. Medir o tempo de abertura do seletor de figurinhas.\n7. Documentar os tokens novos no README.\n8. Marcar a próxima revisão para sexta." },
   { id: "m5s", kind: "sticker", from: "Pedro", src: emojiSticker("🥳", "#d1c4ff"), time: "10:39" },
+  { id: "m5q", kind: "document", from: "Carla", name: "fatura-2024.zip", size: "2.1 MB", quarantined: true, time: "10:39" },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
   {
     id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
@@ -330,6 +333,8 @@ export function ChatApp() {
   const [lockCode, setLockCode] = React.useState<string | null>(null)
   const [lockError, setLockError] = React.useState(false)
   const [unmuteAsk, setUnmuteAsk] = React.useState(false)
+  const [quarantine, setQuarantine] = React.useState(false)
+  const [showArchived, setShowArchived] = React.useState(false)
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
@@ -358,6 +363,7 @@ export function ChatApp() {
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
   const [trayOpen, setTrayOpen] = React.useState(false)
+  const [pollVariant, setPollVariant] = React.useState<"poll" | "quiz">("poll")
   const [atBottom, setAtBottom] = React.useState(true)
   const [panel, setPanel] = React.useState<null | "info" | "search" | "permissions" | "theme" | { message: Message }>(null)
   const [themes, setThemes] = React.useState<Record<string, ChatThemeValue>>({})
@@ -379,7 +385,9 @@ export function ChatApp() {
   const active = chats.find((c) => c.id === activeId) ?? chats[0]
 
   const visible = chats.filter((c) =>
-    c.archived || c.locked
+    showArchived
+      ? !!c.archived && !c.locked
+      : c.archived || c.locked
       ? false
       : filter === "unread"
         ? c.unread
@@ -634,7 +642,14 @@ export function ChatApp() {
             </div>
           )}
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <button className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-6 rounded-xl px-6 text-base hover:bg-wa-highlight">
+            {showArchived ? (
+              <div className="flex h-12 items-center gap-4 px-4">
+                <Button variant="ghost" size="icon" aria-label="Back" onClick={() => setShowArchived(false)}><ArrowLeft /></Button>
+                <span className="text-base font-medium">Archived</span>
+              </div>
+            ) : (
+            <>
+            <button onClick={() => setShowArchived(true)} className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-6 rounded-xl px-6 text-base hover:bg-wa-highlight">
               <Archive className="size-5 text-primary" />
               <span className="flex-1 text-left">Archived</span>
               <span className="text-xs font-medium text-primary">{chats.filter((c) => c.archived).length || 4}</span>
@@ -649,6 +664,8 @@ export function ChatApp() {
               <span className="flex-1 text-left">Locked chats</span>
               {chats.some((c) => c.locked) && <span className="text-xs font-medium text-primary">{chats.filter((c) => c.locked).length}</span>}
             </button>
+            </>
+            )}
             {notifBar && (
               /* WAWebNotificationsM1Butterbar */
               <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
@@ -676,13 +693,12 @@ export function ChatApp() {
               </AlertBanner>
             )}
             <ChatList>
-              {visible.length === 0 && (
-                <EmptyState
-                  compact
-                  title="No results"
-                  action={<Button variant="borderless" onClick={() => setFilter("all")}>Clear filter</Button>}
-                />
-              )}
+              {visible.length === 0 &&
+                (showArchived ? (
+                  <EmptyState compact title="No archived chats" action={<Button variant="borderless" onClick={() => setShowArchived(false)}>View all chats</Button>} />
+                ) : (
+                  <EmptyState compact title="No results" action={<Button variant="borderless" onClick={() => setFilter("all")}>Clear filter</Button>} />
+                ))}
               {visible.map((chat) => (
                 <ContextMenu key={chat.id}>
                   <ContextMenuTrigger asChild>
@@ -766,13 +782,15 @@ export function ChatApp() {
                     </ChatListItem>
                   </ContextMenuTrigger>
                   <ContextMenuContent>
+                    {/* WAWebArchiveMenuItem */}
                     <ContextMenuItem
                       onSelect={() => {
+                        if (chat.archived) return updateChat(chat.id, { archived: false })
                         updateChat(chat.id, { archived: true })
                         toast("Chat archived", { action: { label: "Undo", onClick: () => updateChat(chat.id, { archived: false }) } })
                       }}
                     >
-                      <Archive /> Archive chat
+                      <Archive /> {chat.archived ? "Unarchive chat" : "Archive chat"}
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => updateChat(chat.id, { muted: !chat.muted })}>
                       <BellOff /> {chat.muted ? "Unmute notifications" : "Mute notifications"}
@@ -793,6 +811,7 @@ export function ChatApp() {
                     </ContextMenuItem>
                     <ContextMenuItem
                       onSelect={() => {
+                        if (chat.archived) return setConfirm({ kind: "lockArchived", chat })
                         updateChat(chat.id, { locked: true })
                         toast("Chat locked")
                       }}
@@ -1020,7 +1039,7 @@ export function ChatApp() {
                             </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
-                          <MessageBody message={m} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
+                          <MessageBody message={m} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
                           {m.reactions && m.reactions.length > 0 && (
                             <Popover>
                               <PopoverTrigger asChild>
@@ -1085,7 +1104,8 @@ export function ChatApp() {
               renderAttach={(btn) => (
                 <AttachMenu
                   onSelect={(opt) => {
-                    if (opt === "poll") {
+                    if (opt === "poll" || opt === "quiz") {
+                      setPollVariant(opt)
                       setPollOpen(true)
                     } else if (opt === "media") {
                       setMedia(["#1daa61", "#5e47de", "#c4532d"].map((c, i) => ({
@@ -1145,7 +1165,7 @@ export function ChatApp() {
                   gifs={demoGifs}
                   attribution="Demo GIFs — connect Tenor or Giphy via onSearch"
                   onSelect={(g) => {
-                    send({ kind: "image", src: g.src })
+                    send({ kind: "image", src: g.src, gif: true })
                     setTrayOpen(false)
                   }}
                 />
@@ -1372,7 +1392,7 @@ export function ChatApp() {
           </div>
         )}
 
-        <PollComposer
+        <PollComposer variant={pollVariant}
           open={pollOpen}
           onOpenChange={setPollOpen}
           onSubmit={(p) =>
@@ -1612,6 +1632,26 @@ export function ChatApp() {
               </DialogFooter>
             </>
           )}
+          {confirm?.kind === "lockArchived" && (
+            /* WAWebChatLockArchivePopup */
+            <>
+              <DialogHeader>
+                <DialogTitle>Lock chat</DialogTitle>
+                <DialogDescription>This chat will be unarchived and moved to Locked chats.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  onClick={() => {
+                    updateChat(confirm.chat.id, { archived: false, locked: true })
+                    setConfirm(null)
+                  }}
+                >
+                  Lock chat
+                </Button>
+              </DialogFooter>
+            </>
+          )}
           {confirm?.kind === "markAll" && (
             /* WAWebMarkAllChatsAsReadChatlistHeaderDropdownItem */
             <>
@@ -1701,6 +1741,20 @@ export function ChatApp() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* WAWebQuarantinedAttachmentInterstitial */}
+      <Dialog open={quarantine} onOpenChange={setQuarantine}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Attachment blocked by strict account settings</DialogTitle>
+            <DialogDescription>
+              Files from unknown senders may put your personal info or device security at risk. Only unblock this attachment if you trust this sender.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={unmuteAsk} onOpenChange={setUnmuteAsk}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
@@ -1730,7 +1784,7 @@ export function ChatApp() {
 /*                                  Helpers                                   */
 /* -------------------------------------------------------------------------- */
 
-function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: string) => void }) {
+function MessageBody({ message: m, onVote, onQuarantined }: { message: Message; onVote: (id: string) => void; onQuarantined?: () => void }) {
   switch (m.kind) {
     case "text":
       return (
@@ -1767,7 +1821,22 @@ function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: st
     case "document":
       return (
         <>
-          <DocumentMessage name={m.name} size={m.size} pages={m.pages} onDownload={() => toast(`Downloading ${m.name}`)} />
+          {m.quarantined ? (
+            /* WAWebMessageQuarantined: opens WAWebQuarantinedAttachmentInterstitial */
+            <button
+              type="button"
+              onClick={() => onQuarantined?.()}
+              className="m-[3px] flex w-[280px] cursor-pointer items-center gap-3 rounded-md bg-wa-bubble-overlay p-3 text-left"
+            >
+              <ShieldAlert className="size-8 shrink-0 text-wa-negative-emphasized" />
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm">{m.name}</span>
+                <span className="text-xs text-muted-foreground">Attachment blocked</span>
+              </span>
+            </button>
+          ) : (
+            <DocumentMessage name={m.name} size={m.size} pages={m.pages} onDownload={() => toast(`Downloading ${m.name}`)} />
+          )}
           <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} status={m.status} />
         </>
       )
@@ -1812,11 +1881,27 @@ function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: st
         <MessageMedia time={m.time} status={m.status} caption={m.caption} hd={m.hd}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={m.src} alt="" />
+          {m.gif && <GifPlayOverlay />}
         </MessageMedia>
       )
     default:
       return null
   }
+}
+
+/** WAWebMessageGif: GIF badge + play affordance over the first frame. */
+function GifPlayOverlay() {
+  const [playing, setPlaying] = React.useState(false)
+  return playing ? null : (
+    <button
+      type="button"
+      aria-label="Play GIF"
+      onClick={() => setPlaying(true)}
+      className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/10"
+    >
+      <span className="flex size-12 items-center justify-center rounded-full bg-black/50 text-xs font-bold text-white">GIF</span>
+    </button>
+  )
 }
 
 function MessageMenu({
@@ -1879,7 +1964,7 @@ function ReactButton({ onPick }: { onPick: (emoji: string) => void }) {
     <div className="relative shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 has-[[aria-expanded=true]]:opacity-100">
       <button
         type="button"
-        aria-label="React"
+        aria-label="Add reaction"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-wa-bubble-system text-muted-foreground shadow-wa-bubble hover:text-foreground"

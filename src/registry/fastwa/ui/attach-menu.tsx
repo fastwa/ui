@@ -9,6 +9,7 @@ import {
   FileText,
   Headphones,
   Image as ImageIcon,
+  ListChecks,
   Sticker,
   UserRound,
 } from "lucide-react"
@@ -22,6 +23,7 @@ export type AttachOption =
   | "audio"
   | "contact"
   | "poll"
+  | "quiz"
   | "event"
   | "sticker"
 
@@ -35,6 +37,7 @@ const OPTIONS: Record<
   audio: { label: "Audio", icon: Headphones, color: "text-wa-avatar-orange-foreground" },
   contact: { label: "Contact", icon: UserRound, color: "text-wa-avatar-sky-blue-foreground" },
   poll: { label: "Poll", icon: BarChart3, color: "text-wa-avatar-yellow-foreground" },
+  quiz: { label: "Quiz", icon: ListChecks, color: "text-wa-avatar-teal-foreground" },
   event: { label: "Event", icon: CalendarDays, color: "text-wa-avatar-red-foreground" },
   sticker: { label: "New sticker", icon: Sticker, color: "text-wa-avatar-green-foreground" },
 }
@@ -42,7 +45,7 @@ const OPTIONS: Record<
 /** The "+" menu in the composer with coloured attachment types. */
 function AttachMenu({
   children,
-  options = ["document", "media", "camera", "audio", "contact", "poll", "event", "sticker"],
+  options = ["document", "media", "camera", "audio", "contact", "poll", "quiz", "event", "sticker"],
   onSelect,
   side = "top",
   align = "start",

@@ -97,7 +97,7 @@ function GifPicker({
               <button
                 key={g.id}
                 type="button"
-                aria-label={g.label ?? "GIF"}
+                aria-label={g.label ? `Preview GIF: ${g.label}` : "Preview GIF"}
                 onClick={() => onSelect?.(g)}
                 className="mb-1.5 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-lg bg-wa-badge-muted outline-none focus-visible:outline-2 focus-visible:outline-ring"
                 style={{ aspectRatio: `${g.width} / ${g.height}` }}

@@ -90,7 +90,8 @@ function Composer({
           return renderAttach ? renderAttach(attach) : attach
         })()}
         <ComposerIconButton
-          label={emojiOpen ? "Keyboard" : "Emoji"}
+          // WAWebComposeBoxPanelsMenu labels.
+          label={emojiOpen ? "Close panel" : "Open emojis panel, message compose"}
           aria-pressed={emojiOpen}
           onClick={() => {
             onEmoji?.()

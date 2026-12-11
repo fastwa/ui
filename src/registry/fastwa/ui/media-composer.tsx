@@ -17,6 +17,8 @@ export type ComposerMedia = {
   name?: string
   caption?: string
   annotations?: MediaAnnotation[]
+  /** Send as view once (WAWebAttachMediaViewOnce). */
+  viewOnce?: boolean
 }
 
 /* Cursors from WhatsApp Web's PDF annotation UI (WAWebTPPdfViewerClientCustomUX):
@@ -189,6 +191,14 @@ function MediaComposer({
   const [color, setColor] = React.useState(PALETTE[0])
   const annotations = active?.annotations ?? []
 
+  const [voNux, setVoNux] = React.useState(false)
+  const [voNuxSeen, setVoNuxSeen] = React.useState(false)
+  const [voToast, setVoToast] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    if (!voToast) return
+    const t = setTimeout(() => setVoToast(null), 2000)
+    return () => clearTimeout(t)
+  }, [voToast])
   const update = (patch: Partial<ComposerMedia>) =>
     onItemsChange?.(items.map((i) => (i.id === active?.id ? { ...i, ...patch } : i)))
 
@@ -284,13 +294,59 @@ function MediaComposer({
         ) : null}
       </div>
 
-      <div className="mx-auto w-full max-w-[640px] shrink-0 px-6">
+      <div className="relative mx-auto flex w-full max-w-[640px] shrink-0 items-center gap-2 px-6">
+        {voToast && (
+          <span role="status" className="absolute -top-10 left-1/2 -translate-x-1/2 rounded-full bg-foreground/85 px-3 py-1.5 text-sm whitespace-nowrap text-background">
+            {voToast}
+          </span>
+        )}
         <input
           value={active?.caption ?? ""}
           onChange={(e) => update({ caption: e.target.value })}
           placeholder="Add a caption"
-          className="h-11 w-full rounded-xl bg-background px-4 text-[15px] shadow-wa-bubble outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+          className="h-11 min-w-0 flex-1 rounded-xl bg-background px-4 text-[15px] shadow-wa-bubble outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
         />
+        {active && active.type !== "document" && (
+          <button
+            type="button"
+            aria-label={active.viewOnce ? "Turn off view once" : "Turn on view once"}
+            aria-pressed={!!active.viewOnce}
+            onClick={() => {
+              if (!voNuxSeen) return setVoNux(true)
+              const on = !active.viewOnce
+              update({ viewOnce: on })
+              setVoToast(on ? (active.type === "video" ? "Video set to view once" : "Photo set to view once") : null)
+            }}
+            className={cn(
+              "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-dashed text-sm font-semibold transition-colors",
+              active.viewOnce ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground text-muted-foreground hover:bg-wa-highlight"
+            )}
+          >
+            1
+          </button>
+        )}
+        {voNux && (
+          /* WAWebAttachMediaViewOnceNux */
+          <div role="dialog" aria-label="View once messages give you more privacy" className="absolute right-6 bottom-14 z-10 w-[320px] rounded-2xl bg-popover p-5 text-left shadow-wa-menu">
+            <p className="text-base font-medium">View once messages give you more privacy</p>
+            <p className="mt-2 text-sm text-muted-foreground">When you send a photo, video or voice message, it disappears from the chat after it is opened.</p>
+            <p className="mt-2 text-sm text-muted-foreground">For added privacy, the recipient can&apos;t share, forward, copy, save, or take a screenshot of it.</p>
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setVoNux(false)
+                  setVoNuxSeen(true)
+                  if (active) update({ viewOnce: true })
+                  setVoToast(active?.type === "video" ? "Video set to view once" : "Photo set to view once")
+                }}
+                className="h-9 cursor-pointer rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <footer className="flex shrink-0 items-center gap-4 border-t px-6 py-4 mt-4">
