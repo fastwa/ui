@@ -66,7 +66,16 @@ function ChatThemeChip({ color, className }: { color: string; className?: string
 }
 
 /** Mini conversation used by the theme tiles and the main preview. */
-function ThemePreview({ bubble, wallpaper, className }: { bubble: string; wallpaper: string; className?: string }) {
+function ThemePreview({ bubble, wallpaper, className, text }: { bubble: string; wallpaper: string; className?: string; text?: boolean }) {
+  if (text)
+    /* WAWebConversationPreview */
+    return (
+      <span className={cn("flex flex-col gap-1.5 rounded-xl p-3 text-[13px] leading-[18px] text-[#111b21]", className)} style={{ background: wallpaper }}>
+        <span className="max-w-[80%] rounded-lg rounded-tl-none bg-white px-2 py-1 shadow-wa-bubble">Try out themes! Select one to preview and apply it 🎨✨</span>
+        <span className="max-w-[80%] self-end rounded-lg rounded-tr-none px-2 py-1 shadow-wa-bubble" style={{ background: bubble }}>This is what your chats will look like with this theme</span>
+        <span className="max-w-[80%] self-end rounded-lg px-2 py-1 shadow-wa-bubble" style={{ background: bubble }}>Only you see your chat themes</span>
+      </span>
+    )
   return (
     <span className={cn("flex flex-col gap-1.5 rounded-xl p-3", className)} style={{ background: wallpaper }}>
       <span className="h-4 w-3/5 rounded-md bg-white shadow-wa-bubble" />
@@ -135,7 +144,8 @@ function ChatThemeDrawer({
         <>
           <StepHeader title="Chat theme" onBack={onClose} />
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pt-4 pb-2">
-            <ThemePreview bubble={value.bubble} wallpaper={value.wallpaper} className="h-40 justify-end" />
+            <ThemePreview text bubble={value.bubble} wallpaper={value.wallpaper} className="min-h-40 justify-end" />
+            <p className="px-3 pt-2 text-xs text-muted-foreground">Selecting a theme replaces your default chat theme</p>
             <div className="flex items-center justify-between px-3 pt-6 pb-2">
               <h3 className="text-sm text-muted-foreground">Themes</h3>
               {resetLink("See all", () => setStep("all"))}

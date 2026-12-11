@@ -125,7 +125,7 @@ const items = [
     name: "status-app", type: "registry:block", title: "Status App",
     description: "Status tab with segmented rings and the full-screen status viewer.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","status","chat-header"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","status","chat-header","button","dialog","dropdown-menu","radio-group"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/status-app/page.tsx", type: "registry:page", target: "app/status/page.tsx" },
       { path: "src/registry/fastwa/blocks/status-app/status-app.tsx", type: "registry:component" },

@@ -1,10 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { CircleDashed, Plus, Lock } from "lucide-react"
+import { CircleDashed, EllipsisVertical, Plus, Lock } from "lucide-react"
 
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
+import { Button } from "@/registry/fastwa/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/registry/fastwa/ui/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/registry/fastwa/ui/dropdown-menu"
+import { RadioGroup, RadioGroupItem } from "@/registry/fastwa/ui/radio-group"
 import {
   StatusListItem,
   StatusRing,
@@ -59,6 +63,10 @@ export function StatusApp() {
   const [open, setOpen] = React.useState<number | null>(null)
   const [seen, setSeen] = React.useState(() => Object.fromEntries(contacts.map((c) => [c.id, c.seen])))
   const [index, setIndex] = React.useState(0)
+  /** WAWebStatusLastPostPreview: posting state of My status. */
+  const [posting, setPosting] = React.useState<"idle" | "sending" | "posted">("idle")
+  const [privacy, setPrivacy] = React.useState<null | string>(null)
+  const [audience, setAudience] = React.useState("My contacts")
 
   const recent = contacts.filter((c) => seen[c.id] < c.updates.length)
   const viewed = contacts.filter((c) => seen[c.id] >= c.updates.length)
@@ -73,6 +81,7 @@ export function StatusApp() {
     <StatusListItem
       key={c.id}
       onClick={() => openContact(c)}
+      aria-label={`View status: ${c.name}`}
       ring={
         <StatusRing total={c.updates.length} seen={seen[c.id]}>
           <ContactAvatar name={c.name} />
@@ -85,12 +94,28 @@ export function StatusApp() {
 
   return (
     <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
-      <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
+      <aside aria-label="Status tab drawer" className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
         <div className="flex h-16 items-center px-5">
-          <PanelTitle>Status</PanelTitle>
+          <PanelTitle className="flex-1">Status</PanelTitle>
+          {/* WAWebStatusTabHeader */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Status menu"><EllipsisVertical /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setPrivacy(audience)}>Status privacy</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <button type="button" className="mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left hover:bg-wa-highlight">
+          <button
+            type="button"
+            onClick={() => {
+              setPosting("sending")
+              setTimeout(() => setPosting("posted"), 1500)
+            }}
+            className="mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left hover:bg-wa-highlight"
+          >
             <span className="relative">
               <Avatar size="md"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
               <span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground">
@@ -99,7 +124,9 @@ export function StatusApp() {
             </span>
             <span className="flex flex-col">
               <span className="text-base">My status</span>
-              <span className="text-sm text-muted-foreground">Click to add status update</span>
+              <span className="text-sm text-muted-foreground">
+                {posting === "sending" ? "Sending..." : posting === "posted" ? "Just now" : "Click to add status update"}
+              </span>
             </span>
           </button>
           {recent.length > 0 && <h3 className="px-6 pt-4 pb-1 text-sm font-medium text-wa-action-emphasized">Recent</h3>}
@@ -150,6 +177,33 @@ export function StatusApp() {
           />
         </div>
       )}
+      {/* WAWebStatusPrivacy with WAWebStatusSelectContactsModal's Close friends */}
+      <Dialog open={privacy !== null} onOpenChange={(o) => !o && setPrivacy(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Status privacy</DialogTitle>
+            <DialogDescription>Who can see my status updates</DialogDescription>
+          </DialogHeader>
+          <RadioGroup value={privacy ?? audience} onValueChange={setPrivacy} className="gap-0">
+            {["My contacts", "My contacts except...", "Only share with...", "Close friends"].map((o) => (
+              <label key={o} className="flex h-12 cursor-pointer items-center gap-4 px-1 text-base">
+                <RadioGroupItem value={o} /> {o}
+              </label>
+            ))}
+          </RadioGroup>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setAudience(privacy ?? audience)
+                setPrivacy(null)
+              }}
+            >
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

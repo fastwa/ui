@@ -4,10 +4,7 @@ import { Bookmark, Timer } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Emoji, EmojiText } from "@/registry/fastwa/ui/emoji"
-import {
-  MessageStatus,
-  type MessageStatusValue,
-} from "@/registry/fastwa/ui/message-status"
+import { MessageStatus, type MessageStatusValue, type SendFailReason } from "@/registry/fastwa/ui/message-status"
 
 /**
  * Chat bubble. Incoming bubbles sit on the left on bubble-surface-incoming,
@@ -142,6 +139,7 @@ function MessageContent({
   children,
   time,
   status,
+  failReason,
   edited,
   kept,
   disappearing,
@@ -150,6 +148,7 @@ function MessageContent({
 }: React.ComponentProps<"div"> & {
   time?: React.ReactNode
   status?: MessageStatusValue
+  failReason?: SendFailReason
   edited?: boolean
   kept?: boolean
   disappearing?: boolean
@@ -181,6 +180,7 @@ function MessageContent({
             className="absolute right-[7px] bottom-[3px]"
             time={time}
             status={status}
+            failReason={failReason}
             edited={edited}
             kept={kept}
             disappearing={disappearing}
@@ -196,6 +196,7 @@ function MessageMeta({
   className,
   time,
   status,
+  failReason,
   edited,
   kept,
   disappearing,
@@ -205,6 +206,8 @@ function MessageMeta({
 }: React.ComponentProps<"div"> & {
   time: React.ReactNode
   status?: MessageStatusValue
+  /** Error icon copy (WAWebMsgSendFailIcon). */
+  failReason?: SendFailReason
   edited?: boolean
   /** Kept in a disappearing-messages chat (WAWebMessageMeta, WAWebTextBubbleMeta). */
   kept?: boolean
@@ -230,7 +233,7 @@ function MessageMeta({
       {disappearing && <Timer aria-label="This is a disappearing message" className="size-3" />}
       {edited && <span>Edited</span>}
       <span>{time}</span>
-      {status && <MessageStatus status={status} />}
+      {status && <MessageStatus status={status} failReason={failReason} />}
     </div>
   )
 }

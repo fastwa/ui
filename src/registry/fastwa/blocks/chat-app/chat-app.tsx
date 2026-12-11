@@ -134,7 +134,7 @@ import {
   MessageReactions,
 } from "@/registry/fastwa/ui/message-bubble"
 import { EmojiMessage, emojiOnly, MessageMeta, ReadMore, Spoiler } from "@/registry/fastwa/ui/message-bubble"
-import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
+import { MessageStatus, type MessageStatusValue, type SendFailReason } from "@/registry/fastwa/ui/message-status"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import { Spinner } from "@/registry/fastwa/ui/spinner"
@@ -168,7 +168,7 @@ import { ChatSearch, type SearchHit } from "@/registry/fastwa/ui/chat-search"
 import { ContactPicker, ContactPickerAction, PhoneNumberField, UnknownContactRow, COUNTRIES, type PhoneLookup } from "@/registry/fastwa/ui/contact-picker"
 import { MediaComposer, type ComposerMedia } from "@/registry/fastwa/ui/media-composer"
 import { MessageInfo } from "@/registry/fastwa/ui/message-info"
-import { AlbumMessage, EventMessage, ViewOnceMessage } from "@/registry/fastwa/ui/message-media"
+import { AlbumMessage, EventMessage, ViewOnceMessage, MISSING_MEDIA } from "@/registry/fastwa/ui/message-media"
 import { PollComposer } from "@/registry/fastwa/ui/poll-composer"
 import { ShortcutsDialog } from "@/registry/fastwa/ui/shortcuts-dialog"
 
@@ -216,10 +216,12 @@ type Message = {
   disappearing?: boolean
   /** ms timestamp for messages sent this session (edit window). */
   sentAt?: number
+  /** Error icon copy for failed sends (WAWebMsgSendFailIcon). */
+  failReason?: SendFailReason
 } & (
   | { kind: "text"; text: string }
   | { kind: "voice"; duration: number }
-  | { kind: "document"; name: string; size: string; pages?: number; quarantined?: boolean }
+  | { kind: "document"; name: string; size: string; pages?: number; quarantined?: boolean; issue?: "missing" | "harmful" | "unsupported" | "changed" }
   | { kind: "link"; text: string; url: string; title: string; description: string }
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
   | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number; group?: boolean; unanswered?: boolean }
@@ -280,7 +282,11 @@ const initialMessages: Message[] = [
   { id: "x6i", kind: "liveLocation", from: "Pedro", time: "10:41" },
   { id: "x6j", kind: "unsupported", from: "Carla", time: "10:41" },
   { id: "x6k", kind: "text", from: "me", text: "Esse eu guardei para não sumir 🙂", kept: true, disappearing: false, time: "10:41", status: "read" },
-  { id: "x6l", kind: "text", from: "me", text: "Mensagem que não foi enviada", time: "10:42", status: "error" },
+  { id: "x6l", kind: "text", from: "me", text: "Mensagem que não foi enviada", time: "10:42", status: "error", edited: true, failReason: "edit" },
+  { id: "x6n", kind: "document", from: "Pedro", name: "Contrato-2023.pdf", size: "1,2 MB", issue: "missing", time: "10:42" },
+  { id: "x6o", kind: "document", from: "Carla", name: "instalador.exe", size: "3,4 MB", issue: "harmful", time: "10:42" },
+  { id: "x6p", kind: "document", from: "Ana", name: "export.wabak", size: "220 kB", issue: "unsupported", time: "10:42" },
+  { id: "x6q", kind: "document", from: "me", name: "Planilha-final.xlsx", size: "96 kB", issue: "changed", status: "error", failReason: "media", time: "10:42" },
   { id: "x6m", kind: "text", from: "Ana", text: "Essa some em 24 horas ⏳", disappearing: true, time: "10:42" },
   { id: "m6c", kind: "album", from: "Pedro", time: "10:40", images: ["#1daa61", "#5e47de", "#d42a66", "#027eb5", "#c4532d", "#9d6c2c"].map((c, i) => ({ id: `al${i}`, src: svgData(`<rect width="100%" height="100%" fill="${c}"/><circle cx="80" cy="64" r="22" fill="white" opacity=".5"/><path d="M0 160 60 96l40 40 20-20 40 44Z" fill="white" opacity=".35"/>`) })) },
   { id: "m7", kind: "text", from: "me", text: "Ajustado ✅", time: "10:41", status: "delivered" },
@@ -434,6 +440,9 @@ export function ChatApp() {
   const [editingSubject, setEditingSubject] = React.useState<string | null>(null)
   const [listItems, setListItems] = React.useState<string[]>([])
   const [listPicker, setListPicker] = React.useState(false)
+  /** WAWebMultiSelectChatList (Forward). */
+  const [forwarding, setForwarding] = React.useState<null | { message: Message; ids: string[] }>(null)
+  const [listWidth, setListWidth] = React.useState<number | null>(null)
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
@@ -466,6 +475,8 @@ export function ChatApp() {
     | { kind: "unknownSafety" }
     | { kind: "guide" }
     | { kind: "sharePhone"; chat: Chat }
+    | { kind: "docIssue"; issue: "missing" | "harmful" | "unsupported" | "changed"; name: string }
+    | { kind: "historyBundle" }
   >(null)
   /** WAWebContactsModal (attach > Contact). */
   const [contactsOpen, setContactsOpen] = React.useState(false)
@@ -636,7 +647,7 @@ export function ChatApp() {
                 </div>
               </PopoverContent>
             </Popover>
-            <NavRailItem label="Status" badge>
+            <NavRailItem label="Status" aria-label="Updates in Status" badge>
               <CircleDashed />
             </NavRailItem>
             <NavRailItem label="Communities">
@@ -748,7 +759,36 @@ export function ChatApp() {
             </SidePanel>
           </div>
         )}
-        <aside className={`${newChat ? "hidden" : "flex"} w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r bg-background`}>
+        <aside
+          style={listWidth ? { width: listWidth } : undefined}
+          className={`${newChat ? "hidden" : "flex"} relative w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r bg-background`}
+        >
+          {/* WAWebChatlistResizeHandle */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize the chat list panel"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                const el = e.currentTarget.parentElement!
+                setListWidth(Math.min(560, Math.max(280, el.offsetWidth + (e.key === "ArrowRight" ? 16 : -16))))
+              }
+            }}
+            onPointerDown={(e) => {
+              const el = e.currentTarget.parentElement!
+              const start = e.clientX
+              const w0 = el.offsetWidth
+              const move = (ev: PointerEvent) => setListWidth(Math.min(560, Math.max(280, w0 + ev.clientX - start)))
+              const up = () => {
+                window.removeEventListener("pointermove", move)
+                window.removeEventListener("pointerup", up)
+              }
+              window.addEventListener("pointermove", move)
+              window.addEventListener("pointerup", up)
+            }}
+            className="absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize outline-none hover:bg-primary/20 focus-visible:bg-primary/30"
+          />
           <div className="flex h-16 shrink-0 items-center gap-1 px-5">
             <PanelTitle>Fastwa</PanelTitle>
             <Button variant="ghost" size="icon" aria-label="New chat" onClick={() => setNewChat(true)}>
@@ -782,7 +822,7 @@ export function ChatApp() {
           </div>
           <div className="flex flex-col gap-3 px-4 pb-3">
             <SearchInput />
-            <ChipGroup type="single" value={filter} onValueChange={(v) => v && setFilter(v)}>
+            <ChipGroup aria-label="Chat filters" type="single" value={filter} onValueChange={(v) => v && setFilter(v)}>
               <ChipGroupItem value="all">All</ChipGroupItem>
               <ChipGroupItem value="unread">Unread</ChipGroupItem>
               <ChipGroupItem value="favorites">Favorites</ChipGroupItem>
@@ -924,6 +964,10 @@ export function ChatApp() {
               </AlertBanner>
             )}
             <ChatList>
+              {filter === "unread" && !showLocked && !showArchived && visible.length > 0 && (
+                /* WAWebChatlistItem header while filtering */
+                <p className="px-6 py-2 text-xs text-muted-foreground">Filtered by unread</p>
+              )}
               {visible.length === 0 &&
                 (showLocked ? (
                   <EmptyState compact title={lockedQuery ? "No locked chats found" : "You have no locked chats"} />
@@ -1286,6 +1330,11 @@ export function ChatApp() {
               </SystemMessage>
             )}
             {active.id === "1" && (
+              <SystemMessage>
+                <button type="button" className="cursor-pointer" onClick={() => setConfirm({ kind: "historyBundle" })}>Pedro shared recent message history</button>
+              </SystemMessage>
+            )}
+            {active.id === "1" && (
               /* WAWebMessageGroupNotification */
               <SystemMessage>
                 <button type="button" className="cursor-pointer" onClick={() => setHistoryAdd({ send: true })}>Pedro added Lia. Click to share group history</button>
@@ -1363,7 +1412,7 @@ export function ChatApp() {
                   return (
                     <div key={m.id} id={`msg-${m.id}`} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${first ? "mt-1.5" : ""}`}>
                       <EmojiMessage emoji={big} meta={<MessageMeta time={m.time} status={m.status} />} />
-                      <ReactButton onPick={(e) => react(m.id, e)} />
+                      <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />
                     </div>
                   )
                 return (
@@ -1375,7 +1424,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1388,7 +1437,11 @@ export function ChatApp() {
                             </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
-                          <MessageBody message={m} onVcard={(name, choose) => setVcard({ name, choose })} rsvp={rsvp} onRsvp={(id, r) => setRsvp((x) => ({ ...x, [id]: r }))} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
+                          <MessageBody message={m} onDocIssue={(issue, name) => setConfirm({ kind: "docIssue", issue, name })} onVcard={(name, choose) => setVcard({ name, choose })} rsvp={rsvp} onRsvp={(id, r) => {
+                            setRsvp((x) => ({ ...x, [id]: r }))
+                            /* WAWebChatLastMsg: RSVP preview in the chat list */
+                            if (m.kind === "event") updateChat(active.id, { preview: `${r === "going" ? "Going to" : r === "maybe" ? "Maybe going to" : "Not going to"} ${m.title}`, previewStatus: undefined })
+                          }} onQuarantined={() => setQuarantine(true)} onVote={(opt) => (m.kind === "poll" && updateChat(active.id, { preview: `You voted in: ${m.question}`, previewStatus: undefined }), setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x)))} />
                           {m.reactions && m.reactions.length > 0 && (
                             <Popover>
                               <PopoverTrigger asChild>
@@ -1413,9 +1466,9 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
                     </ContextMenu>
-                    <ReactButton onPick={(e) => react(m.id, e)} />
+                    <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />
                   </div>
                 )
               })}
@@ -2034,6 +2087,47 @@ export function ChatApp() {
                 >
                   Block
                 </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "docIssue" && (
+            <>
+              <DialogHeader>
+                <DialogTitle>
+                  {confirm.issue === "missing"
+                    ? MISSING_MEDIA.document.title
+                    : confirm.issue === "harmful"
+                      ? "This file may be harmful"
+                      : confirm.issue === "unsupported"
+                        ? "Download unsupported file?"
+                        : "Can't send changed file"}
+                </DialogTitle>
+                <DialogDescription>
+                  {confirm.issue === "missing"
+                    ? /* WAWebMediaMissingModal */ MISSING_MEDIA.document.body
+                    : confirm.issue === "harmful"
+                      ? /* WAWebHarmfulFileWarningModal */ `${confirm.name} could harm your device. Only open files from people you trust.`
+                      : confirm.issue === "unsupported"
+                        ? /* WAWebMediaUnsupportedModal */ `${confirm.name} can't be opened on WhatsApp. You can download it and open it with another app.`
+                        : /* WAWebMediaNotReadableModal */ "This document has changed since you tried to send it. Please try again."}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant={confirm.issue === "harmful" || confirm.issue === "unsupported" ? "outline" : "filled"}>{confirm.issue === "harmful" || confirm.issue === "unsupported" ? "Cancel" : "OK"}</Button></DialogClose>
+                {confirm.issue === "harmful" && <Button variant="destructive" onClick={() => { toast(`Opening ${confirm.name}`); setConfirm(null) }}>Open file</Button>}
+                {confirm.issue === "unsupported" && <Button onClick={() => { toast(`Downloading ${confirm.name}`); setConfirm(null) }}>Download</Button>}
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "historyBundle" && (
+            /* WAWebMessageHistoryBundleMessage */
+            <>
+              <DialogHeader>
+                <DialogTitle>Message history</DialogTitle>
+                <DialogDescription>No message history to view</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
               </DialogFooter>
             </>
           )}
@@ -2940,6 +3034,75 @@ export function ChatApp() {
         </DialogContent>
       </Dialog>
 
+      {/* Forward: WAWebMultiSelectChatList */}
+      <Dialog open={forwarding !== null} onOpenChange={(o) => !o && setForwarding(null)}>
+        <DialogContent className="flex max-h-[600px] flex-col sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Forward message to</DialogTitle>
+            {forwarding && forwarding.message.kind === "image" && (
+              <DialogDescription>Can&apos;t send messages that have been forwarded many times</DialogDescription>
+            )}
+          </DialogHeader>
+          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto">
+            {(
+              [
+                ["Recent chats", chats.slice(0, 4)],
+                ["Other chats", chats.slice(4).filter((c) => c.group)],
+                ["Other contacts", chats.slice(4).filter((c) => !c.group)],
+              ] as const
+            ).map(([title, list]) =>
+              list.length ? (
+                <section key={title}>
+                  <h3 className="px-4 pt-3 pb-1 text-sm text-wa-action-emphasized">{title}</h3>
+                  {title === "Recent chats" && (
+                    <button type="button" onClick={() => { toast("Forwarded to yourself"); setForwarding(null) }} className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left hover:bg-wa-highlight">
+                      <Avatar size="md"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
+                      <span className="flex flex-col"><span>Você</span><span className="text-xs text-muted-foreground">Message yourself</span></span>
+                    </button>
+                  )}
+                  {list.map((c) => {
+                    const on = forwarding?.ids.includes(c.id) ?? false
+                    return (
+                      <label key={c.id} className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-4 hover:bg-wa-highlight">
+                        <Checkbox
+                          checked={on}
+                          onCheckedChange={(v) =>
+                            setForwarding((f) => {
+                              if (!f) return f
+                              const next = v ? [...f.ids, c.id] : f.ids.filter((x) => x !== c.id)
+                              if (v && c.group && f.ids.some((x) => chats.find((y) => y.id === x)?.group)) {
+                                toast.error("Forwarded messages can only be sent to one group chat at a time.")
+                                return f
+                              }
+                              return { ...f, ids: next }
+                            })
+                          }
+                        />
+                        <Avatar size="md"><AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <Users className="size-5" /> : initials(c.name)}</AvatarFallback></Avatar>
+                        <span className="truncate">{c.name}</span>
+                      </label>
+                    )
+                  })}
+                </section>
+              ) : null
+            )}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!forwarding?.ids.length}
+              onClick={() => {
+                const n = forwarding ? forwarding.ids.length : 0
+                toast(`Forwarded to ${n} chat${n === 1 ? "" : "s"}`)
+                setForwarding(null)
+              }}
+            >
+              Forward
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* WAWebMessageEditModal */}
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="sm:max-w-[460px]">
@@ -3069,6 +3232,7 @@ function MessageBody({
   rsvp = {},
   onRsvp,
   onVcard,
+  onDocIssue,
 }: {
   message: Message
   onVote: (id: string) => void
@@ -3076,11 +3240,12 @@ function MessageBody({
   rsvp?: Record<string, "going" | "maybe" | "not-going">
   onRsvp?: (id: string, r: "going" | "maybe" | "not-going") => void
   onVcard?: (name: string, choose: boolean) => void
+  onDocIssue?: (issue: "missing" | "harmful" | "unsupported" | "changed", name: string) => void
 }) {
   switch (m.kind) {
     case "text":
       return (
-        <MessageContent time={m.time} status={m.status} edited={m.edited} kept={m.kept} disappearing={m.disappearing}>
+        <MessageContent time={m.time} status={m.status} failReason={m.failReason} edited={m.edited} kept={m.kept} disappearing={m.disappearing}>
           <ReadMore lines={6}>
           {m.text.split(/\|\|(.+?)\|\|/).map((part, i) =>
             i % 2 ? <Spoiler key={i}><EmojiText>{part}</EmojiText></Spoiler> : <EmojiText key={i}>{part}</EmojiText>
@@ -3127,9 +3292,9 @@ function MessageBody({
               </span>
             </button>
           ) : (
-            <DocumentMessage name={m.name} size={m.size} pages={m.pages} onDownload={() => toast(`Downloading ${m.name}`)} />
+            <DocumentMessage name={m.name} size={m.size} pages={m.pages} onDownload={() => (m.issue ? onDocIssue?.(m.issue, m.name) : toast(`Downloading ${m.name}`))} />
           )}
-          <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} status={m.status} />
+          <MessageMeta className="justify-end px-[7px] pb-[3px]" time={m.time} status={m.status} failReason={m.failReason} />
         </>
       )
     case "poll":
@@ -3368,6 +3533,7 @@ function MessageMenu({
   onKeep,
   onReport,
   onViewReplies,
+  onForward,
   kind,
 }: {
   message: Message
@@ -3381,6 +3547,7 @@ function MessageMenu({
   /** Disappearing messages: keep in chat (WAWebKicNux on first use). */
   onKeep?: () => void
   onReport?: () => void
+  onForward?: () => void
   /** Shown when other messages quote this one. */
   onViewReplies?: () => void
   kind: "context" | "dropdown"
@@ -3416,7 +3583,7 @@ function MessageMenu({
         </>
       )}
       {message.from !== "me" && <Item onSelect={() => toast("Private reply to " + message.from)}><Reply /> Reply privately</Item>}
-      <Item onSelect={() => toast("Forward dialog would open here")}><Forward /> Forward</Item>
+      <Item onSelect={() => (onForward ? onForward() : toast("Forward"))}><Forward /> Forward</Item>
       {message.from === "me" && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
       <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
@@ -3430,14 +3597,26 @@ function MessageMenu({
   )
 }
 
-function ReactButton({ onPick }: { onPick: (emoji: string) => void }) {
+function ReactButton({ onPick, onReply }: { onPick: (emoji: string) => void; onReply?: () => void }) {
   const [open, setOpen] = React.useState(false)
   const [full, setFull] = React.useState(false)
   return (
-    <div className="relative shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+    <div className="relative flex shrink-0 gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+      {/* WAWebMessageHoverBar */}
+      {onReply && (
+        <button
+          type="button"
+          aria-label="Reply to message"
+          onClick={onReply}
+          className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-wa-bubble-system text-muted-foreground shadow-wa-bubble hover:text-foreground"
+        >
+          <Reply className="size-[18px]" />
+        </button>
+      )}
       <button
         type="button"
-        aria-label="Add reaction"
+        aria-label="React to message"
+        title="Add reaction"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-wa-bubble-system text-muted-foreground shadow-wa-bubble hover:text-foreground"

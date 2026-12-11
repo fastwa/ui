@@ -315,4 +315,41 @@ function MediaDownloadOverlay({
   )
 }
 
-export { AlbumMessage, ViewOnceMessage, VideoNoteMessage, EventMessage, MediaDownloadOverlay }
+/** WAWebMediaMissingModal: media whose file is gone from the phone. */
+export type MissingMediaKind = "photo" | "video" | "voice" | "document" | "sticker" | "gif" | "contact" | "media"
+
+export const MISSING_MEDIA: Record<MissingMediaKind, { title: string; body: string }> = {
+  photo: { title: "Photo unavailable", body: "Can't view this photo because it's no longer on your phone." },
+  video: { title: "Video unavailable", body: "Can't play this video because it's no longer on your phone." },
+  voice: { title: "Voice message unavailable", body: "Can't play this voice message because it's no longer on your phone." },
+  document: { title: "Document unavailable", body: "Can't download this document because it's no longer on your phone." },
+  sticker: { title: "Sticker unavailable", body: "Can't download this sticker because it's no longer on your phone." },
+  gif: { title: "GIF unavailable", body: "Can't view this GIF because it's no longer on your phone." },
+  contact: { title: "Contact unavailable", body: "Can't view this contact because it's no longer on your phone." },
+  media: { title: "Media message unavailable", body: "This video is unavailable. Please try again." },
+}
+
+const SPEEDS = [1, 1.5, 2] as const
+
+/** WAWebVideoPlaybackSpeedButton: cycles 1.0× → 1.5× → 2.0×. */
+function PlaybackSpeedButton({
+  className,
+  value,
+  onValueChange,
+  ...props
+}: Omit<React.ComponentProps<"button">, "value"> & { value: number; onValueChange: (v: number) => void }) {
+  return (
+    <button
+      type="button"
+      data-slot="playback-speed"
+      aria-label={`Playback speed ${value.toFixed(1)}×`}
+      onClick={() => onValueChange(SPEEDS[(SPEEDS.indexOf(value as (typeof SPEEDS)[number]) + 1) % SPEEDS.length])}
+      className={cn("h-6 min-w-11 cursor-pointer rounded-full bg-black/50 px-2 text-xs font-semibold text-white tabular-nums", className)}
+      {...props}
+    >
+      {value.toFixed(1)}×
+    </button>
+  )
+}
+
+export { AlbumMessage, ViewOnceMessage, VideoNoteMessage, EventMessage, MediaDownloadOverlay, PlaybackSpeedButton }

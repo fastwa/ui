@@ -1611,7 +1611,11 @@
         "@fastwa/theme",
         "@fastwa/avatar",
         "@fastwa/status",
-        "@fastwa/chat-header"
+        "@fastwa/chat-header",
+        "@fastwa/button",
+        "@fastwa/dialog",
+        "@fastwa/dropdown-menu",
+        "@fastwa/radio-group"
       ],
       "files": [
         {

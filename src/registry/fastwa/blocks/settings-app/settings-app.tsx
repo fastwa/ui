@@ -415,7 +415,17 @@ export function SettingsApp() {
                   </span>
                 </button>
               </div>
+              {/* WAWebMeTabSpeechBubble */}
+              <button
+                type="button"
+                aria-label="View about"
+                onClick={() => document.getElementById("about-field")?.scrollIntoView({ block: "center" })}
+                className="mx-auto -mt-3 mb-4 max-w-[80%] cursor-pointer truncate rounded-2xl rounded-tl-sm bg-wa-wash px-3 py-1.5 text-sm"
+              >
+                {s.about}
+              </button>
               <EditableField label="Your name" value={s.name} onChange={(v) => set("name", v)} hint="This is not your username or PIN. This name will be visible to your contacts." />
+              <div id="about-field" />
               <EditableField label="About" value={s.about} onChange={(v) => set("about", v)} />
             </div>
           )}
