@@ -1753,6 +1753,7 @@ export function ChatApp() {
               sticker={
                 <StickerPicker
                   className="h-full"
+                  searchPlaceholder="Search stickers via WhatsApp and GIPHY"
                   packs={stickerPacks}
                   favorites={stickerPacks[0].stickers.slice(0, 2)}
                   onCopy={() => toast("Sticker image copied")}
