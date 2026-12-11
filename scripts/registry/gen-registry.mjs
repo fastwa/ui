@@ -112,7 +112,7 @@ const items = [
     name: "calls-app", type: "registry:block", title: "Calls App",
     description: "Calls tab with call log + call link, active video call screen with controls and an incoming call card.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-extras","chat-header","checkbox","context-menu","dialog","dropdown-menu","input","radio-group","search-input","side-panel","switch","toast","tooltip","action-tile","alert-banner"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-extras","chat-header","checkbox","context-menu","dialog","dropdown-menu","input","radio-group","search-input","side-panel","switch","toast","tooltip","action-tile","alert-banner","spinner"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/calls-app/page.tsx", type: "registry:page", target: "app/calls/page.tsx" },
       { path: "src/registry/fastwa/blocks/calls-app/calls-app.tsx", type: "registry:component" },

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, X } from "lucide-react"
+import { CalendarClock, CheckSquare, Copy, ExternalLink, PhoneOff, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, X } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
@@ -52,6 +52,7 @@ import {
 } from "@/registry/fastwa/ui/dialog"
 import { Input } from "@/registry/fastwa/ui/input"
 import { RadioGroup, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
+import { Spinner } from "@/registry/fastwa/ui/spinner"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import { SidePanel, SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
 import { Switch } from "@/registry/fastwa/ui/switch"
@@ -164,6 +165,10 @@ export function CallsApp() {
    * WAWebCallTimer, which shows "Reconnecting..." while the network recovers.
    */
   const [phase, setPhase] = React.useState<"calling" | "connected" | "reconnecting">("calling")
+  /** WAWebVoipPopoutOpeningPlaceholder: the call moved to its own window. */
+  const [poppedOut, setPoppedOut] = React.useState(false)
+  /** WAWebVoipScreenShareUpdateAppModal, shown before the first share. */
+  const [shareNotice, setShareNotice] = React.useState<null | "open" | "seen">(null)
   const elapsed = useTimer(!!active && phase !== "calling")
   React.useEffect(() => {
     if (!active || phase === "connected") return
@@ -183,6 +188,7 @@ export function CallsApp() {
   const start = (entry: LogEntry) => {
     setActive(entry)
     setPhase("calling")
+    setPoppedOut(false)
     setMuted(false)
     setCameraOff(entry.type === "voice")
   }
@@ -312,6 +318,9 @@ export function CallsApp() {
                     <DropdownMenuItem onSelect={() => setIncoming(true)}><PhoneCall /> Simulate incoming call</DropdownMenuItem>
                     <DropdownMenuItem disabled={!active || phase !== "connected"} onSelect={() => setPhase("reconnecting")}>
                       <RefreshCw /> Simulate reconnecting
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled={!active || poppedOut} onSelect={() => setPoppedOut(true)}>
+                      <ExternalLink /> Open call in new window
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setSelected(new Set())}><CheckSquare /> Select calls</DropdownMenuItem>
                     <DropdownMenuItem variant="destructive" onSelect={() => setConfirm("clear")}><Trash2 /> Clear call log</DropdownMenuItem>
@@ -449,7 +458,15 @@ export function CallsApp() {
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col">
-          {active ? (
+          {active && poppedOut ? (
+            <div className="dark flex min-h-0 flex-1 flex-col items-center justify-center gap-6 bg-[#0b141a] text-white">
+              <Spinner size={32} className="text-white/70" />
+              <p className="text-base text-white/80">Opening in another window…</p>
+              <Button variant="destructive" onClick={() => setActive(null)}>
+                <PhoneOff /> End call
+              </Button>
+            </div>
+          ) : active ? (
             <CallScreen>
               <CallHeader
                 title={active.name}
@@ -486,7 +503,10 @@ export function CallsApp() {
                 sharing={sharing}
                 onToggleMute={() => setMuted((m) => !m)}
                 onToggleCamera={() => setCameraOff((c) => !c)}
-                onToggleShare={() => setSharing((s) => !s)}
+                onToggleShare={() => {
+                  if (!sharing && shareNotice === null) setShareNotice("open")
+                  else setSharing((s) => !s)
+                }}
                 onAddParticipant={() => {}}
                 onMore={() => {}}
                 onEnd={() => setActive(null)}
@@ -720,6 +740,24 @@ export function CallsApp() {
           </DialogContent>
         </Dialog>
 
+        <Dialog open={shareNotice === "open"} onOpenChange={(o) => !o && setShareNotice("seen")}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>Update app for screen sharing</DialogTitle>
+              <DialogDescription>Update WhatsApp for the best screen sharing experience.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                onClick={() => {
+                  setShareNotice("seen")
+                  setSharing(true)
+                }}
+              >
+                OK
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <Toaster />
       </div>
     </TooltipProvider>

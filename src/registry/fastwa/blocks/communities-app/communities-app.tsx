@@ -20,6 +20,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/fastwa/ui/dropdown-menu"
@@ -142,6 +143,8 @@ export function CommunitiesApp() {
   const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements">(null)
   const [removing, setRemoving] = React.useState<string | null>(null)
   const [selfDemote, setSelfDemote] = React.useState(false)
+  /** Demo switch that makes actions fail with the source error copy. */
+  const [failing, setFailing] = React.useState(false)
   /** Add groups flow: picker -> WAWebCommunityAddGroupConfirmationPopup. */
   const [adding, setAdding] = React.useState<null | "pick" | "confirm">(null)
   const [picked, setPicked] = React.useState<string[]>([])
@@ -241,8 +244,16 @@ export function CommunitiesApp() {
           </>
         ) : (
         <>
-        <div className="flex h-16 shrink-0 items-center px-5">
+        <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <PanelTitle>Communities</PanelTitle>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Menu"><MoreVertical /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuCheckboxItem checked={failing} onCheckedChange={(v) => setFailing(!!v)}>Simulate network errors</DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-4">
           <List>
@@ -601,9 +612,11 @@ export function CommunitiesApp() {
             <Button
               variant="destructive"
               onClick={() => {
+                setDialog(null)
+                // WAWebCommunityLeaveErrorModals
+                if (failing) return void toast.error("Couldn't leave this community. Please try again later.")
                 setCommunities((cs) => cs.filter((c) => c.id !== activeId))
                 setActiveId(null)
-                setDialog(null)
                 toast("You exited the community")
               }}
             >
@@ -629,8 +642,9 @@ export function CommunitiesApp() {
             <Button
               variant="destructive"
               onClick={() => {
-                setMembers((ms) => ms.filter((m) => m.name !== removing))
                 setRemoving(null)
+                if (failing) return void toast.error("Failed to remove member from community")
+                setMembers((ms) => ms.filter((m) => m.name !== removing))
               }}
             >
               Remove
@@ -653,9 +667,10 @@ export function CommunitiesApp() {
             <Button
               variant="destructive"
               onClick={() => {
+                setDialog(null)
+                if (failing) return void toast.error("Couldn't delete community. Please try again.")
                 setCommunities((cs) => cs.filter((c) => c.id !== activeId))
                 setActiveId(null)
-                setDialog(null)
                 toast("Community deleted")
               }}
             >

@@ -1514,7 +1514,8 @@
         "@fastwa/toast",
         "@fastwa/tooltip",
         "@fastwa/action-tile",
-        "@fastwa/alert-banner"
+        "@fastwa/alert-banner",
+        "@fastwa/spinner"
       ],
       "files": [
         {
