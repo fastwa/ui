@@ -566,7 +566,8 @@ export function ChatApp() {
   const active = chats.find((c) => c.id === activeId) ?? chats[0]
 
   const visible = chats.filter((c) =>
-    showLocked
+    (showLocked || !listQuery.trim() || c.name.toLowerCase().includes(listQuery.trim().toLowerCase())) &&
+    (showLocked
       ? !!c.locked && c.name.toLowerCase().includes(lockedQuery.trim().toLowerCase())
       : showArchived
       ? !!c.archived && !c.locked
@@ -588,7 +589,7 @@ export function ChatApp() {
                     ? !!c.community
             : filter.startsWith("list:")
               ? lists.find((l) => `list:${l.id}` === filter)?.chatIds.includes(c.id)
-              : true
+              : true)
   )
 
   const scrollToEnd = (smooth = false) => {
@@ -1737,7 +1738,7 @@ export function ChatApp() {
               variant="floating"
               onClose={() => setTrayOpen(false)}
               className="absolute bottom-[76px] left-4 z-30 h-[540px] max-h-[calc(100%-96px)] w-[min(560px,calc(100%-2rem))]"
-              emoji={<EmojiPicker className="min-h-0 h-full" onSelect={insertEmoji} />}
+              emoji={<EmojiPicker className="min-h-0 h-full" toneButton={false} onSelect={insertEmoji} />}
               gif={
                 <GifPicker
                   className="h-full"

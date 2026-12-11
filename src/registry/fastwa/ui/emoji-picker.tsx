@@ -148,8 +148,14 @@ function EmojiPicker({
   searchPlaceholder = variant === "reaction" ? "Search reaction" : "Search emoji",
   showSearch = true,
   imageUrl,
+  toneButton = true,
   ...props
 }: Omit<React.ComponentProps<"div">, "onSelect"> & {
+  /**
+   * Default skin tone button next to the search. The web client only has
+   * the per-emoji bubble (right click / long press): pass false to match.
+   */
+  toneButton?: boolean
   /**
    * "reaction" is the full reaction picker (WAWebEmojiPanelContent with
    * "Search reaction" and a separate "Recent reactions" section).
@@ -370,7 +376,7 @@ function EmojiPicker({
               </button>
             )}
           </div>
-          <div className="relative">
+          <div className={cn("relative", !toneButton && "hidden")}>
             <button
               type="button"
               aria-label="Skin tone"
