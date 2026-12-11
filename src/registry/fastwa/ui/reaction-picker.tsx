@@ -93,4 +93,73 @@ function ReactionTrigger({
   )
 }
 
-export { ReactionPicker, ReactionTrigger, DEFAULT_REACTIONS }
+type Reactor = { id: string; name: React.ReactNode; avatar?: React.ReactNode; emoji: string; self?: boolean }
+
+/**
+ * Who reacted (WAWebReactionDetailsPane): "{n} reactions" title, an All tab
+ * plus one tab per emoji, and a list where your own row reads
+ * "Click to remove" (WAWebReactionDetailsListItem).
+ */
+function ReactionDetails({
+  className,
+  reactors,
+  onRemove,
+  ...props
+}: React.ComponentProps<"div"> & { reactors: Reactor[]; onRemove?: (r: Reactor) => void }) {
+  const [tab, setTab] = React.useState<string | null>(null)
+  const counts = React.useMemo(() => {
+    const m = new Map<string, number>()
+    for (const r of reactors) m.set(r.emoji, (m.get(r.emoji) ?? 0) + 1)
+    return [...m]
+  }, [reactors])
+  const shown = tab ? reactors.filter((r) => r.emoji === tab) : reactors
+  return (
+    <div data-slot="reaction-details" className={cn("flex w-[340px] flex-col", className)} {...props}>
+      <p className="px-3 pt-4 text-base select-text">{reactors.length === 1 ? "1 reaction" : `${reactors.length} reactions`}</p>
+      <div role="tablist" className="flex gap-1 px-2 pt-2">
+        {[null, ...counts.map(([e]) => e)].map((e) => {
+          const selected = tab === e
+          return (
+            <button
+              key={e ?? "all"}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setTab(e)}
+              className={cn(
+                "flex h-10 cursor-pointer items-center gap-1 border-b-[3px] px-3 text-sm transition-colors",
+                selected ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {e ? <Emoji emoji={e} size={18} /> : "All"}
+              <span>{e ? counts.find(([x]) => x === e)![1] : reactors.length}</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="h-px bg-border" />
+      <ul className="max-h-[296px] min-h-[151px] overflow-y-auto py-2">
+        {shown.map((r) => (
+          <li key={r.id}>
+            <button
+              type="button"
+              disabled={!r.self}
+              onClick={() => onRemove?.(r)}
+              className="flex w-full items-center gap-3 px-4 py-2 text-left enabled:cursor-pointer enabled:hover:bg-wa-highlight"
+            >
+              <span className="size-10 shrink-0 [&>*]:!size-full">{r.avatar}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-base">{r.name}</span>
+                {r.self && <span className="text-sm text-muted-foreground">Click to remove</span>}
+              </span>
+              <Emoji emoji={r.emoji} size={22} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export { ReactionPicker, ReactionTrigger, ReactionDetails, DEFAULT_REACTIONS }
+export type { Reactor }

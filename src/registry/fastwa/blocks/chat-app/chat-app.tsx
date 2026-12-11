@@ -5,6 +5,7 @@ import {
   Archive,
   BellOff,
   Ban,
+  ListPlus,
   CheckCheck,
   CircleDashed,
   Copy,
@@ -97,12 +98,12 @@ import {
   MessageQuote,
   MessageReactions,
 } from "@/registry/fastwa/ui/message-bubble"
-import { MessageMeta } from "@/registry/fastwa/ui/message-bubble"
+import { EmojiMessage, emojiOnly, MessageMeta } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
-import { ReactionPicker } from "@/registry/fastwa/ui/reaction-picker"
+import { ReactionDetails, ReactionPicker } from "@/registry/fastwa/ui/reaction-picker"
 import { ReplyPreview } from "@/registry/fastwa/ui/reply-preview"
 import { ScrollToBottom } from "@/registry/fastwa/ui/scroll-to-bottom"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
@@ -190,6 +191,7 @@ const initialMessages: Message[] = [
   { id: "m1", kind: "text", from: "Ana", text: "Pessoal, o protótipo novo da lista de conversas está no ar", time: "10:31" },
   { id: "m1b", kind: "link", from: "Ana", text: "https://fastwa.dev/prototype", url: "https://fastwa.dev/prototype", title: "Fastwa — Protótipo da lista de conversas", description: "Estados de hover, seleção e filtros da nova lista.", time: "10:31" },
   { id: "m2", kind: "document", from: "Pedro", name: "Especificacao-v3.pdf", size: "1.2 MB", pages: 14, time: "10:33" },
+  { id: "m2e", kind: "text", from: "Pedro", text: "🔥🚀", time: "10:34" },
   { id: "m3", kind: "text", from: "me", text: "Ficou muito bom! Só achei o espaçamento entre o avatar e o nome um pouco grande", time: "10:35", status: "read", reactions: ["❤️", "👍"] },
   { id: "m4", kind: "text", from: "Pedro", text: "Concordo, 12px já resolve", time: "10:38", quote: { author: "Você", text: "Só achei o espaçamento entre o avatar e o nome um pouco grande" } },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
@@ -365,14 +367,24 @@ export function ChatApp() {
     setTimeout(() => setMessages((ms) => ms.map((x) => (x.id === msg.id ? { ...x, status: "read" } : x))), 2200)
   }
 
-  const react = (id: string, emoji: string) =>
-    setMessages((ms) =>
+  /** Reactions added in this session are yours ("Click to remove" in the details pane). */
+  const [myReactions, setMyReactions] = React.useState<Set<string>>(() => new Set())
+  const react = (id: string, emoji: string) => {
+    setMyReactions((s) => {
+      const n = new Set(s)
+      const k = `${id}:${emoji}`
+      if (n.has(k)) n.delete(k)
+      else n.add(k)
+      return n
+    })
+    return setMessages((ms) =>
       ms.map((m) => {
         if (m.id !== id) return m
         const has = m.reactions?.includes(emoji)
         return { ...m, reactions: has ? m.reactions!.filter((r) => r !== emoji) : [...(m.reactions ?? []), emoji] }
       })
     )
+  }
 
   const insertEmoji = (emoji: string) => {
     const el = textareaRef.current
@@ -611,6 +623,16 @@ export function ChatApp() {
                     <ContextMenuItem onSelect={() => updateChat(chat.id, { unread: chat.unread ? undefined : 1 })}>
                       <CheckCheck /> {chat.unread ? "Mark as read" : "Mark as unread"}
                     </ContextMenuItem>
+                    {/* WAWebChatContextMenuItemEditList / Lock / ViewInfo */}
+                    <ContextMenuItem onSelect={() => toast("Added to Favorites")}>
+                      <ListPlus /> Add to list
+                    </ContextMenuItem>
+                    <ContextMenuItem onSelect={() => toast("Chat locked")}>
+                      <Lock /> Lock chat
+                    </ContextMenuItem>
+                    <ContextMenuItem onSelect={() => { setActiveId(chat.id); setPanel("info") }}>
+                      <Info /> {chat.group ? "Group info" : "Contact info"}
+                    </ContextMenuItem>
                     <ContextMenuSeparator />
                     <ContextMenuItem><Ban /> Block</ContextMenuItem>
                     <ContextMenuItem
@@ -744,6 +766,14 @@ export function ChatApp() {
                     </div>
                   )
                 }
+                const big = m.kind === "text" && !m.quote ? emojiOnly(m.text) : null
+                if (big && big.length <= 3)
+                  return (
+                    <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${first ? "mt-1.5" : ""}`}>
+                      <EmojiMessage emoji={big} meta={<MessageMeta time={m.time} status={m.status} />} />
+                      <ReactButton onPick={(e) => react(m.id, e)} />
+                    </div>
+                  )
                 return (
                   <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
                     <ContextMenu>
@@ -768,9 +798,26 @@ export function ChatApp() {
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
                           <MessageBody message={m} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
                           {m.reactions && m.reactions.length > 0 && (
-                            <MessageReactions count={m.reactions.length} onClick={() => react(m.id, m.reactions![0])}>
-                              {m.reactions.slice(0, 3).join("")}
-                            </MessageReactions>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <MessageReactions count={m.reactions.length}>{m.reactions.slice(0, 3).join("")}</MessageReactions>
+                              </PopoverTrigger>
+                              <PopoverContent align={outgoing ? "end" : "start"} className="w-auto p-0">
+                                <ReactionDetails
+                                  reactors={m.reactions.map((e, i) => {
+                                    const name = i === m.reactions!.length - 1 && myReactions.has(`${m.id}:${e}`) ? "You" : (["Ana", "Pedro", "Carla"][i] ?? "Ana")
+                                    return {
+                                      id: `${i}`,
+                                      emoji: e,
+                                      name,
+                                      self: name === "You",
+                                      avatar: <Avatar size="sm"><AvatarFallback color={authorAvatar[name] ?? getAvatarColor(name)}>{name[0]}</AvatarFallback></Avatar>,
+                                    }
+                                  })}
+                                  onRemove={(r) => react(m.id, r.emoji)}
+                                />
+                              </PopoverContent>
+                            </Popover>
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>

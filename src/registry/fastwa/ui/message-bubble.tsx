@@ -2,7 +2,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { EmojiText } from "@/registry/fastwa/ui/emoji"
+import { Emoji, EmojiText } from "@/registry/fastwa/ui/emoji"
 import {
   MessageStatus,
   type MessageStatusValue,
@@ -298,7 +298,41 @@ function MessageReactions({
   )
 }
 
+/** Splits a string into emoji graphemes, or returns null if it holds anything else. */
+function emojiOnly(text: string): string[] | null {
+  const t = text.trim()
+  if (!t) return null
+  const parts = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(t)].map((s) => s.segment).filter((s) => s.trim())
+  return parts.every((p) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(p)) ? parts : null
+}
+
+/**
+ * Message made only of 1-3 emoji, shown large without a bubble.
+ * WAWebMessageStaticSingleEmoji uses 60px for one emoji; WAWebMessageMultiEmoji
+ * picks WAWebMessageLargeEmoji sizes 48 / 36 / 24px for 1 / 2 / 3.
+ */
+function EmojiMessage({
+  className,
+  emoji,
+  meta,
+  ...props
+}: React.ComponentProps<"div"> & { emoji: string[]; meta?: React.ReactNode }) {
+  const size = emoji.length === 1 ? 60 : emoji.length === 2 ? 36 : 24
+  return (
+    <div data-slot="emoji-message" className={cn("relative flex flex-col items-end", className)} {...props}>
+      <div className="flex justify-center pt-1.5 pr-[17px] pb-3.5 pl-[15px]">
+        {emoji.map((e, i) => (
+          <Emoji key={i} emoji={e} size={size} className="mx-0.5" />
+        ))}
+      </div>
+      {meta && <div className="-mt-3 rounded-full bg-wa-bubble-incoming/90 px-1.5 shadow-wa-bubble">{meta}</div>}
+    </div>
+  )
+}
+
 export {
+  EmojiMessage,
+  emojiOnly,
   MessageGroup,
   MessageBubble,
   MessageAuthor,
