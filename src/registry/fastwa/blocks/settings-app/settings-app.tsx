@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  PhoneIncoming,
   Bell,
   CircleHelp,
   Keyboard,
@@ -185,7 +186,7 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
-  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload">(null)
+  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening">(null)
   /** WAWebDoNotDisturbSettings test-notification states. */
   const [testState, setTestState] = React.useState<"idle" | "sent">("idle")
   const [shortcuts, setShortcuts] = React.useState(false)
@@ -444,6 +445,14 @@ export function SettingsApp() {
               <button type="button" onClick={() => toast("Help article would open here")} className="cursor-pointer px-6 py-2 text-sm text-wa-link hover:underline">
                 Learn more
               </button>
+              <Separator className="my-2" />
+              <ListItem onClick={() => setDialog("screening")}>
+                <ListItemContent>
+                  <ListItemTitle>Call screening</ListItemTitle>
+                  <ListItemDescription>Know why someone&apos;s calling</ListItemDescription>
+                </ListItemContent>
+                <ListItemTrailing chevron />
+              </ListItem>
             </List>
           )}
 
@@ -489,6 +498,29 @@ export function SettingsApp() {
       <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="Start new chats with disappearing messages set to your timer." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => set("disappearing", v)} />
       <ChoiceDialog open={dialog === "tone"} onOpenChange={(o) => !o && setDialog(null)} title="Notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.tone} onChange={(v) => set("tone", v)} />
       <ChoiceDialog open={dialog === "groupTone"} onOpenChange={(o) => !o && setDialog(null)} title="Group notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.groupTone} onChange={(v) => set("groupTone", v)} />
+      {/* WAWebCallScreeningIntroDialog */}
+      <Dialog open={dialog === "screening"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <div className="flex items-center justify-center px-6 py-4">
+            <div className="flex size-20 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized">
+              <PhoneIncoming className="size-10" />
+            </div>
+          </div>
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Know why someone&apos;s calling</DialogTitle>
+            <DialogDescription>
+              Screening is available on your <strong className="font-medium text-foreground">mobile device</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col gap-4 py-2 text-sm">
+            <li className="flex gap-3"><MessageSquareText className="size-5 shrink-0 text-muted-foreground" />Unknown callers say who they are and why they&apos;re calling</li>
+            <li className="flex gap-3"><Bell className="size-5 shrink-0 text-muted-foreground" />Read what they say while your phone rings</li>
+          </ul>
+          <DialogFooter>
+            <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ChoiceDialog open={dialog === "upload"} onOpenChange={(o) => !o && setDialog(null)} title="Media upload quality" description="Standard media uses less storage and is faster to send" options={["Standard quality", "HD quality"]} value={s.hdUpload ? "HD quality" : "Standard quality"} onChange={(v) => set("hdUpload", v === "HD quality")} />
       <ChoiceDialog open={dialog === "theme"} onOpenChange={(o) => !o && setDialog(null)} title="Choose theme" options={["Light", "Dark", "System default"]} value={s.theme} onChange={(v) => set("theme", v)} />
       <Dialog open={dialog === "logout"} onOpenChange={(o) => !o && setDialog(null)}>

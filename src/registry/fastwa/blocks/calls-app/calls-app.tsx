@@ -5,7 +5,7 @@ import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCi
 
 import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
-import { AlertBanner, AlertBannerContent, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
+import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   CallActionItem,
@@ -126,6 +126,8 @@ export function CallsApp() {
   /** Selected call log entry shown in the Call info panel. */
   const [info, setInfo] = React.useState<LogEntry | null>(null)
   const [notificationsOff, setNotificationsOff] = React.useState(true)
+  const [permissionsOff, setPermissionsOff] = React.useState(true)
+  const [promo, setPromo] = React.useState(true)
   const [schedule, setSchedule] = React.useState<null | { name: string; date: string; time: string; type: CallType }>(null)
   const [scheduled, setScheduled] = React.useState<{ name: string; when: string; type: CallType }[]>([])
   const [favorites, setFavorites] = React.useState(["Marina Costa", "Rafael Souza", "Equipe Produto"])
@@ -313,6 +315,28 @@ export function CallsApp() {
                       <AlertBannerTitle className="text-sm">Call notifications are off.</AlertBannerTitle>
                     </AlertBannerContent>
                     <Button size="sm" variant="borderless" onClick={() => setNotificationsOff(false)}>Turn on</Button>
+                  </AlertBanner>
+                )}
+                {!notificationsOff && permissionsOff && (
+                  /* WAWebVoipCallsTabPermissionsOffBanner */
+                  <AlertBanner variant="warning" className="mx-3 my-2 w-auto shrink-0">
+                    <AlertBannerContent>
+                      <AlertBannerTitle className="text-sm">Camera and mic permissions are off</AlertBannerTitle>
+                      <AlertBannerDescription className="text-xs">You won&apos;t be able to place a call without them.</AlertBannerDescription>
+                    </AlertBannerContent>
+                    <Button size="sm" variant="borderless" onClick={() => setPermissionsOff(false)}>Turn on</Button>
+                  </AlertBanner>
+                )}
+                {!notificationsOff && !permissionsOff && promo && (
+                  /* WAWebVoipCallsTabAwarenessPromo */
+                  <AlertBanner variant="accent" className="mx-3 my-2 w-auto shrink-0" onDismiss={() => setPromo(false)}>
+                    <Link2 />
+                    <AlertBannerContent>
+                      <AlertBannerTitle className="text-sm">New: Call anyone with call links</AlertBannerTitle>
+                      <button type="button" onClick={() => setLinkOpen(true)} className="self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+                        Create call link
+                      </button>
+                    </AlertBannerContent>
                   </AlertBanner>
                 )}
                 <div className="flex items-center justify-between px-6 pt-2 pb-1">
