@@ -5,6 +5,9 @@ import {
   Archive,
   BellOff,
   Ban,
+  MessagesSquare,
+  UserRound,
+  Globe,
   Timer,
   Bookmark,
   WifiOff,
@@ -174,6 +177,8 @@ import { ShortcutsDialog } from "@/registry/fastwa/ui/shortcuts-dialog"
 /* -------------------------------------------------------------------------- */
 
 type Chat = {
+  /** Group that belongs to a community. */
+  community?: string
   id: string
   name: string
   avatar?: string
@@ -234,7 +239,7 @@ const initialChats: Chat[] = [
   { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
   { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
-  { id: "5", name: "Família", group: true, time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
+  { id: "5", name: "Família", group: true, community: "Família Souza", time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
   { id: "6", name: "Rafael Souza", time: "Terça", preview: "Reacted 👍 to:", reactedTo: { src: svgData('<rect width="100%" height="100%" fill="#5e47de"/>', 40, 40) }, status: { total: 2, seen: 2 } },
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
   /* WAWebScheduledChatPreview */
@@ -242,6 +247,7 @@ const initialChats: Chat[] = [
   /* WAWebChatGroupSafetyCheckedMessagePreview / WAWebChatGroupSuspendedMessagePreview */
   { id: "9", name: "Promoções Imperdíveis", group: true, time: "Domingo", preview: "Added by non-contact" },
   { id: "10", name: "Grupo da Rifa", group: true, time: "12/03", preview: "This group is no longer available" },
+  { id: "11", name: "Diário de bordo", time: "Ontem", preview: "Até quinta!", locked: true },
 ]
 
 const initialMessages: Message[] = [
@@ -415,6 +421,19 @@ export function ChatApp() {
     setEditing({ id: m.id, text: m.text })
   }
   const [showArchived, setShowArchived] = React.useState(false)
+  /** WAWebLockedChatsDrawer, opened with the secret code. */
+  const [showLocked, setShowLocked] = React.useState(false)
+  const [lockedQuery, setLockedQuery] = React.useState("")
+  const [codeSetup, setCodeSetup] = React.useState(false)
+  /** WAWebVcardModalDetails / WAWebVcardWidChoiceModal. */
+  const [vcard, setVcard] = React.useState<null | { name: string; choose: boolean }>(null)
+  /** WAWebViewRepliesThreadsModal. */
+  const [replies, setReplies] = React.useState<Message | null>(null)
+  /** WAWebContactEditDrawer. */
+  const [editContact, setEditContact] = React.useState<null | { name: string; phone: string; sync: boolean }>(null)
+  const [editingSubject, setEditingSubject] = React.useState<string | null>(null)
+  const [listItems, setListItems] = React.useState<string[]>([])
+  const [listPicker, setListPicker] = React.useState(false)
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
@@ -442,6 +461,11 @@ export function ChatApp() {
     | { kind: "saveFailed" }
     | { kind: "invite"; number: string }
     | { kind: "inviteFailed"; number: string }
+    | { kind: "deleteChat"; chat: Chat }
+    | { kind: "reportMessage"; message: Message }
+    | { kind: "unknownSafety" }
+    | { kind: "guide" }
+    | { kind: "sharePhone"; chat: Chat }
   >(null)
   /** WAWebContactsModal (attach > Contact). */
   const [contactsOpen, setContactsOpen] = React.useState(false)
@@ -499,7 +523,9 @@ export function ChatApp() {
   const active = chats.find((c) => c.id === activeId) ?? chats[0]
 
   const visible = chats.filter((c) =>
-    showArchived
+    showLocked
+      ? !!c.locked && c.name.toLowerCase().includes(lockedQuery.trim().toLowerCase())
+      : showArchived
       ? !!c.archived && !c.locked
       : c.archived || c.locked
       ? false
@@ -836,7 +862,17 @@ export function ChatApp() {
             </div>
           )}
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {showArchived ? (
+            {showLocked ? (
+              /* WAWebLockedChatsDrawer */
+              <div className="flex flex-col gap-2 px-4 pb-2">
+                <div className="flex h-12 items-center gap-4">
+                  <Button variant="ghost" size="icon" aria-label="Back" onClick={() => { setShowLocked(false); setLockedQuery("") }}><ArrowLeft /></Button>
+                  <span className="flex-1 text-base font-medium">Locked chats</span>
+                  <Button variant="ghost" size="sm" onClick={() => setCodeSetup(true)}>Secret code</Button>
+                </div>
+                <SearchInput aria-label="Search locked chats" placeholder="Search locked chats" value={lockedQuery} onChange={(e) => setLockedQuery(e.target.value)} />
+              </div>
+            ) : showArchived ? (
               <div className="flex h-12 items-center gap-4 px-4">
                 <Button variant="ghost" size="icon" aria-label="Back" onClick={() => setShowArchived(false)}><ArrowLeft /></Button>
                 <span className="text-base font-medium">Archived</span>
@@ -860,8 +896,8 @@ export function ChatApp() {
             </button>
             </>
             )}
-            {butter && <Butterbar kind={butter} onDismiss={() => setButter(null)} onChange={setButter} />}
-            {notifBar && !butter && (
+            {butter && !showLocked && <Butterbar kind={butter} onDismiss={() => setButter(null)} onChange={setButter} />}
+            {notifBar && !butter && !showLocked && (
               /* WAWebNotificationsM1Butterbar */
               <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
                 <BellOff />
@@ -889,7 +925,9 @@ export function ChatApp() {
             )}
             <ChatList>
               {visible.length === 0 &&
-                (showArchived ? (
+                (showLocked ? (
+                  <EmptyState compact title={lockedQuery ? "No locked chats found" : "You have no locked chats"} />
+                ) : showArchived ? (
                   <EmptyState compact title="No archived chats" action={<Button variant="borderless" onClick={() => setShowArchived(false)}>View all chats</Button>} />
                 ) : (
                   <EmptyState compact title="No results" action={<Button variant="borderless" onClick={() => setFilter("all")}>Clear filter</Button>} />
@@ -1023,12 +1061,17 @@ export function ChatApp() {
                     </ContextMenuItem>
                     <ContextMenuItem
                       onSelect={() => {
+                        /* WAWebChatContextMenuItemUnlock */
+                        if (chat.locked) {
+                          updateChat(chat.id, { locked: false })
+                          return toast("Chat unlocked")
+                        }
                         if (chat.archived) return setConfirm({ kind: "lockArchived", chat })
                         updateChat(chat.id, { locked: true })
                         toast("Chat locked")
                       }}
                     >
-                      <Lock /> Lock chat
+                      <Lock /> {chat.locked ? "Unlock chat" : "Lock chat"}
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => { setActiveId(chat.id); setPanel("info") }}>
                       <Info /> {chat.group ? "Group info" : "Contact info"}
@@ -1132,7 +1175,7 @@ export function ChatApp() {
                 </Popover>
               ) : (
                 <>
-                  <Button variant="ghost" size="icon" aria-label="Video call"><Video /></Button>
+                  <Button variant="ghost" size="icon" aria-label="Video call" onClick={() => setConfirm({ kind: "guide" })}><Video /></Button>
                   <Button variant="ghost" size="icon" aria-label="Voice call"><Phone /></Button>
                 </>
               )}
@@ -1230,6 +1273,7 @@ export function ChatApp() {
                 <span className="flex gap-2">
                   <Button size="sm" variant="destructive-tonal" onClick={() => setConfirm({ kind: "block", chat: active })}>Block</Button>
                   <Button size="sm" variant="tonal" onClick={() => toast("Contact saved")}>Add contact</Button>
+                  <Button size="sm" variant="tonal" onClick={() => setConfirm({ kind: "unknownSafety" })}><ShieldCheck /> Safety tools</Button>
                 </span>
               </SystemMessage>
             )}
@@ -1331,7 +1375,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1344,7 +1388,7 @@ export function ChatApp() {
                             </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
-                          <MessageBody message={m} rsvp={rsvp} onRsvp={(id, r) => setRsvp((x) => ({ ...x, [id]: r }))} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
+                          <MessageBody message={m} onVcard={(name, choose) => setVcard({ name, choose })} rsvp={rsvp} onRsvp={(id, r) => setRsvp((x) => ({ ...x, [id]: r }))} onQuarantined={() => setQuarantine(true)} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />
                           {m.reactions && m.reactions.length > 0 && (
                             <Popover>
                               <PopoverTrigger asChild>
@@ -1369,7 +1413,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} />
                   </div>
@@ -1640,7 +1684,57 @@ export function ChatApp() {
             </SidePanel>
           </div>
         )}
-        {panel === "info" && (
+        {panel === "info" && editContact && (
+          /* WAWebContactEditDrawer */
+          <div className="w-[clamp(300px,30%,420px)] shrink-0">
+            <SidePanel>
+              <SidePanelHeader title="Edit contact" variant="back" onClose={() => setEditContact(null)} />
+              <SidePanelBody className="gap-5 px-6 py-4">
+                <Input aria-label="Name" value={editContact.name} onChange={(e) => setEditContact({ ...editContact, name: e.target.value })} />
+                {editContact.phone ? (
+                  <div className="flex items-center gap-2">
+                    <Input aria-label="Phone" value={editContact.phone} onChange={(e) => setEditContact({ ...editContact, phone: e.target.value })} />
+                    {/* WAWebContactEditDrawerLayoutV2 */}
+                    <Button variant="ghost" size="icon" aria-label="Remove phone number" onClick={() => setEditContact({ ...editContact, phone: "" })}><X /></Button>
+                  </div>
+                ) : (
+                  <Button variant="ghost" className="self-start" onClick={() => setEditContact({ ...editContact, phone: "+55 " })}><Plus /> Add phone number</Button>
+                )}
+                <label className="flex cursor-pointer items-center justify-between gap-3">
+                  <span className="flex flex-col">
+                    <span className="text-[15px]">Sync contact to phone</span>
+                    <span className="text-sm text-muted-foreground">This contact will be added to your phone&apos;s address book.</span>
+                  </span>
+                  <Switch checked={editContact.sync} onCheckedChange={(v) => setEditContact({ ...editContact, sync: v })} />
+                </label>
+                <Button
+                  className="self-center"
+                  disabled={!editContact.name.trim()}
+                  onClick={() => {
+                    updateChat(active.id, { name: editContact.name.trim() })
+                    setEditContact(null)
+                    toast("Contact updated")
+                  }}
+                >
+                  Save
+                </Button>
+                <Button
+                  variant="destructive-tonal"
+                  className="self-center"
+                  onClick={() => {
+                    // Demo: Suporte Fastwa can't be deleted from here.
+                    if (active.id === "4") return toast.error("Couldn't delete contact. Try again later.")
+                    setEditContact(null)
+                    toast("Contact deleted")
+                  }}
+                >
+                  Delete contact
+                </Button>
+              </SidePanelBody>
+            </SidePanel>
+          </div>
+        )}
+        {panel === "info" && !editContact && (
           <div className="w-[clamp(300px,30%,420px)] shrink-0">
             <SidePanel>
               <SidePanelHeader title={active.group ? "Group info" : "Contact info"} onClose={() => setPanel(null)} />
@@ -1652,12 +1746,50 @@ export function ChatApp() {
                         <AvatarFallback color={getAvatarColor(active.name)}>{active.group ? <Users /> : initials(active.name)}</AvatarFallback>
                       </Avatar>
                     }
-                    title={active.name}
-                    subtitle={active.group ? "Group · 3 members" : "+55 11 90000-0000"}
+                    title={
+                      active.group && editingSubject !== null ? (
+                        /* WAWebGroupInfoSubjectInput */
+                        <form
+                          className="flex flex-col items-center gap-1"
+                          onSubmit={(e) => {
+                            e.preventDefault()
+                            if (!editingSubject.trim()) return
+                            updateChat(active.id, { name: editingSubject.trim() })
+                            setEditingSubject(null)
+                          }}
+                        >
+                          <Input aria-label="group subject" autoFocus maxLength={100} value={editingSubject} onChange={(e) => setEditingSubject(e.target.value)} className="text-center text-xl" />
+                          {!editingSubject.trim() && <span role="alert" className="text-sm text-destructive">Group subject can&apos;t be empty</span>}
+                        </form>
+                      ) : active.group ? (
+                        <button type="button" className="cursor-pointer hover:underline" onClick={() => setEditingSubject(active.name)}>{active.name || "Unknown subject"}</button>
+                      ) : (
+                        active.name
+                      )
+                    }
+                    subtitle={
+                      active.group ? (
+                        <>
+                          Group · 3 members
+                          {/* WAWebGroupInfoCreatedBySection */}
+                          <span className="block text-sm">Created by you, 12/03/2025</span>
+                        </>
+                      ) : (
+                        <>
+                          +55 11 90000-0000
+                          {/* WAWebChatInfoPhoneNumberVisibilityIndicator */}
+                          <button type="button" onClick={() => setConfirm({ kind: "sharePhone", chat: active })} className="mx-auto mt-1 flex cursor-pointer items-center gap-1 text-xs hover:underline">
+                            <Phone className="size-3.5" />
+                            {active.id === "7" ? "This chat has added privacy for your phone number. Click to learn more." : "Your phone number is visible in this chat. Click to learn more."}
+                          </button>
+                        </>
+                      )
+                    }
                   >
                     <SidePanelAction icon={<Phone />}>Voice</SidePanelAction>
                     <SidePanelAction icon={<Video />}>Video</SidePanelAction>
                     <SidePanelAction icon={<Search />} onClick={() => setPanel("search")}>Search</SidePanelAction>
+                    {!active.group && <SidePanelAction icon={<Pencil />} onClick={() => setEditContact({ name: active.name, phone: "+55 11 90000-0000", sync: true })}>Edit</SidePanelAction>}
                   </SidePanelProfile>
                 </SidePanelSection>
                 <SidePanelSection>
@@ -1726,6 +1858,10 @@ export function ChatApp() {
                 </SidePanelSection>
                 <SidePanelSection>
                   <List>
+                    {!active.group && active.id === "7" && (
+                      /* WAWebContactInfoCard */
+                      <p className="px-6 py-3 text-sm text-muted-foreground">No common groups</p>
+                    )}
                     {!active.group && (
                       <ListItem destructive onClick={() => setConfirm({ kind: "block", chat: active })}>
                         <ListItemIcon><Ban /></ListItemIcon>
@@ -1746,9 +1882,9 @@ export function ChatApp() {
                         <ListItemContent><ListItemTitle>Delete contact</ListItemTitle></ListItemContent>
                       </ListItem>
                     )}
-                    <ListItem destructive>
+                    <ListItem destructive onClick={() => setConfirm({ kind: "deleteChat", chat: active })}>
                       <ListItemIcon><Trash2 /></ListItemIcon>
-                      <ListItemContent><ListItemTitle>Delete chat</ListItemTitle></ListItemContent>
+                      <ListItemContent><ListItemTitle>{active.group ? "Exit group" : "Delete chat"}</ListItemTitle></ListItemContent>
                     </ListItem>
                   </List>
                 </SidePanelSection>
@@ -1842,9 +1978,7 @@ export function ChatApp() {
               e.preventDefault()
               if (lockCode === "1234") {
                 setLockCode(null)
-                /* WAWebChatContextMenuItemUnlock: unlocking moves locked chats back to the list */
-                setChats((cs) => cs.map((c) => ({ ...c, locked: false })))
-                toast("Chat unlocked")
+                setShowLocked(true)
               } else setLockError(true)
             }}
           >
@@ -1903,6 +2037,139 @@ export function ChatApp() {
               </DialogFooter>
             </>
           )}
+          {confirm?.kind === "deleteChat" && (
+            /* WAWebDeleteChatDialogV2 */
+            <>
+              <DialogHeader>
+                <DialogTitle>{confirm.chat.group ? (confirm.chat.community ? "Exit group and community?" : `Exit ${confirm.chat.name}?`) : "Delete this chat?"}</DialogTitle>
+                <DialogDescription>
+                  {confirm.chat.group
+                    ? confirm.chat.community
+                      ? "By exiting this group you will also exit and lose access to the community."
+                      : "Only group admins will be notified that you left the group."
+                    : "Messages will only be removed from this device."}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    setChats((cs) => cs.filter((c) => c.id !== confirm.chat.id))
+                    setPanel(null)
+                    setActiveId("1")
+                    setConfirm(null)
+                  }}
+                >
+                  {confirm.chat.group ? "Exit" : "Delete chat"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "reportMessage" && (
+            /* WAWebReportSpamPopup + WAWebReportPopupBase */
+            <>
+              <DialogHeader>
+                <DialogTitle>{active.group ? "Report this group to WhatsApp?" : "Report this contact to WhatsApp?"}</DialogTitle>
+                <DialogDescription>
+                  {active.group
+                    ? "This message will be forwarded to WhatsApp. No one in this group will be notified."
+                    : "This message will be forwarded to WhatsApp. This contact won't be notified."}
+                </DialogDescription>
+              </DialogHeader>
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <Checkbox checked={reportToo} onCheckedChange={(v) => setReportToo(!!v)} />
+                <span>
+                  {active.group ? "Exit group and clear chat" : "Block contact"}
+                  {reportToo && !active.group && (
+                    <span className="block text-muted-foreground">This person won&apos;t be able to message or call you. You&apos;ll still see each other&apos;s messages in groups.</span>
+                  )}
+                </span>
+              </label>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (reportToo && !active.group) updateChat(active.id, { blocked: true })
+                    toast("Thank you for reporting", { description: "Reports are sent to WhatsApp. This helps keep WhatsApp safe for everyone." })
+                    setConfirm(null)
+                  }}
+                >
+                  Report
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "unknownSafety" && (
+            /* WAWebSafetyToolsModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>Staying safe in chats</DialogTitle>
+                <DialogDescription>When receiving messages from an unknown sender, you can take any of these actions. They won&apos;t be notified if you do.</DialogDescription>
+              </DialogHeader>
+              <List>
+                <ListItem>
+                  <ListItemIcon><UserRound /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>Profile name and photo</ListItemTitle>
+                    <ListItemDescription>Names and photos set by the sender. WhatsApp doesn&apos;t verify this information.</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+                <ListItem>
+                  <ListItemIcon><Globe /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>+55 11 90000-0000</ListItemTitle>
+                    <ListItemDescription>Make sure that the country code of the number looks familiar.</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+              </List>
+              <DialogFooter>
+                <Button variant="destructive-tonal" onClick={() => setConfirm({ kind: "report", chat: active })}>Report contact</Button>
+                <Button variant="destructive" onClick={() => setConfirm({ kind: "block", chat: active })}>Block</Button>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "guide" && (
+            /* WAWebGuidePopup: browser permission blocked */
+            <>
+              <DialogHeader>
+                <DialogTitle>Allow camera and microphone</DialogTitle>
+                <DialogDescription>
+                  To make video calls, allow access to your camera and microphone in your browser&apos;s address bar. If you&apos;ve already updated your permission settings, reload WhatsApp Web for the change to take effect.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {confirm?.kind === "sharePhone" && (
+            /* WAWebSharePhoneNumberModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>{confirm.chat.id === "7" ? "Share phone number?" : "Phone number privacy"}</DialogTitle>
+                <DialogDescription>
+                  {confirm.chat.id === "7"
+                    ? "Your phone number isn't shared in this chat. If you share it, this contact can see and save your number."
+                    : "Your phone number is shared in this chat."}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">{confirm.chat.id === "7" ? "Cancel" : "OK"}</Button></DialogClose>
+                {confirm.chat.id === "7" && (
+                  <Button
+                    onClick={() => {
+                      toast("Phone number shared")
+                      setConfirm(null)
+                    }}
+                  >
+                    Share number
+                  </Button>
+                )}
+              </DialogFooter>
+            </>
+          )}
           {confirm?.kind === "deleteContact" && (
             /* WAWebDeleteContactPopup */
             <>
@@ -1942,7 +2209,7 @@ export function ChatApp() {
                   variant="destructive"
                   onClick={() => {
                     if (reportToo && !confirm.chat.group) updateChat(confirm.chat.id, { blocked: true })
-                    toast("Report sent")
+                    toast("Thank you for reporting", { description: "Reports are sent to WhatsApp. This helps keep WhatsApp safe for everyone." })
                     setConfirm(null)
                   }}
                 >
@@ -2271,9 +2538,40 @@ export function ChatApp() {
       <Dialog open={listEdit !== null} onOpenChange={(o) => !o && setListEdit(null)}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
-            <DialogTitle>{listEdit?.id ? "Edit list" : "New list"}</DialogTitle>
+            <DialogTitle>{listEdit?.id ? "Edit list" : "Create new list"}</DialogTitle>
           </DialogHeader>
           <Input aria-label="List name" placeholder="List name" value={listEdit?.name ?? ""} onChange={(e) => setListEdit((l) => l && { ...l, name: e.target.value })} />
+          {/* WAWebCreateOrEditListDrawer */}
+          {(() => {
+            const ids = listEdit?.id ? lists.find((l) => l.id === listEdit.id)?.chatIds ?? [] : listItems
+            return (
+              <div className="flex flex-col gap-1">
+                <span className="text-sm text-muted-foreground">{ids.length ? `${ids.length} chats` : "Some chats are automatically added."}</span>
+                {ids.map((id) => {
+                  const c = chats.find((x) => x.id === id)
+                  return c ? (
+                    <div key={id} className="flex h-10 items-center gap-3 text-sm">
+                      <span className="flex-1 truncate">{c.name}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          listEdit?.id
+                            ? setLists((ls) => ls.map((l) => (l.id === listEdit.id ? { ...l, chatIds: l.chatIds.filter((x) => x !== id) } : l)))
+                            : setListItems((xs) => xs.filter((x) => x !== id))
+                        }
+                      >
+                        Remove from list
+                      </Button>
+                    </div>
+                  ) : null
+                })}
+                <Button variant="borderless" className="self-start" onClick={() => setListPicker(true)}>
+                  <Plus /> {ids.length ? "Edit people or groups" : "Add people or groups"}
+                </Button>
+              </div>
+            )
+          })()}
           <DialogFooter>
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <Button
@@ -2281,12 +2579,13 @@ export function ChatApp() {
               onClick={() => {
                 const l = listEdit!
                 if (l.id) setLists((ls) => ls.map((x) => (x.id === l.id ? { ...x, name: l.name.trim() } : x)))
-                else setLists((ls) => [...ls, { id: `l${Date.now()}`, name: l.name.trim(), chatIds: [] }])
+                else setLists((ls) => [...ls, { id: `l${ls.length + 1}`, name: l.name.trim(), chatIds: listItems }])
+                setListItems([])
                 toast(l.id ? "List saved" : "List created")
                 setListEdit(null)
               }}
             >
-              Save
+              {listEdit?.id ? "Save list" : "Create list"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2468,7 +2767,8 @@ export function ChatApp() {
           {ephemeralPick === "After reading" && (
             /* WAWebAfterReadNux */
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">After reading timer</span>: messages in this chat will disappear after they&apos;re read. Unread messages will disappear after 24 hours.
+              {/* WAWebAfterReadDurationPopup */}
+              <span className="font-medium text-foreground">After reading timer</span>: New messages will disappear for each member of the chat after they&apos;ve read them. Unread messages will disappear in 24 hours.
             </p>
           )}
           <DialogFooter>
@@ -2523,6 +2823,120 @@ export function ChatApp() {
           <DialogFooter>
             <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebChatLockSetupCodeModal */}
+      <Dialog open={codeSetup} onOpenChange={setCodeSetup}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Set up your secret code</DialogTitle>
+            <DialogDescription>Use a secret code to hide and open your locked chats. You can change it later in Settings &gt; Secret code.</DialogDescription>
+          </DialogHeader>
+          <Input type="password" aria-label="New secret code" placeholder="Secret code" />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                setCodeSetup(false)
+                toast("Secret code updated")
+              }}
+            >
+              Next
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebVcardModalDetails / WAWebVcardWidChoiceModal */}
+      <Dialog open={vcard !== null} onOpenChange={(o) => !o && setVcard(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>{vcard?.choose ? "Choose a phone number" : vcard?.name}</DialogTitle>
+          </DialogHeader>
+          {vcard?.choose ? (
+            <List>
+              {["+55 11 98123-4567", "+55 21 99876-5432"].map((n, i) => (
+                <ListItem
+                  key={n}
+                  onClick={() => {
+                    toast(`Starting chat with ${n}`)
+                    setVcard(null)
+                  }}
+                >
+                  <ListItemIcon><Phone /></ListItemIcon>
+                  <ListItemContent>
+                    <ListItemTitle>{n}</ListItemTitle>
+                    <ListItemDescription>{i ? "Work" : "Mobile"}</ListItemDescription>
+                  </ListItemContent>
+                </ListItem>
+              ))}
+            </List>
+          ) : (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-muted-foreground">Mobile</dt>
+              <dd>+55 11 98123-4567</dd>
+              <dt className="text-muted-foreground">Work</dt>
+              <dd>+55 21 99876-5432</dd>
+              <dt className="text-muted-foreground">Nickname</dt>
+              <dd>Ju</dd>
+              <dt className="text-muted-foreground">Birthday</dt>
+              <dd>14/08</dd>
+            </dl>
+          )}
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Close</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebViewRepliesThreadsModal */}
+      <Dialog open={replies !== null} onOpenChange={(o) => !o && setReplies(null)}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Replies</DialogTitle>
+            <DialogDescription>{replies ? previewOf(replies) : ""}</DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col gap-2 text-sm">
+            {replies &&
+              messages
+                .filter((x) => x.quote?.text === previewOf(replies))
+                .map((x) => (
+                  <li key={x.id} className="rounded-lg bg-wa-wash px-3 py-2">
+                    <span className="block text-xs font-medium text-primary">{x.from === "me" ? "You" : x.from}</span>
+                    {previewOf(x)}
+                  </li>
+                ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebAddToListModal */}
+      <Dialog open={listPicker} onOpenChange={setListPicker}>
+        <DialogContent className="flex h-[520px] flex-col gap-0 p-0 sm:max-w-[420px]">
+          <DialogHeader className="px-6 pt-5 pb-2">
+            <DialogTitle>Edit list items</DialogTitle>
+          </DialogHeader>
+          <ContactPicker
+            className="min-h-0 flex-1"
+            groupByLetter={false}
+            confirmLabel="Done"
+            defaultSelected={listEdit?.id ? lists.find((l) => l.id === listEdit.id)?.chatIds ?? [] : listItems}
+            contacts={chats.map((c) => ({
+              id: c.id,
+              name: c.name,
+              avatar: (
+                <Avatar size="md">
+                  <AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <Users className="size-5" /> : initials(c.name)}</AvatarFallback>
+                </Avatar>
+              ),
+            }))}
+            onConfirm={(ids) => {
+              if (listEdit?.id) setLists((ls) => ls.map((l) => (l.id === listEdit.id ? { ...l, chatIds: ids } : l)))
+              else setListItems(ids)
+              setListPicker(false)
+            }}
+          />
         </DialogContent>
       </Dialog>
 
@@ -2654,12 +3068,14 @@ function MessageBody({
   onQuarantined,
   rsvp = {},
   onRsvp,
+  onVcard,
 }: {
   message: Message
   onVote: (id: string) => void
   onQuarantined?: () => void
   rsvp?: Record<string, "going" | "maybe" | "not-going">
   onRsvp?: (id: string, r: "going" | "maybe" | "not-going") => void
+  onVcard?: (name: string, choose: boolean) => void
 }) {
   switch (m.kind) {
     case "text":
@@ -2779,6 +3195,8 @@ function MessageBody({
             name={m.name}
             actions={
               <>
+                <ContactMessageAction onClick={() => onVcard?.(m.name, false)}>View</ContactMessageAction>
+                <ContactMessageAction onClick={() => onVcard?.(m.name, true)}>Message</ContactMessageAction>
                 <ContactMessageAction onClick={() => toast("Download contact?")}>Save contact</ContactMessageAction>
                 <ContactMessageAction onClick={() => toast("You're no longer a group admin. Only group admins can add members to the group.")}>Add to group</ContactMessageAction>
               </>
@@ -2948,6 +3366,8 @@ function MessageMenu({
   onPin,
   onAdminReview,
   onKeep,
+  onReport,
+  onViewReplies,
   kind,
 }: {
   message: Message
@@ -2960,6 +3380,9 @@ function MessageMenu({
   onAdminReview?: () => void
   /** Disappearing messages: keep in chat (WAWebKicNux on first use). */
   onKeep?: () => void
+  onReport?: () => void
+  /** Shown when other messages quote this one. */
+  onViewReplies?: () => void
   kind: "context" | "dropdown"
 }) {
   const Content = kind === "context" ? ContextMenuContent : DropdownMenuContent
@@ -2999,6 +3422,8 @@ function MessageMenu({
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
       {message.disappearing && onKeep && <Item onSelect={onKeep}><Bookmark /> Keep</Item>}
       {message.from !== "me" && onAdminReview && <Item onSelect={onAdminReview}><ShieldAlert /> Send for admin review</Item>}
+      {onViewReplies && <Item onSelect={onViewReplies}><MessagesSquare /> View replies</Item>}
+      {message.from !== "me" && onReport && <Item onSelect={onReport}><ThumbsDown /> Report</Item>}
       <Sep />
       <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>
     </Content>

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CircleDashed, Plus } from "lucide-react"
+import { CircleDashed, Plus, Lock } from "lucide-react"
 
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
@@ -110,9 +110,13 @@ export function StatusApp() {
       </aside>
       <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-wa-wash text-center">
         <CircleDashed className="size-16 text-muted-foreground" />
-        <h2 className="text-[32px] leading-10 font-light">Share status updates</h2>
+        {/* WAWebMidDrawerEmptyState */}
+        <h2 className="text-[32px] leading-10 font-light">Share statuses</h2>
         <p className="max-w-[420px] text-sm text-muted-foreground">
           Share photos, videos and text that disappear after 24 hours.
+        </p>
+        <p className="mt-8 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="size-3" /> Your statuses are end-to-end encrypted
         </p>
       </main>
 

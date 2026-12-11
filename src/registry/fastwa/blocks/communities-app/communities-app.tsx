@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Pencil, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
-  Trash2, UserPlus, Users, UsersRound, ArrowLeft } from "lucide-react"
+import { Camera, Pencil, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown, Trash2, UserPlus, Users, UsersRound, ArrowLeft, Lock, CalendarDays, History } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
@@ -52,6 +51,8 @@ type Group = {
   time?: string
   /** Unjoined groups: open (Join), approval needed, or invite-only. */
   access?: "open" | "request" | "invite"
+  /** Deleted after it was listed (WAWebSubgroupJoinModal error). */
+  gone?: boolean
   requested?: boolean
   recent?: boolean
 }
@@ -85,6 +86,7 @@ const COMMUNITIES: Community[] = [
       { id: "g3", name: "Hortas", members: 31, joined: false, access: "request", recent: true },
       { id: "g4", name: "Esportes", members: 64, joined: false },
       { id: "g4b", name: "Conselho", members: 9, joined: false, access: "invite" },
+      { id: "g4c", name: "Bazar", members: 0, joined: false, access: "invite", gone: true },
     ],
   },
   {
@@ -162,7 +164,8 @@ export function CommunitiesApp() {
     }
   }
   const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
-  const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements">(null)
+  const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements" | "report" | "suggest" | "selectAdmin" | "unavailable">(null)
+  const [suggestion, setSuggestion] = React.useState({ name: "", description: "" })
   const [removing, setRemoving] = React.useState<string | null>(null)
   const [selfDemote, setSelfDemote] = React.useState(false)
   /** Demo switch that makes actions fail with the source error copy. */
@@ -620,6 +623,16 @@ export function CommunitiesApp() {
                     {infoTab === "community" ? `Community · ${active.groups.length + 1} groups` : `Group · ${members.length} members`}
                   </p>
                   {infoTab === "community" && active.description && <p className="pt-2 text-sm">{active.description}</p>}
+                  {infoTab === "announcements" && (
+                    /* WAWebGroupInfoIntegritySection */
+                    <Button
+                      variant="destructive-tonal"
+                      className="mt-4"
+                      onClick={() => toast("Thank you for reporting", { description: "Reports are sent to WhatsApp. This helps keep WhatsApp safe for everyone." })}
+                    >
+                      <ThumbsDown /> Report announcements
+                    </Button>
+                  )}
                 </div>
               </aside>
             )}
@@ -731,7 +744,11 @@ export function CommunitiesApp() {
                         </ListItemContent>
                         <ListItemTrailing>
                           {g.access === "invite" ? (
-                            <span className="text-sm text-muted-foreground">Invite required</span>
+                            g.gone ? (
+                              <Button size="sm" variant="tonal" onClick={() => setDialog("unavailable")}>Join</Button>
+                            ) : (
+                              <Button size="sm" variant="ghost" onClick={() => setDialog("selectAdmin")}>Invite required</Button>
+                            )
                           ) : g.access === "request" ? (
                             g.requested ? (
                               <span className="text-sm text-muted-foreground">Request sent</span>
@@ -798,6 +815,38 @@ export function CommunitiesApp() {
                 </ListSection>
               </List>
             </div>
+            {/* WAWebEventsInChatDrawer */}
+            <div className="rounded-2xl bg-background py-2">
+              <List>
+                <ListSection title="Community events">
+                  <ListItem onClick={() => openAnnouncements(active.id)}>
+                    <CalendarDays className="mx-2 size-6 text-muted-foreground" />
+                    <ListItemContent>
+                      <ListItemTitle>Events in announcements</ListItemTitle>
+                      <ListItemDescription>Mutirão da horta · Sáb, 09:00</ListItemDescription>
+                    </ListItemContent>
+                    <ListItemTrailing chevron />
+                  </ListItem>
+                  <ListItem onClick={() => toast("Past and canceled events")}>
+                    <History className="mx-2 size-6 text-muted-foreground" />
+                    <ListItemContent><ListItemTitle>Past and canceled events</ListItemTitle></ListItemContent>
+                    <ListItemTrailing chevron />
+                  </ListItem>
+                </ListSection>
+              </List>
+              <Button variant="borderless" className="ml-4" onClick={() => toast("See all community events")}>See all community events</Button>
+            </div>
+            {active.id !== "c1" && (
+              /* WAWebNewSubgroupSuggestionDrawer entry for members */
+              <div className="rounded-2xl bg-background py-2">
+                <List>
+                  <ListItem onClick={() => { setSuggestion({ name: "", description: "" }); setDialog("suggest") }}>
+                    <Plus className="mx-2 size-6 text-muted-foreground" />
+                    <ListItemContent><ListItemTitle>Suggest group</ListItemTitle></ListItemContent>
+                  </ListItem>
+                </List>
+              </div>
+            )}
             {/* WAWebCommunityHomeActionsSection */}
             <div className="rounded-2xl bg-background py-2">
               <List>
@@ -819,7 +868,7 @@ export function CommunitiesApp() {
                   <LogOut className="mx-2 size-6" />
                   <ListItemContent><ListItemTitle className="text-destructive">Exit community</ListItemTitle></ListItemContent>
                 </ListItem>
-                <ListItem onClick={() => toast("Report community dialog would open here")} className="text-destructive">
+                <ListItem onClick={() => setDialog("report")} className="text-destructive">
                   <ThumbsDown className="mx-2 size-6" />
                   <ListItemContent><ListItemTitle className="text-destructive">Report community</ListItemTitle></ListItemContent>
                 </ListItem>
@@ -834,12 +883,96 @@ export function CommunitiesApp() {
           <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
             <UsersRound className="size-16 text-muted-foreground" />
             <h2 className="text-[32px] leading-10 font-light">Create communities</h2>
-            <p className="max-w-[420px] text-sm text-muted-foreground">Bring members together in topic-based groups.</p>
+            {/* WAWebMidDrawerEmptyState */}
+            <p className="max-w-[420px] text-sm text-muted-foreground">Bring members together in topic-based groups and easily send them admin announcements.</p>
+            <p className="mt-8 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="size-3" /> Your personal messages in communities are end-to-end encrypted
+            </p>
           </div>
         )}
         </div>
         )}
       </main>
+      {/* WAWebReportSpamPopup (community) */}
+      <Dialog open={dialog === "report"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Report this community to WhatsApp?</DialogTitle>
+            <DialogDescription>No one in this community will be notified.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setDialog(null)
+                toast("Thank you for reporting", { description: "Reports are sent to WhatsApp. This helps keep WhatsApp safe for everyone." })
+              }}
+            >
+              Report
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* WAWebSubgroupJoinModal */}
+      <Dialog open={dialog === "selectAdmin" || dialog === "unavailable"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          {dialog === "unavailable" ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Join group</DialogTitle>
+                <DialogDescription>You can&apos;t join this group. This group is no longer available.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Select a group admin</DialogTitle>
+                <DialogDescription>This group is invite-only. Message an admin to ask for an invite.</DialogDescription>
+              </DialogHeader>
+              <List>
+                {members.filter((m) => m.role !== "member").map((m) => (
+                  <ListItem
+                    key={m.name}
+                    onClick={() => {
+                      setDialog(null)
+                      toast(`Opening chat with ${m.name}`)
+                    }}
+                  >
+                    <Avatar><AvatarFallback color={getAvatarColor(m.name)}>{m.name[0]}</AvatarFallback></Avatar>
+                    <ListItemContent><ListItemTitle>{m.name}</ListItemTitle></ListItemContent>
+                  </ListItem>
+                ))}
+              </List>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+      {/* WAWebNewSubgroupSuggestionDrawer */}
+      <Dialog open={dialog === "suggest"} onOpenChange={(o) => !o && setDialog(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Suggest group</DialogTitle>
+          </DialogHeader>
+          <Input aria-label="What's this group's name?" placeholder="What's this group's name?" maxLength={100} value={suggestion.name} onChange={(e) => setSuggestion({ ...suggestion, name: e.target.value })} />
+          <Input aria-label="Group description (optional)" placeholder="Group description (optional)" value={suggestion.description} onChange={(e) => setSuggestion({ ...suggestion, description: e.target.value })} />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!suggestion.name.trim()}
+              onClick={() => {
+                setDialog(null)
+                toast("Group suggestion sent to community admins")
+              }}
+            >
+              Create group suggestion
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* WAWebCommunitySettingsDrawer */}
       <Dialog open={dialog === "settings"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent className="sm:max-w-[440px]">

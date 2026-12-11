@@ -1,25 +1,7 @@
 "use client"
 
 import * as React from "react"
-import {
-  PhoneIncoming,
-  Bell,
-  CircleHelp,
-  Keyboard,
-  KeyRound,
-  Lock,
-  LogOut,
-  Check,
-  MessageSquareText,
-  Pencil,
-  RefreshCw,
-  Users,
-  Settings,
-  Ban,
-  Clock,
-  ShieldCheck,
-  EllipsisVertical,
-} from "lucide-react"
+import { PhoneIncoming, Bell, CircleHelp, Keyboard, KeyRound, Lock, LogOut, Check, MessageSquareText, Pencil, RefreshCw, Users, Settings, Ban, Clock, ShieldCheck, EllipsisVertical, Palette, Phone, Camera, Trash2, Image as ImageIcon } from "lucide-react"
 
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
@@ -67,7 +49,7 @@ import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
 /** Drawers one level below a settings page. */
-type SubPage = "blocked" | "privacyScreen" | "blurGeneral" | "blurMedia" | "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
+type SubPage = "security" | "appLock" | "blocked" | "privacyScreen" | "blurGeneral" | "blurMedia" | "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
 const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   privacyCalls: { title: "Calls", parent: "privacy" },
   privacyScreen: { title: "Privacy screen settings", parent: "privacy" },
@@ -79,6 +61,8 @@ const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   callsNotif: { title: "Calls", parent: "notifications" },
   statusNotif: { title: "Status", parent: "notifications" },
   downloadQuality: { title: "Auto-download quality", parent: "chats" },
+  security: { title: "Security notifications", parent: "account" },
+  appLock: { title: "App lock", parent: "privacy" },
 }
 type VisibilityKey = "lastSeen" | "photo" | "aboutVis" | "groups" | "status"
 
@@ -243,7 +227,14 @@ function Choice({ title, value, onClick }: { title: string; value: string; onCli
 export function SettingsApp() {
   const [page, setPage] = React.useState<Page>("root")
   const [query, setQuery] = React.useState("")
-  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening" | "statusTone">(null)
+  const [dialog, setDialog] = React.useState<null | "disappearing" | "theme" | "logout" | "tone" | "groupTone" | "upload" | "screening" | "statusTone" | "language" | "lockWhen">(null)
+  /** Help and profile dialogs: WAWebSendFeedbackModal, WAWebWhatsNewModal, WAWebSupportChatConfirmationModal, WDSDialogProfilePhoto, WAWebWallpaperDrawer. */
+  const [helpDialog, setHelpDialog] = React.useState<null | "feedback" | "whatsNew" | "support" | "photo" | "wallpaper">(null)
+  const [feedback, setFeedback] = React.useState("")
+  const [hasPhoto, setHasPhoto] = React.useState(false)
+  const [wallpaper, setWallpaper] = React.useState("#efeae2")
+  const [language, setLanguage] = React.useState("Phone's language")
+  const [lockWhen, setLockWhen] = React.useState("After 1 minute")
   /** WAWebDoNotDisturbSettings test-notification states. */
   const [testState, setTestState] = React.useState<"idle" | "sent">("idle")
   const [shortcuts, setShortcuts] = React.useState(false)
@@ -417,8 +408,8 @@ export function SettingsApp() {
           {page === "profile" && (
             <div className="flex flex-col">
               <div className="flex justify-center py-7">
-                <button type="button" className="group/photo relative cursor-pointer rounded-full" onClick={() => toast("Photo picker would open here")}>
-                  <Avatar size="xl"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
+                <button type="button" className="group/photo relative cursor-pointer rounded-full" onClick={() => setHelpDialog("photo")}>
+                  <Avatar size="xl"><AvatarFallback color={hasPhoto ? "purple" : "green"}>EU</AvatarFallback></Avatar>
                   <span className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-black/50 text-xs text-white uppercase opacity-0 transition-opacity group-hover/photo:opacity-100">
                     Change profile photo
                   </span>
@@ -431,7 +422,7 @@ export function SettingsApp() {
 
           {page === "account" && (
             <List>
-              <Toggle title="Security notifications" description="Get notified when a contact's security code changes." checked={s.securityNotifications} onCheckedChange={(v) => set("securityNotifications", v)} />
+              <Choice title="Security notifications" value={s.securityNotifications ? "On" : "Off"} onClick={() => setPage("security")} />
               <ListItem onClick={() => toast("Report requested")}>
                 <ListItemContent>
                   <ListItemTitle>Request account info</ListItemTitle>
@@ -469,7 +460,7 @@ export function SettingsApp() {
               <Choice title="Calls" value={s.silenceUnknown ? "Silence unknown callers" : "Off"} onClick={() => setPage("privacyCalls")} />
               <Choice title="Privacy screen" value={privacyScreen ? "On" : "Off"} onClick={() => setPage("privacyScreen")} />
               <Choice title="Blocked contacts" value="0" onClick={() => setPage("blocked")} />
-              <Choice title="App lock" value={appLock ? "On" : "Off"} onClick={() => setLockDialog(appLock ? "remove" : "setup")} />
+              <Choice title="App lock" value={appLock ? "On" : "Off"} onClick={() => setPage("appLock")} />
             </List>
           )}
 
@@ -501,10 +492,11 @@ export function SettingsApp() {
             <List>
               <ListSection title="Display">
                 <Choice title="Theme" value={s.theme} onClick={() => setDialog("theme")} />
-                <ListItem onClick={() => toast("Wallpaper picker would open here")}>
+                <ListItem onClick={() => setHelpDialog("wallpaper")}>
                   <ListItemContent><ListItemTitle>Wallpaper</ListItemTitle></ListItemContent>
                   <ListItemTrailing chevron />
                 </ListItem>
+                <Choice title="Language" value={language} onClick={() => setDialog("language")} />
               </ListSection>
               <Separator />
               <ListSection title="Chat settings">
@@ -737,14 +729,56 @@ export function SettingsApp() {
             </List>
           )}
 
+          {page === "security" && (
+            /* WAWebSecurityDrawer */
+            <div className="flex flex-col">
+              <div className="flex flex-col items-center gap-3 px-8 py-6 text-center">
+                <span className="flex size-20 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized"><Lock className="size-9" /></span>
+                <p className="text-sm text-muted-foreground">
+                  Messages and calls in end-to-end encrypted chats stay between you and the people you choose. Not even WhatsApp can read or listen to them.
+                </p>
+              </div>
+              <List>
+                <Toggle title="Show security notifications on this computer" description="Get notified when your security code changes for a contact's phone in an end-to-end encrypted chat." checked={s.securityNotifications} onCheckedChange={(v) => set("securityNotifications", v)} />
+              </List>
+            </div>
+          )}
+
+          {page === "appLock" && (
+            /* WAWebScreenLockDrawer */
+            <div className="flex flex-col">
+              <div className="flex flex-col items-center gap-3 px-8 py-6 text-center">
+                <span className="flex size-20 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized"><Lock className="size-9" /></span>
+                <p className="text-base font-medium">Use App lock for privacy</p>
+                <p className="text-sm text-muted-foreground">Require a password to unlock WhatsApp on this computer.</p>
+              </div>
+              <List>
+                <Toggle title={appLock ? "Lock with a password" : "Enable app lock"} checked={appLock} onCheckedChange={() => setLockDialog(appLock ? "remove" : "setup")} />
+                {appLock && <Choice title="When to lock" value={lockWhen} onClick={() => setDialog("lockWhen")} />}
+              </List>
+            </div>
+          )}
+
           {page === "help" && (
             <List>
               {["Help center", "Contact us", "Terms and Privacy Policy", "Licenses"].map((t) => (
-                <ListItem key={t} onClick={() => (t === "Contact us" && offline ? setNotice("offline") : toast(t))}>
+                <ListItem key={t} onClick={() => (t === "Contact us" ? (offline ? setNotice("offline") : setHelpDialog("support")) : toast(t))}>
                   <ListItemContent><ListItemTitle>{t}</ListItemTitle></ListItemContent>
                   <ListItemTrailing chevron />
                 </ListItem>
               ))}
+              {/* WAWebHelpDrawer */}
+              <ListItem onClick={() => setHelpDialog("feedback")}>
+                <ListItemContent>
+                  <ListItemTitle>Help and feedback</ListItemTitle>
+                  <ListItemDescription>Technical issues, suggestions</ListItemDescription>
+                </ListItemContent>
+                <ListItemTrailing chevron />
+              </ListItem>
+              <ListItem onClick={() => setHelpDialog("whatsNew")}>
+                <ListItemContent><ListItemTitle>What&apos;s new</ListItemTitle></ListItemContent>
+                <ListItemTrailing chevron />
+              </ListItem>
             </List>
           )}
         </div>
@@ -781,7 +815,10 @@ export function SettingsApp() {
       </main>
       )}
 
-      <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="Start new chats with disappearing messages set to your timer." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => set("disappearing", v)} />
+      <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="When turned on, all new individual chats will start with disappearing messages set to the duration you select. This setting will not affect your existing chats." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => (offline ? toast.error("Couldn't change disappearing messages duration", { description: "You can't change this setting because you're not connected to the internet. Check your internet and try again." }) : set("disappearing", v))} />
+      {/* WAWebLanguageDrawer */}
+      <ChoiceDialog open={dialog === "language"} onOpenChange={(o) => !o && setDialog(null)} title="Language" description="Use this setting to override the language from your phone" options={["Phone's language", "English", "Português (Brasil)", "Español", "Français"]} value={language} onChange={setLanguage} />
+      <ChoiceDialog open={dialog === "lockWhen"} onOpenChange={(o) => !o && setDialog(null)} title="When to lock" options={["After 1 minute", "After 15 minutes", "After 1 hour"]} value={lockWhen} onChange={setLockWhen} />
       <ChoiceDialog open={dialog === "tone"} onOpenChange={(o) => !o && setDialog(null)} title="Notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.tone} onChange={(v) => set("tone", v)} />
       <ChoiceDialog open={dialog === "groupTone"} onOpenChange={(o) => !o && setDialog(null)} title="Group notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.groupTone} onChange={(v) => set("groupTone", v)} />
       {/* WAWebCallScreeningIntroDialog */}
@@ -925,6 +962,128 @@ export function SettingsApp() {
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <DialogClose asChild><Button variant="destructive" onClick={() => toast("Logged out")}>Log out</Button></DialogClose>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={helpDialog !== null} onOpenChange={(o) => !o && setHelpDialog(null)}>
+        <DialogContent className="sm:max-w-[440px]">
+          {helpDialog === "feedback" && (
+            /* WAWebSendFeedbackModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>Send feedback</DialogTitle>
+                <DialogDescription>It helps make WhatsApp better for everyone. While we don&apos;t share updates on your feedback, it tells us what to improve next.</DialogDescription>
+              </DialogHeader>
+              <textarea
+                aria-label="Feedback"
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                placeholder="Describe the technical issue or suggestion..."
+                className="min-h-28 resize-none rounded-lg border bg-transparent p-3 text-sm outline-none focus:border-primary"
+              />
+              <p className="text-xs text-muted-foreground">By sending, you allow WhatsApp to review related technical info to help address your feedback.</p>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                <Button
+                  disabled={!feedback.trim()}
+                  onClick={() => {
+                    if (offline) toast.error("Couldn't send your feedback. Please try again.")
+                    else toast("Thanks for your feedback")
+                    setFeedback("")
+                    setHelpDialog(null)
+                  }}
+                >
+                  Send
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+          {helpDialog === "whatsNew" && (
+            /* WAWebWhatsNewModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>What&apos;s new on WhatsApp Web</DialogTitle>
+              </DialogHeader>
+              <ul className="flex flex-col gap-4 text-sm">
+                {[
+                  [Palette, "Chat themes", "Pick colours and wallpapers for each chat."],
+                  [Lock, "App lock", "Keep your chats private with a password on this computer."],
+                  [Phone, "Calls on the web", "Make and join voice and video calls from your browser."],
+                ].map(([I, t, d]) => {
+                  const Icon = I as typeof Lock
+                  return (
+                    <li key={t as string} className="flex gap-3">
+                      <Icon className="size-5 shrink-0 text-wa-action-emphasized" />
+                      <span><span className="block font-medium">{t as string}</span><span className="text-muted-foreground">{d as string}</span></span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <DialogFooter>
+                <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {helpDialog === "support" && (
+            /* WAWebSupportChatConfirmationModal */
+            <>
+              <DialogHeader>
+                <DialogTitle>Contact us</DialogTitle>
+                <DialogDescription>WhatsApp Support has received your request and will start a chat with you shortly.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild><Button>OK</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
+          {helpDialog === "photo" && (
+            /* WDSDialogProfilePhoto */
+            <>
+              <DialogHeader>
+                <DialogTitle>{hasPhoto ? "Edit photo" : "Add photo"}</DialogTitle>
+              </DialogHeader>
+              <List>
+                <ListItem onClick={() => { setHasPhoto(true); setHelpDialog(null) }}>
+                  <ListItemIcon><ImageIcon /></ListItemIcon>
+                  <ListItemContent><ListItemTitle>Upload photo</ListItemTitle></ListItemContent>
+                </ListItem>
+                <ListItem onClick={() => { setHasPhoto(true); setHelpDialog(null) }}>
+                  <ListItemIcon><Camera /></ListItemIcon>
+                  <ListItemContent><ListItemTitle>Take photo</ListItemTitle></ListItemContent>
+                </ListItem>
+                {hasPhoto && (
+                  <ListItem destructive onClick={() => { setHasPhoto(false); setHelpDialog(null) }}>
+                    <ListItemIcon><Trash2 /></ListItemIcon>
+                    <ListItemContent><ListItemTitle>Remove photo</ListItemTitle></ListItemContent>
+                  </ListItem>
+                )}
+              </List>
+            </>
+          )}
+          {helpDialog === "wallpaper" && (
+            /* WAWebWallpaperDrawer */
+            <>
+              <DialogHeader>
+                <DialogTitle>Set chat wallpaper</DialogTitle>
+              </DialogHeader>
+              <div role="radiogroup" aria-label="Wallpaper" className="grid grid-cols-5 gap-2">
+                {["#efeae2", "#d9fdd3", "#cfe9ff", "#fde2e4", "#e8dcff", "#fff3c4", "#dff4ee", "#e9edef", "#0b141a", "#1f2c34"].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={wallpaper === c}
+                    aria-label={c}
+                    onClick={() => setWallpaper(c)}
+                    style={{ background: c }}
+                    className="aspect-square cursor-pointer rounded-lg border aria-checked:ring-2 aria-checked:ring-primary aria-checked:ring-offset-2"
+                  />
+                ))}
+              </div>
+              <DialogFooter>
+                <DialogClose asChild><Button>Done</Button></DialogClose>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
       {/* WAWebSelectContactsExceptModal */}
