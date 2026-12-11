@@ -421,6 +421,7 @@ export function CallsApp() {
                     <OngoingCallItem
                       avatar={<ContactAvatar name="Família" group />}
                       name="Família"
+                      participants={["Pai", "Mãe"].map((n) => <ContactAvatar key={n} name={n} />)}
                       state={active?.id === "ongoing" ? "return" : ongoing === "elsewhere" ? "join-here" : "join"}
                       onAction={() => {
                         if (active?.id === "ongoing") return setPoppedOut(false)

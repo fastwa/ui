@@ -181,8 +181,42 @@ function AvatarSplit({
   )
 }
 
+/**
+ * Overlapping avatar stack (WAWebFacePile): each face overlaps the previous
+ * by 7px with a ring in the surface colour; extra people collapse into a
+ * "+N" pill.
+ */
+function FacePile({
+  className,
+  children,
+  max = 3,
+  size = 24,
+  ...props
+}: React.ComponentProps<"div"> & { max?: number; size?: number }) {
+  const items = React.Children.toArray(children)
+  const extra = items.length - max
+  return (
+    <div data-slot="face-pile" className={cn("flex items-center ps-[7px]", className)} {...props}>
+      {items.slice(0, max).map((c, i) => (
+        <span key={i} className="-ms-[7px] rounded-full ring-2 ring-background [&>*]:!size-full" style={{ width: size, height: size }}>
+          {c}
+        </span>
+      ))}
+      {extra > 0 && (
+        <span
+          className="-ms-[7px] flex items-center justify-center rounded-full bg-wa-wash px-1.5 text-muted-foreground ring-2 ring-background"
+          style={{ height: size, minWidth: size, fontSize: Math.round(size * 0.45) }}
+        >
+          +{extra}
+        </span>
+      )}
+    </div>
+  )
+}
+
 export {
   Avatar,
+  FacePile,
   AvatarSplit,
   AvatarImage,
   AvatarFallback,

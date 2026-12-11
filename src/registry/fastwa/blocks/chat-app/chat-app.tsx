@@ -5,6 +5,7 @@ import {
   Archive,
   BellOff,
   Ban,
+  CalendarClock,
   ListPlus,
   CheckCheck,
   CircleDashed,
@@ -99,10 +100,11 @@ import {
   MessageQuote,
   MessageReactions,
 } from "@/registry/fastwa/ui/message-bubble"
-import { EmojiMessage, emojiOnly, MessageMeta, Spoiler } from "@/registry/fastwa/ui/message-bubble"
+import { EmojiMessage, emojiOnly, MessageMeta, ReadMore, Spoiler } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
+import { EmptyState } from "@/registry/fastwa/ui/empty-state"
 import { Input } from "@/registry/fastwa/ui/input"
 import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
 import { ReactionDetails, ReactionPicker } from "@/registry/fastwa/ui/reaction-picker"
@@ -145,6 +147,8 @@ type Chat = {
   avatar?: string
   time: string
   preview: string
+  /** Last item is a message you scheduled (WAWebScheduledChatPreview). */
+  scheduled?: boolean
   previewStatus?: MessageStatusValue
   unread?: number
   muted?: boolean
@@ -172,7 +176,7 @@ type Message = {
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
   | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number }
   | { kind: "sticker"; src: string }
-  | { kind: "image"; src: string; caption?: string }
+  | { kind: "image"; src: string; caption?: string; hd?: boolean }
   | { kind: "album"; images: { id: string; src: string }[] }
   | { kind: "event"; title: string; date: string; location?: string }
 )
@@ -185,6 +189,8 @@ const initialChats: Chat[] = [
   { id: "5", name: "Família", group: true, time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
   { id: "6", name: "Rafael Souza", time: "Terça", preview: "Valeu! 👍", previewStatus: "delivered", status: { total: 2, seen: 2 } },
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
+  /* WAWebScheduledChatPreview */
+  { id: "8", name: "Carla Mendes", time: "Scheduled", preview: "You scheduled a message", scheduled: true },
 ]
 
 const initialMessages: Message[] = [
@@ -197,6 +203,7 @@ const initialMessages: Message[] = [
   { id: "m3", kind: "text", from: "me", text: "Ficou muito bom! Só achei o espaçamento entre o avatar e o nome um pouco grande", time: "10:35", status: "read", reactions: ["❤️", "👍"] },
   { id: "m4", kind: "text", from: "Pedro", text: "Concordo, 12px já resolve", time: "10:38", quote: { author: "Você", text: "Só achei o espaçamento entre o avatar e o nome um pouco grande" } },
   { id: "m4s", kind: "text", from: "Ana", text: "Vi o final da série ontem: ||o vilão era o irmão|| 😱", time: "10:38" },
+  { id: "m4l", kind: "text", from: "Carla", time: "10:38", text: "Resumo da reunião de ontem:\n1. A lista de conversas ganha filtros por lista personalizada.\n2. O composer passa a aceitar arrastar e soltar arquivos.\n3. As bolhas de chamada mostram quantas pessoas entraram.\n4. O tema por conversa fica para o próximo ciclo.\n5. Revisar acessibilidade dos menus de contexto.\n6. Medir o tempo de abertura do seletor de figurinhas.\n7. Documentar os tokens novos no README.\n8. Marcar a próxima revisão para sexta." },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
   {
     id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
@@ -308,6 +315,9 @@ export function ChatApp() {
   /** WAWebChatLockCodeModal: null = closed. Demo secret code is 1234. */
   const [lockCode, setLockCode] = React.useState<string | null>(null)
   const [lockError, setLockError] = React.useState(false)
+  const [unmuteAsk, setUnmuteAsk] = React.useState(false)
+  /** WAWebDragAndDrop overlay while files are dragged over the conversation. */
+  const [dragging, setDragging] = React.useState(false)
   const [callPick, setCallPick] = React.useState<string[]>([])
   const [messages, setMessages] = React.useState(initialMessages)
   const [draft, setDraft] = React.useState("")
@@ -558,6 +568,13 @@ export function ChatApp() {
               </AlertBanner>
             )}
             <ChatList>
+              {visible.length === 0 && (
+                <EmptyState
+                  compact
+                  title="No results"
+                  action={<Button variant="borderless" onClick={() => setFilter("all")}>Clear filter</Button>}
+                />
+              )}
               {visible.map((chat) => (
                 <ContextMenu key={chat.id}>
                   <ContextMenuTrigger asChild>
@@ -604,7 +621,10 @@ export function ChatApp() {
                                 {chat.call?.kind === "join" ? (
                                   <ChatListItemCallPreview text={chat.preview} />
                                 ) : (
-                                  <span className="truncate"><EmojiText size={18}>{chat.preview}</EmojiText></span>
+                                  <span className="flex min-w-0 items-center gap-1 truncate">
+                                    {chat.scheduled && <CalendarClock className="size-4 shrink-0" />}
+                                    <EmojiText size={18}>{chat.preview}</EmojiText>
+                                  </span>
                                 )}
                               </>
                             )}
@@ -668,7 +688,28 @@ export function ChatApp() {
         </aside>
 
         {/* Conversation */}
-        <ChatPanel pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles} style={chatThemeStyle(themes[active.id] ?? DEFAULT_CHAT_THEME)}>
+        <ChatPanel
+          pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles}
+          style={chatThemeStyle(themes[active.id] ?? DEFAULT_CHAT_THEME)}
+          onDragEnter={(e) => e.dataTransfer.types.includes("Files") && setDragging(true)}
+          onDragOver={(e) => dragging && e.preventDefault()}
+          onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            const files = [...e.dataTransfer.files]
+            const images = files.filter((f) => f.type.startsWith("image/"))
+            if (images.length) setMedia(images.map((f, i) => ({ id: `drop${i}`, type: "image" as const, src: URL.createObjectURL(f) })))
+            else for (const f of files) send({ kind: "document", name: f.name, size: `${Math.max(1, Math.round(f.size / 1024))} kB` })
+          }}
+        >
+          {dragging && (
+            /* WAWebDragAndDrop: absolute, full size, z 1002 */
+            <div className="pointer-events-none absolute inset-0 z-[1002] flex flex-col items-center justify-center gap-3 bg-background/85 text-muted-foreground">
+              <Paperclip className="size-12" />
+              <span className="text-base">Drop files here</span>
+            </div>
+          )}
           <ChatHeader>
             <Avatar>
               <AvatarFallback color={getAvatarColor(active.name)}>
@@ -738,6 +779,13 @@ export function ChatApp() {
             <SystemMessage variant="e2e">
               Messages are end-to-end encrypted. No one outside of this chat can read or listen to them.
             </SystemMessage>
+            {active.id === "2" && (
+              /* WAWebViewOnceSunset */
+              <SystemMessage>
+                You received a view once photo. For added privacy, you can only open it on your phone.{" "}
+                <button type="button" onClick={() => toast("Learn more")} className="cursor-pointer text-wa-link hover:underline">Learn more</button>
+              </SystemMessage>
+            )}
             {active.id === "6" && (
               /* WAWebChangeNumberNotificationBanner */
               <SystemMessage className="flex flex-col items-center gap-1">
@@ -1122,7 +1170,8 @@ export function ChatApp() {
                       <ListItemContent>
                         <ListItemTitle>Mute notifications</ListItemTitle>
                       </ListItemContent>
-                      <Switch checked={!!active.muted} onCheckedChange={(v) => updateChat(active.id, { muted: v })} />
+                      {/* WAWebMuteRow: unmuting asks first */}
+                      <Switch checked={!!active.muted} onCheckedChange={(v) => (v ? updateChat(active.id, { muted: true }) : setUnmuteAsk(true))} />
                     </ListItem>
                   </List>
                 </SidePanelSection>
@@ -1268,6 +1317,24 @@ export function ChatApp() {
           </form>
         </DialogContent>
       </Dialog>
+      <Dialog open={unmuteAsk} onOpenChange={setUnmuteAsk}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>{active.group ? "Unmute this group?" : "Unmute this chat?"}</DialogTitle>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                updateChat(active.id, { muted: false })
+                setUnmuteAsk(false)
+              }}
+            >
+              Unmute
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Toaster />
       </div>
     </TooltipProvider>
@@ -1284,9 +1351,11 @@ function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: st
     case "text":
       return (
         <MessageContent time={m.time} status={m.status}>
+          <ReadMore lines={6}>
           {m.text.split(/\|\|(.+?)\|\|/).map((part, i) =>
             i % 2 ? <Spoiler key={i}><EmojiText>{part}</EmojiText></Spoiler> : <EmojiText key={i}>{part}</EmojiText>
           )}
+          </ReadMore>
         </MessageContent>
       )
     case "link":
@@ -1356,7 +1425,7 @@ function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: st
       )
     case "image":
       return (
-        <MessageMedia time={m.time} status={m.status} caption={m.caption}>
+        <MessageMedia time={m.time} status={m.status} caption={m.caption} hd={m.hd}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={m.src} alt="" />
         </MessageMedia>

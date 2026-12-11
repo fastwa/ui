@@ -15,6 +15,10 @@ import {
   RefreshCw,
   Users,
   Settings,
+  Ban,
+  Clock,
+  ShieldCheck,
+  EllipsisVertical,
 } from "lucide-react"
 
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
@@ -22,6 +26,7 @@ import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -51,6 +56,8 @@ import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import { Progress } from "@/registry/fastwa/ui/progress"
 import { RadioGroup, RadioGroupItem, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
+import { BlockingScreen, EmptyState } from "@/registry/fastwa/ui/empty-state"
+import { Input } from "@/registry/fastwa/ui/input"
 import { Separator } from "@/registry/fastwa/ui/separator"
 import { ShortcutsDialog } from "@/registry/fastwa/ui/shortcuts-dialog"
 import { SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
@@ -59,10 +66,11 @@ import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
 /** Drawers one level below a settings page. */
-type SubPage = "privacyScreen" | "blurGeneral" | "blurMedia" | "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
+type SubPage = "blocked" | "privacyScreen" | "blurGeneral" | "blurMedia" | "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
 const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   privacyCalls: { title: "Calls", parent: "privacy" },
   privacyScreen: { title: "Privacy screen settings", parent: "privacy" },
+  blocked: { title: "Blocked contacts", parent: "privacy" },
   blurGeneral: { title: "Blur level for general items", parent: "privacyScreen" },
   blurMedia: { title: "Blur level for media", parent: "privacyScreen" },
   msgNotif: { title: "Messages", parent: "notifications" },
@@ -282,6 +290,13 @@ export function SettingsApp() {
   const syncProgress = 42
   /** Privacy screen (WAWebPrivacyModeCustomizePanel / WAWebPrivacyModeBlurPresetDrawer). */
   const [privacyScreen, setPrivacyScreen] = React.useState(false)
+  /** App lock (WAWebPasscodeSetup / WAWebPasscodeRemoval / WAWebAppLockConfirmationDialog). */
+  const [appLock, setAppLock] = React.useState(false)
+  const [lockDialog, setLockDialog] = React.useState<null | "setup" | "remove" | "done">(null)
+  const [pw, setPw] = React.useState({ a: "", b: "" })
+  const [pwTouched, setPwTouched] = React.useState(false)
+  const [notice, setNotice] = React.useState<null | "ban" | "strict" | "offline">(null)
+  const [offline, setOffline] = React.useState(false)
   const [blur, setBlur] = React.useState<{ general: BlurPreset; media: BlurPreset }>({ general: "Light", media: "Medium" })
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS((p) => ({ ...p, [k]: v }))
 
@@ -304,7 +319,17 @@ export function SettingsApp() {
       <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
         {page === "root" ? (
           <div className="flex h-16 shrink-0 items-center px-5">
-            <PanelTitle>Settings</PanelTitle>
+            <PanelTitle className="flex-1">Settings</PanelTitle>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Demo states"><EllipsisVertical /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setNotice("ban")}>Simulate temporary ban</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setNotice("strict")}>Simulate strict account settings</DropdownMenuItem>
+                <DropdownMenuCheckboxItem checked={offline} onCheckedChange={setOffline}>Simulate no internet</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         ) : (
           <SidePanelHeader title={title} variant="back" onClose={() => setPage(isVisibility ? "privacy" : sub ? sub.parent : "root")} />
@@ -437,8 +462,8 @@ export function SettingsApp() {
               <Choice title="Groups" value={s.groups} onClick={() => setPage("groups")} />
               <Choice title="Calls" value={s.silenceUnknown ? "Silence unknown callers" : "Off"} onClick={() => setPage("privacyCalls")} />
               <Choice title="Privacy screen" value={privacyScreen ? "On" : "Off"} onClick={() => setPage("privacyScreen")} />
-              <Choice title="Blocked contacts" value="0" onClick={() => toast("No blocked contacts")} />
-              <Choice title="App lock" value="Off" onClick={() => toast("App lock setup would open here")} />
+              <Choice title="Blocked contacts" value="0" onClick={() => setPage("blocked")} />
+              <Choice title="App lock" value={appLock ? "On" : "Off"} onClick={() => setLockDialog(appLock ? "remove" : "setup")} />
             </List>
           )}
 
@@ -554,6 +579,17 @@ export function SettingsApp() {
                 )}
               </div>
             </List>
+          )}
+
+          {page === "blocked" && (
+            /* WAWebBlockedDrawer empty state (WAWebEmptyState) */
+            <EmptyState
+              compact
+              icon={<Ban />}
+              title="No blocked contacts yet"
+              description="Blocked contacts will no longer be able to call you or send you messages"
+              action={<Button variant="tonal" onClick={() => toast("Contact picker would open here")}>Add blocked contact</Button>}
+            />
           )}
 
           {page === "privacyScreen" && (
@@ -697,7 +733,7 @@ export function SettingsApp() {
           {page === "help" && (
             <List>
               {["Help center", "Contact us", "Terms and Privacy Policy", "Licenses"].map((t) => (
-                <ListItem key={t} onClick={() => toast(t)}>
+                <ListItem key={t} onClick={() => (t === "Contact us" && offline ? setNotice("offline") : toast(t))}>
                   <ListItemContent><ListItemTitle>{t}</ListItemTitle></ListItemContent>
                   <ListItemTrailing chevron />
                 </ListItem>
@@ -707,15 +743,131 @@ export function SettingsApp() {
         </div>
       </aside>
 
+      {notice === "ban" || notice === "strict" ? (
+        <main className="flex flex-1">
+          {notice === "ban" ? (
+            /* WAWebTempBanScreen */
+            <BlockingScreen
+              icon={<Clock />}
+              title="You'll be able to use WhatsApp again in 23 hours"
+              actions={
+                <>
+                  <Button variant="outline" onClick={() => toast("Learn more")}>Learn more</Button>
+                  <Button onClick={() => setNotice(null)}>Log out</Button>
+                </>
+              }
+            >
+              You&apos;re temporarily banned from WhatsApp because you sent the same message to too many people.
+            </BlockingScreen>
+          ) : (
+            /* WAWebDefenseModeLockedInterstitial */
+            <BlockingScreen icon={<ShieldCheck />} title="Strict account settings is on" actions={<Button onClick={() => setNotice(null)}>OK</Button>}>
+              To change these settings, turn strict account settings off on your primary device.{" "}
+              <button type="button" className="cursor-pointer text-wa-link hover:underline" onClick={() => toast("Learn more")}>Learn more</button>
+            </BlockingScreen>
+          )}
+        </main>
+      ) : (
       <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-wa-wash text-center">
         <Settings className="size-16 text-muted-foreground" />
         <h2 className="text-[32px] leading-10 font-light">{title}</h2>
       </main>
+      )}
 
       <ChoiceDialog open={dialog === "disappearing"} onOpenChange={(o) => !o && setDialog(null)} title="Default message timer" description="Start new chats with disappearing messages set to your timer." options={["24 hours", "7 days", "90 days", "Off"]} value={s.disappearing} onChange={(v) => set("disappearing", v)} />
       <ChoiceDialog open={dialog === "tone"} onOpenChange={(o) => !o && setDialog(null)} title="Notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.tone} onChange={(v) => set("tone", v)} />
       <ChoiceDialog open={dialog === "groupTone"} onOpenChange={(o) => !o && setDialog(null)} title="Group notification tone" options={["Default", "None", "Alert", "Bell", "Chime", "Pop", "Swoosh"]} value={s.groupTone} onChange={(v) => set("groupTone", v)} />
       {/* WAWebCallScreeningIntroDialog */}
+      <Dialog
+        open={lockDialog !== null}
+        onOpenChange={(o) => {
+          if (!o) setLockDialog(null)
+          setPw({ a: "", b: "" })
+          setPwTouched(false)
+        }}
+      >
+        <DialogContent className="sm:max-w-[420px]">
+          {lockDialog === "setup" && (() => {
+            const err = (pw.a.length < 6 || pw.a.length > 128 ? "Password must be 6-128 characters." : !/^[ -~]*$/.test(pw.a) ? "Password can only contain letters, numbers and common punctuation." : pw.a !== pw.b ? "Passwords must match." : null)
+            return (
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  setPwTouched(true)
+                  if (err) return
+                  setAppLock(true)
+                  setLockDialog("done")
+                }}
+              >
+                <DialogHeader>
+                  <DialogTitle>Set device password</DialogTitle>
+                </DialogHeader>
+                <Input type="password" aria-label="Enter password" placeholder="Enter password" value={pw.a} onChange={(e) => setPw({ ...pw, a: e.target.value })} />
+                <Input type="password" aria-label="Re-enter password" placeholder="Re-enter password" value={pw.b} onChange={(e) => setPw({ ...pw, b: e.target.value })} />
+                {pwTouched && err && <p className="text-sm text-wa-negative-emphasized">{err}</p>}
+                <DialogFooter>
+                  <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                  <Button type="submit" disabled={!pw.a || !pw.b}>Set password</Button>
+                </DialogFooter>
+              </form>
+            )
+          })()}
+          {lockDialog === "remove" && (
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setAppLock(false)
+                setLockDialog(null)
+              }}
+            >
+              <DialogHeader>
+                <DialogTitle>Enter existing password</DialogTitle>
+                <DialogDescription>To turn off App lock, enter your existing password.</DialogDescription>
+              </DialogHeader>
+              <Input type="password" aria-label="Enter password" placeholder="Enter password" value={pw.a} onChange={(e) => setPw({ ...pw, a: e.target.value })} />
+              <DialogFooter>
+                <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                <Button type="submit" disabled={!pw.a}>OK</Button>
+              </DialogFooter>
+            </form>
+          )}
+          {lockDialog === "done" && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Password set</DialogTitle>
+                <DialogDescription>You can lock WhatsApp from the Chats menu. Update app lock anytime in Settings &gt; Privacy &gt; App lock.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setLockDialog(null)}>Done</Button>
+                <Button
+                  onClick={() => {
+                    setLockDialog(null)
+                    toast("WhatsApp locked")
+                  }}
+                >
+                  Lock now
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebSupportOfflinePopUp */}
+      <Dialog open={notice === "offline"} onOpenChange={(o) => !o && setNotice(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>No internet</DialogTitle>
+            <DialogDescription>To chat with WhatsApp Support, check your internet connection and try again.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button>OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={dialog === "screening"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent className="sm:max-w-[400px]">
           <div className="flex items-center justify-center px-6 py-4">

@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { FacePile } from "@/registry/fastwa/ui/avatar"
 
 /* -------------------------------------------------------------------------- */
 /*                                  Call log                                  */
@@ -891,10 +892,13 @@ function OngoingCallItem({
   type = "voice",
   state = "join",
   onAction,
+  participants,
   ...props
 }: React.ComponentProps<"div"> & {
   avatar: React.ReactNode
   name: React.ReactNode
+  /** Avatars of people in the call, shown as a FacePile before the button. */
+  participants?: React.ReactNode[]
   type?: CallType
   state?: "join" | "join-here" | "return"
   onAction?: () => void
@@ -909,6 +913,7 @@ function OngoingCallItem({
           {type === "video" ? "Ongoing video call" : "Ongoing voice call"}
         </span>
       </span>
+      {participants && participants.length > 0 && <FacePile size={24}>{participants}</FacePile>}
       <button
         type="button"
         onClick={onAction}

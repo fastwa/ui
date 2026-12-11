@@ -1051,6 +1051,23 @@
       ]
     },
     {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "Empty states and full-panel account notices (temporary ban, strict account settings).",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "chat-theme",
       "type": "registry:ui",
       "title": "Chat Theme",
@@ -1497,7 +1514,8 @@
         "@fastwa/popover",
         "@fastwa/checkbox",
         "@fastwa/chat-theme",
-        "@fastwa/input"
+        "@fastwa/input",
+        "@fastwa/empty-state"
       ],
       "files": [
         {
@@ -1607,7 +1625,9 @@
         "@fastwa/checkbox",
         "@fastwa/progress",
         "@fastwa/alert-banner",
-        "@fastwa/dropdown-menu"
+        "@fastwa/dropdown-menu",
+        "@fastwa/empty-state",
+        "@fastwa/input"
       ],
       "files": [
         {

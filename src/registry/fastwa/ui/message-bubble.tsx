@@ -247,17 +247,28 @@ function MessageMedia({
   time,
   status,
   caption,
+  hd,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   time?: React.ReactNode
   status?: MessageStatusValue
   caption?: React.ReactNode
+  /** Sent in HD quality: shows the HD mark (WAWebHdMark) at the bottom left. */
+  hd?: boolean
 }) {
   return (
     <div data-slot="message-media" className={cn("p-[3px]", className)} {...props}>
       <div className="relative overflow-hidden rounded-md [&_img]:block [&_img]:max-h-[338px] [&_img]:w-full [&_img]:object-cover">
         {children}
+        {hd && (
+          <span
+            aria-label="HD"
+            className="absolute bottom-1.5 left-1.5 z-10 flex h-5 items-center rounded-[4px] border-[1.5px] border-white px-[3px] text-[10px] leading-none font-bold text-white [filter:drop-shadow(0_0_1px_rgba(0,0,0,.4))]"
+          >
+            HD
+          </span>
+        )}
         {time != null && !caption && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-7 items-end justify-end bg-linear-to-b from-transparent to-black/50 px-1.5 pb-1">
             <MessageMeta overlay time={time} status={status} />
@@ -359,7 +370,34 @@ function Spoiler({ className, children, ...props }: React.ComponentProps<"span">
   )
 }
 
+/**
+ * Long text clamp (WAWebTextLineClamp): the body is cut after `lines`
+ * lines with a "Read more" link that expands it in place.
+ */
+function ReadMore({ className, children, lines = 12, ...props }: React.ComponentProps<"div"> & { lines?: number }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [open, setOpen] = React.useState(false)
+  const [clamped, setClamped] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (el) setClamped(el.scrollHeight > el.clientHeight + 1)
+  }, [children, lines])
+  return (
+    <div data-slot="read-more" className={className} {...props}>
+      <div ref={ref} className="relative overflow-hidden" style={open ? undefined : { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines }}>
+        {children}
+      </div>
+      {clamped && !open && (
+        <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-sm font-medium text-wa-link hover:underline">
+          Read more
+        </button>
+      )}
+    </div>
+  )
+}
+
 export {
+  ReadMore,
   Spoiler,
   EmojiMessage,
   emojiOnly,
