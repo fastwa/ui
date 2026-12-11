@@ -1,9 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Crop, Plus, SendHorizontal, Smile, Type, Undo2, X } from "lucide-react"
+import { Crop, Pencil, Plus, SendHorizontal, Smile, Type, Undo2, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+
+/** Coordinates are normalised to the image box (0–1). */
+export type MediaAnnotation =
+  | { id: string; kind: "stroke"; color: string; points: [number, number][] }
+  | { id: string; kind: "text"; color: string; x: number; y: number; text: string }
 
 export type ComposerMedia = {
   id: string
@@ -11,6 +16,148 @@ export type ComposerMedia = {
   type: "image" | "video" | "document"
   name?: string
   caption?: string
+  annotations?: MediaAnnotation[]
+}
+
+/* Cursors from WhatsApp Web's PDF annotation UI (WAWebTPPdfViewerClientCustomUX):
+ * dark glyphs with a white outline so they read on any image. */
+const svgCursor = (svg: string, x: number, y: number, fallback: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${x} ${y}, ${fallback}`
+
+const ANNOTATION_CURSORS = {
+  pen: svgCursor(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="#111b21" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/></svg>',
+    3,
+    21,
+    "crosshair"
+  ),
+  text: svgCursor(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10 5h4M12 5v14M10 19h4" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M10 5h4M12 5v14M10 19h4" fill="none" stroke="#111b21" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    12,
+    12,
+    "text"
+  ),
+} as const
+
+const PALETTE = ["#ffffff", "#111b21", "#21c063", "#ffd279", "#ea0038", "#53bdeb", "#a791ff"]
+
+let annotationSeq = 0
+const nextId = () => `a${Date.now().toString(36)}${annotationSeq++}`
+
+/** Image preview with a drawing/text layer. */
+function AnnotatedImage({
+  src,
+  annotations,
+  tool,
+  color,
+  onChange,
+}: {
+  src: string
+  annotations: MediaAnnotation[]
+  tool: "draw" | "text" | null
+  color: string
+  onChange: (next: MediaAnnotation[]) => void
+}) {
+  const boxRef = React.useRef<HTMLDivElement>(null)
+  const drawing = React.useRef<string | null>(null)
+  const [editing, setEditing] = React.useState<string | null>(null)
+
+  const point = (e: React.PointerEvent): [number, number] => {
+    const r = boxRef.current!.getBoundingClientRect()
+    return [
+      Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
+    ]
+  }
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (tool === "draw") {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      const id = nextId()
+      drawing.current = id
+      onChange([...annotations, { id, kind: "stroke", color, points: [point(e)] }])
+    } else if (tool === "text") {
+      const [x, y] = point(e)
+      const id = nextId()
+      onChange([...annotations, { id, kind: "text", color, x, y, text: "" }])
+      setEditing(id)
+      e.preventDefault()
+    }
+  }
+  const onPointerMove = (e: React.PointerEvent) => {
+    const id = drawing.current
+    if (!id) return
+    const p = point(e)
+    onChange(annotations.map((a) => (a.id === id && a.kind === "stroke" ? { ...a, points: [...a.points, p] } : a)))
+  }
+  const endStroke = () => {
+    drawing.current = null
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      className="relative max-h-full max-w-full touch-none select-none"
+      style={{ cursor: tool ? ANNOTATION_CURSORS[tool === "draw" ? "pen" : "text"] : undefined }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endStroke}
+      onPointerCancel={endStroke}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" draggable={false} className="block max-h-[min(60vh,100%)] max-w-full rounded-md object-contain shadow-wa-bubble" />
+      <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+        {annotations.map((a) =>
+          a.kind === "stroke" ? (
+            <polyline
+              key={a.id}
+              points={a.points.map(([x, y]) => `${x},${y}`).join(" ")}
+              fill="none"
+              stroke={a.color}
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null
+        )}
+      </svg>
+      {annotations.map((a) =>
+        a.kind === "text" ? (
+          <div
+            key={a.id}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${a.x * 100}%`, top: `${a.y * 100}%` }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {editing === a.id ? (
+              <input
+                autoFocus
+                value={a.text}
+                onChange={(e) => onChange(annotations.map((x) => (x.id === a.id ? { ...a, text: e.target.value } : x)))}
+                onBlur={() => {
+                  setEditing(null)
+                  if (!a.text.trim()) onChange(annotations.filter((x) => x.id !== a.id))
+                }}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                className="field-sizing-content min-w-8 bg-transparent text-center text-2xl font-semibold outline-none [text-shadow:0_1px_3px_rgba(0,0,0,.5)]"
+                style={{ color: a.color }}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditing(a.id)}
+                className="cursor-text text-2xl font-semibold whitespace-nowrap [text-shadow:0_1px_3px_rgba(0,0,0,.5)]"
+                style={{ color: a.color }}
+              >
+                {a.text}
+              </button>
+            )}
+          </div>
+        ) : null
+      )}
+    </div>
+  )
 }
 
 /**
@@ -38,11 +185,14 @@ function MediaComposer({
 }) {
   const [activeId, setActiveId] = React.useState(items[0]?.id)
   const active = items.find((i) => i.id === activeId) ?? items[0]
+  const [tool, setTool] = React.useState<"draw" | "text" | null>(null)
+  const [color, setColor] = React.useState(PALETTE[0])
+  const annotations = active?.annotations ?? []
 
   const update = (patch: Partial<ComposerMedia>) =>
     onItemsChange?.(items.map((i) => (i.id === active?.id ? { ...i, ...patch } : i)))
 
-  const tool =
+  const toolCls =
     "flex size-10 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors hover:bg-wa-highlight [&_svg]:size-5"
 
   return (
@@ -52,16 +202,59 @@ function MediaComposer({
       {...props}
     >
       <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-        <button type="button" aria-label="Close" onClick={onClose} className={tool}>
+        <button type="button" aria-label="Close" onClick={onClose} className={toolCls}>
           <X className="!size-6" />
         </button>
         <div className="flex flex-1 items-center justify-center gap-1">
           {active?.type === "image" && (
             <>
-              <button type="button" aria-label="Emoji" className={tool}><Smile /></button>
-              <button type="button" aria-label="Text" className={tool}><Type /></button>
-              <button type="button" aria-label="Crop" className={tool}><Crop /></button>
-              <button type="button" aria-label="Undo" className={tool}><Undo2 /></button>
+              <button type="button" aria-label="Emoji" className={toolCls}><Smile /></button>
+              <button
+                type="button"
+                aria-label="Draw"
+                aria-pressed={tool === "draw"}
+                onClick={() => setTool(tool === "draw" ? null : "draw")}
+                className={cn(toolCls, tool === "draw" && "bg-wa-highlight text-wa-action-emphasized")}
+              >
+                <Pencil />
+              </button>
+              <button
+                type="button"
+                aria-label="Text"
+                aria-pressed={tool === "text"}
+                onClick={() => setTool(tool === "text" ? null : "text")}
+                className={cn(toolCls, tool === "text" && "bg-wa-highlight text-wa-action-emphasized")}
+              >
+                <Type />
+              </button>
+              <button type="button" aria-label="Crop" className={toolCls}><Crop /></button>
+              <button
+                type="button"
+                aria-label="Undo"
+                disabled={annotations.length === 0}
+                onClick={() => update({ annotations: annotations.slice(0, -1) })}
+                className={cn(toolCls, "disabled:cursor-default disabled:opacity-40")}
+              >
+                <Undo2 />
+              </button>
+              {tool && (
+                <div className="ml-2 flex items-center gap-1.5 duration-150 animate-in fade-in-0 zoom-in-95">
+                  {PALETTE.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-label={`Colour ${c}`}
+                      aria-pressed={color === c}
+                      onClick={() => setColor(c)}
+                      className={cn(
+                        "size-5 cursor-pointer rounded-full ring-1 ring-black/15 transition-transform",
+                        color === c && "scale-125 ring-2 ring-primary ring-offset-1 ring-offset-wa-wash"
+                      )}
+                      style={{ background: c }}
+                    />
+                  ))}
+                </div>
+              )}
             </>
           )}
         </div>
@@ -70,8 +263,14 @@ function MediaComposer({
 
       <div className="flex min-h-0 flex-1 items-center justify-center px-10 py-4">
         {active?.type === "image" ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={active.id} src={active.src} alt="" className="max-h-full max-w-full rounded-md object-contain shadow-wa-bubble" />
+          <AnnotatedImage
+            key={active.id}
+            src={active.src}
+            annotations={annotations}
+            tool={tool}
+            color={color}
+            onChange={(next) => update({ annotations: next })}
+          />
         ) : active?.type === "video" ? (
           <video key={active.id} src={active.src} controls className="max-h-full max-w-full rounded-md" />
         ) : active ? (
@@ -165,4 +364,4 @@ function MediaComposer({
   )
 }
 
-export { MediaComposer }
+export { MediaComposer, ANNOTATION_CURSORS }

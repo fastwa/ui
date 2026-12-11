@@ -407,7 +407,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Inverse-surface tooltip with 4px radius.",
+      "description": "Inverse-surface tooltip with 4px radius and optional WDS caret (arrow prop).",
       "dependencies": [
         "radix-ui"
       ],
@@ -635,7 +635,7 @@
       "name": "chat-panel",
       "type": "registry:ui",
       "title": "Chat Panel",
-      "description": "Wallpaper conversation area, scrollable message list and empty state.",
+      "description": "Conversation area with the doodle wallpaper (mask tinted by theme), scrollable message list and empty state. Copy public/wallpaper/doodle.webp.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -711,7 +711,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "Elevated popover with optional arrow.",
+      "description": "Elevated popover with optional WDS caret.",
       "dependencies": [
         "radix-ui"
       ],
@@ -722,6 +722,23 @@
       "files": [
         {
           "path": "src/registry/fastwa/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "Native <select> with the WDS outlined field and the inline 12px chevron.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/native-select.tsx",
           "type": "registry:ui"
         }
       ]
@@ -786,7 +803,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "WDS radio buttons and full-row visibility options.",
+      "description": "WDS radio buttons and full-row visibility options (WAWebPrivacyVisibilityOption).",
       "dependencies": [
         "radix-ui"
       ],
@@ -1192,7 +1209,7 @@
       "name": "call",
       "type": "registry:ui",
       "title": "Call",
-      "description": "Call log rows, call link, active call screen, participant tiles, controls, incoming call and call message.",
+      "description": "Call log rows, new-call actions, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1249,7 +1266,7 @@
       "name": "media-composer",
       "type": "registry:ui",
       "title": "Media Composer",
-      "description": "Send-media screen: editing toolbar, preview, caption, thumbnails and send.",
+      "description": "Send-media screen: draw/text annotations with WDS cursors, undo, preview, caption, thumbnails and send.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1483,12 +1500,12 @@
         "@fastwa/button",
         "@fastwa/call",
         "@fastwa/chat-header",
-        "@fastwa/search-input",
-        "@fastwa/tooltip",
         "@fastwa/context-menu",
         "@fastwa/dropdown-menu",
+        "@fastwa/search-input",
         "@fastwa/side-panel",
-        "@fastwa/toast"
+        "@fastwa/toast",
+        "@fastwa/tooltip"
       ],
       "files": [
         {
@@ -1576,13 +1593,13 @@
       "registryDependencies": [
         "utils",
         "@fastwa/theme",
+        "@fastwa/action-tile",
         "@fastwa/avatar",
         "@fastwa/button",
         "@fastwa/chat-header",
         "@fastwa/list",
         "@fastwa/separator",
-        "@fastwa/toast",
-        "@fastwa/action-tile"
+        "@fastwa/toast"
       ],
       "files": [
         {

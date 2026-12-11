@@ -23,6 +23,7 @@ import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, Lis
 import { ContactMessage, ContactMessageAction, DeletedMessage, DocumentMessage, ForwardedLabel, LocationMessage, PollMessage } from "@/registry/fastwa/ui/message-attachments"
 import { MessageBubble, MessageContent, MessageMeta } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus } from "@/registry/fastwa/ui/message-status"
+import { NativeSelect, NativeSelectOption } from "@/registry/fastwa/ui/native-select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
 import { Progress } from "@/registry/fastwa/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/fastwa/ui/radio-group"
@@ -197,12 +198,22 @@ export function Showcase() {
             ))}
           </RadioGroup>
           <Slider defaultValue={[60]} />
+          <NativeSelect defaultValue="7d" aria-label="Default message timer" className="w-full">
+            <NativeSelectOption value="24h">24 hours</NativeSelectOption>
+            <NativeSelectOption value="7d">7 days</NativeSelectOption>
+            <NativeSelectOption value="90d">90 days</NativeSelectOption>
+            <NativeSelectOption value="off">Off</NativeSelectOption>
+          </NativeSelect>
         </Section>
 
         <Section title="Overlays">
           <Tooltip>
             <TooltipTrigger asChild><Button variant="gray">Tooltip</Button></TooltipTrigger>
             <TooltipContent>New chat <Shortcut modifiers={["ctrl", "alt"]} keys={["N"]} /></TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild><Button variant="gray">With caret</Button></TooltipTrigger>
+            <TooltipContent arrow>Pinned chats stay on top</TooltipContent>
           </Tooltip>
           <Popover>
             <PopoverTrigger asChild><Button variant="gray">Popover</Button></PopoverTrigger>

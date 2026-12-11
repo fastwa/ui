@@ -28,8 +28,20 @@ function PopoverClose(
 }
 
 /**
+ * Caret from WhatsApp Web's BaseTooltip*Carat.svg: a smooth tab instead of
+ * a sharp triangle (viewBox 0 0 21 8, pointing down; Radix rotates it).
+ */
+function Caret({ className, ...props }: React.ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 21 8" width={21} height={8} aria-hidden className={className} {...props}>
+      <path fillRule="evenodd" clipRule="evenodd" d="M0 0C4 0 7.819 8 10.5 8C13.1815 8 17.0005 0 21 0H0Z" />
+    </svg>
+  )
+}
+
+/**
  * WAWebPopover: elevated surface, 8px buffer from the target and an
- * optional triangle arrow.
+ * optional caret (the BaseTooltip carat shape).
  */
 function PopoverContent({
   className,
@@ -54,11 +66,9 @@ function PopoverContent({
       >
         {children}
         {arrow && (
-          <PopoverPrimitive.Arrow
-            width={16}
-            height={8}
-            className="fill-popover drop-shadow-[0_1px_0_rgba(11,20,26,0.08)]"
-          />
+          <PopoverPrimitive.Arrow asChild width={21} height={8}>
+            <Caret className="-mt-px fill-popover drop-shadow-[0_1px_0_rgba(11,20,26,0.08)]" />
+          </PopoverPrimitive.Arrow>
         )}
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>

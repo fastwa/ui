@@ -3,24 +3,33 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * Conversation area with the wallpaper colour
- * (systems-chat-background-wallpaper) and an optional subtle dot pattern
- * drawn in systems-chat-foreground-wallpaper.
+ * Conversation area: systems-chat-background-wallpaper with the doodle
+ * illustration on top. The doodle (540×960 webp with alpha) is used as a
+ * mask filled with systems-chat-foreground-wallpaper, so it follows the
+ * theme (#EAE0D3 in light, white 10% in dark).
  */
 function ChatPanel({
   className,
   pattern = true,
+  doodleUrl = "/wallpaper/doodle.webp",
+  style,
   ...props
-}: React.ComponentProps<"section"> & { pattern?: boolean }) {
+}: React.ComponentProps<"section"> & {
+  /** Show the doodle wallpaper. */
+  pattern?: boolean
+  /** Doodle image (alpha is used as the mask). */
+  doodleUrl?: string
+}) {
   return (
     <section
       data-slot="chat-panel"
       className={cn(
-        "relative flex min-h-0 min-w-0 flex-1 flex-col bg-wa-chat-wallpaper",
+        "relative isolate flex min-h-0 min-w-0 flex-1 flex-col bg-wa-chat-wallpaper",
         pattern &&
-          "bg-[radial-gradient(var(--wa-chat-doodle)_1.2px,transparent_1.2px)] bg-size-[18px_18px]",
+          "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-wa-chat-doodle before:[mask-image:var(--wa-doodle)] before:[mask-repeat:repeat] before:[mask-size:400px_auto] before:[-webkit-mask-image:var(--wa-doodle)] before:[-webkit-mask-size:400px_auto]",
         className
       )}
+      style={pattern ? ({ "--wa-doodle": `url(${doodleUrl})`, ...style } as React.CSSProperties) : style}
       {...props}
     />
   )
