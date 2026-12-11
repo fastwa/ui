@@ -541,7 +541,7 @@
       "name": "message-bubble",
       "type": "registry:ui",
       "title": "Message Bubble",
-      "description": "Incoming/outgoing bubbles with tail, meta, quote, media and reactions.",
+      "description": "Incoming/outgoing bubbles with tail, group sender avatar, meta, quote, media and reactions.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -1209,7 +1209,7 @@
       "name": "call",
       "type": "registry:ui",
       "title": "Call",
-      "description": "Call log rows, new-call actions, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
+      "description": "Call log rows, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1228,7 +1228,7 @@
       "name": "status",
       "type": "registry:ui",
       "title": "Status",
-      "description": "Segmented status ring, status rows and full-screen status viewer.",
+      "description": "Segmented status ring (WAWebStatusImageRing geometry), status rows and full-screen status viewer.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1471,7 +1471,8 @@
         "@fastwa/message-info",
         "@fastwa/message-media",
         "@fastwa/poll-composer",
-        "@fastwa/shortcuts-dialog"
+        "@fastwa/shortcuts-dialog",
+        "@fastwa/status"
       ],
       "files": [
         {
@@ -1505,6 +1506,8 @@
         "@fastwa/context-menu",
         "@fastwa/dialog",
         "@fastwa/dropdown-menu",
+        "@fastwa/input",
+        "@fastwa/radio-group",
         "@fastwa/search-input",
         "@fastwa/side-panel",
         "@fastwa/switch",
@@ -1602,6 +1605,7 @@
         "@fastwa/button",
         "@fastwa/chat-header",
         "@fastwa/dialog",
+        "@fastwa/dropdown-menu",
         "@fastwa/input",
         "@fastwa/list",
         "@fastwa/radio-group",

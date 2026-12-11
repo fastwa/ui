@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Check, ChevronRight, LogOut, Megaphone, Pin, Plus, Settings, Share2, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
+import { Camera, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown, UserPlus, Users, UsersRound } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
@@ -16,6 +16,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/registry/fastwa/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/registry/fastwa/ui/dropdown-menu"
 import { Input } from "@/registry/fastwa/ui/input"
 import {
   List,
@@ -116,6 +122,16 @@ export function CommunitiesApp() {
   const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
   const [dialog, setDialog] = React.useState<null | "settings" | "exit">(null)
   const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
+  type Role = "owner" | "admin" | "member"
+  const [members, setMembers] = React.useState<{ name: string; role: Role }[]>([
+    { name: "Você", role: "owner" },
+    { name: "Ana Ribeiro", role: "admin" },
+    { name: "Pedro Martins", role: "member" },
+    { name: "Carla Nunes", role: "member" },
+  ])
+  const [roleChange, setRoleChange] = React.useState<null | { name: string; to: "admin" | "member" }>(null)
+  const [ownerOpen, setOwnerOpen] = React.useState(false)
+  const [newOwner, setNewOwner] = React.useState("")
 
   const create = () => {
     const name = draft.name.trim()
@@ -337,6 +353,43 @@ export function CommunitiesApp() {
                 </List>
               </div>
             )}
+            {/* WAWebCommunityInfoMembersSection */}
+            <div className="rounded-2xl bg-background py-2">
+              <List>
+                <ListSection title={`${members.length} members`}>
+                  {members.map((m) => (
+                    <ListItem key={m.name} interactive={false}>
+                      <Avatar><AvatarFallback color={m.role === "owner" ? "green" : "gray"}>{m.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}</AvatarFallback></Avatar>
+                      <ListItemContent>
+                        <ListItemTitle>{m.role === "owner" ? "You" : m.name}</ListItemTitle>
+                        {m.role !== "member" && (
+                          <ListItemDescription className="flex items-center gap-1">
+                            {m.role === "owner" ? <Crown className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
+                            {m.role === "owner" ? "Community owner" : "Community admin"}
+                          </ListItemDescription>
+                        )}
+                      </ListItemContent>
+                      {m.role !== "owner" && (
+                        <ListItemTrailing>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" aria-label={`Options for ${m.name}`}><MoreVertical /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {m.role === "member" ? (
+                                <DropdownMenuItem onSelect={() => setRoleChange({ name: m.name, to: "admin" })}>Make community admin</DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onSelect={() => setRoleChange({ name: m.name, to: "member" })}>Dismiss as community admin</DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </ListItemTrailing>
+                      )}
+                    </ListItem>
+                  ))}
+                </ListSection>
+              </List>
+            </div>
             {/* WAWebCommunityHomeActionsSection */}
             <div className="rounded-2xl bg-background py-2">
               <List>
@@ -344,6 +397,15 @@ export function CommunitiesApp() {
                   <Settings className="mx-2 size-6 text-muted-foreground" />
                   <ListItemContent><ListItemTitle>Community settings</ListItemTitle></ListItemContent>
                   <ListItemTrailing chevron />
+                </ListItem>
+                <ListItem
+                  onClick={() => {
+                    setNewOwner("")
+                    setOwnerOpen(true)
+                  }}
+                >
+                  <Crown className="mx-2 size-6 text-muted-foreground" />
+                  <ListItemContent><ListItemTitle>Assign new owner</ListItemTitle></ListItemContent>
                 </ListItem>
                 <ListItem onClick={() => setDialog("exit")} className="text-destructive">
                   <LogOut className="mx-2 size-6" />
@@ -386,6 +448,60 @@ export function CommunitiesApp() {
               Members can always suggest groups for admin approval. Community admins can remove any group.
             </p>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebCommunityPromoteDemotePopups */}
+      <Dialog open={roleChange !== null} onOpenChange={(o) => !o && setRoleChange(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>{roleChange?.to === "admin" ? "Make community admin?" : "Dismiss as community admin?"}</DialogTitle>
+            <DialogDescription>
+              {roleChange?.to === "admin"
+                ? "Community admins can send announcements, manage groups, edit community information, and use other admin tools."
+                : "They won't be able to send announcements, manage the community, or use other admin tools."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              variant={roleChange?.to === "admin" ? "filled" : "destructive"}
+              onClick={() => {
+                if (roleChange) setMembers((ms) => ms.map((m) => (m.name === roleChange.name ? { ...m, role: roleChange.to } : m)))
+                setRoleChange(null)
+              }}
+            >
+              {roleChange?.to === "admin" ? "Make admin" : "Dismiss"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assign new owner (WAWebCommunityTransferOwnershipFlow) */}
+      <Dialog open={ownerOpen} onOpenChange={setOwnerOpen}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Assign new owner</DialogTitle>
+            <DialogDescription>The new owner will be able to manage the community. You&apos;ll stay as a community admin.</DialogDescription>
+          </DialogHeader>
+          <RadioGroup value={newOwner} onValueChange={setNewOwner} className="-mx-4 gap-0">
+            {members.filter((m) => m.role !== "owner").map((m) => (
+              <VisibilityOption key={m.name} value={m.name} title={m.name} description={m.role === "admin" ? "Community admin" : undefined} />
+            ))}
+          </RadioGroup>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!newOwner}
+              onClick={() => {
+                setMembers((ms) => ms.map((m) => (m.name === newOwner ? { ...m, role: "owner" } : m.role === "owner" ? { ...m, role: "admin" } : m)))
+                setOwnerOpen(false)
+                toast(`${newOwner} is now the community owner`)
+              }}
+            >
+              Assign
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

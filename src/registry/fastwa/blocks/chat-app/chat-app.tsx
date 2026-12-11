@@ -32,7 +32,8 @@ import {
 import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { AttachMenu } from "@/registry/fastwa/ui/attach-menu"
 import { AudioRecorder } from "@/registry/fastwa/ui/audio-recorder"
-import { Avatar, AvatarFallback, AvatarImage, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage, getAvatarColor, type AvatarColor } from "@/registry/fastwa/ui/avatar"
+import { StatusRing } from "@/registry/fastwa/ui/status"
 import { Badge } from "@/registry/fastwa/ui/badge"
 import { Button } from "@/registry/fastwa/ui/button"
 import { CallMessage } from "@/registry/fastwa/ui/call"
@@ -80,6 +81,7 @@ import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, Lis
 import { DocumentMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
 import {
   MessageAuthor,
+  MessageAvatar,
   MessageBubble,
   MessageContent,
   MessageGroup,
@@ -127,6 +129,8 @@ type Chat = {
   pinned?: boolean
   typing?: boolean
   group?: boolean
+  /** Status updates posted by this contact (draws the chat-list ring). */
+  status?: { total: number; seen: number }
 }
 
 type Message = {
@@ -151,11 +155,11 @@ type Message = {
 
 const initialChats: Chat[] = [
   { id: "1", name: "Equipe Produto", group: true, time: "10:42", preview: "Ana: subi o protótipo novo 🚀", unread: 3, pinned: true },
-  { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true },
+  { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
   { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
   { id: "5", name: "Família", group: true, time: "Ontem", preview: "Pai: 📷 Foto", muted: true },
-  { id: "6", name: "Rafael Souza", time: "Terça", preview: "Valeu! 👍", previewStatus: "delivered" },
+  { id: "6", name: "Rafael Souza", time: "Terça", preview: "Valeu! 👍", previewStatus: "delivered", status: { total: 2, seen: 2 } },
   { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Áudio (0:42)", previewStatus: "sent" },
 ]
 
@@ -176,6 +180,8 @@ const initialMessages: Message[] = [
   { id: "m7", kind: "text", from: "me", text: "Ajustado ✅", time: "10:41", status: "delivered" },
 ]
 
+/** Group members: one WDS avatar colour drives both the photo placeholder and the author name. */
+const authorAvatar: Record<string, AvatarColor> = { Ana: "pink", Pedro: "cobalt" }
 const authorColors: Record<string, string> = {
   Ana: "text-wa-avatar-pink-foreground",
   Pedro: "text-wa-avatar-cobalt-foreground",
@@ -464,12 +470,24 @@ export function ChatApp() {
                       }}
                     >
                       <ChatListItemAvatar>
-                        <Avatar size="md">
-                          {chat.avatar && <AvatarImage src={chat.avatar} alt="" />}
-                          <AvatarFallback color={getAvatarColor(chat.name)}>
-                            {chat.group ? <Users /> : initials(chat.name)}
-                          </AvatarFallback>
-                        </Avatar>
+                        {(() => {
+                          const avatar = (
+                            <Avatar size="md">
+                              {chat.avatar && <AvatarImage src={chat.avatar} alt="" />}
+                              <AvatarFallback color={getAvatarColor(chat.name)}>
+                                {chat.group ? <Users /> : initials(chat.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                          )
+                          // Chat-list status ring keeps the 49px footprint: 41px photo + 4px ring inset.
+                          return chat.status ? (
+                            <StatusRing total={chat.status.total} seen={chat.status.seen} size={41} inset={4}>
+                              {avatar}
+                            </StatusRing>
+                          ) : (
+                            avatar
+                          )
+                        })()}
                       </ChatListItemAvatar>
                       <ChatListItemBody>
                         <ChatListItemRow>
@@ -565,13 +583,13 @@ export function ChatApp() {
                 const direction = outgoing ? "outgoing" : "incoming"
                 if (m.kind === "sticker") {
                   return (
-                    <div key={m.id} data-direction={direction} className={outgoing ? "flex justify-end" : "flex"}>
+                    <div key={m.id} data-direction={direction} className={outgoing ? "flex justify-end" : active.group ? "flex pl-[38px]" : "flex"}>
                       <StickerMessage src={m.src} time={m.time} status={m.status && <MessageStatus status={m.status} />} />
                     </div>
                   )
                 }
                 return (
-                  <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
+                  <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
                     <ContextMenu>
                       <ContextMenuTrigger asChild>
                         <MessageBubble direction={direction} tail={first} className="mt-0 max-w-[min(85%,560px)]">
@@ -582,7 +600,14 @@ export function ChatApp() {
                             <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
-                            <MessageAuthor className={authorColors[m.from]}>{m.from}</MessageAuthor>
+                            <>
+                              <MessageAvatar>
+                                <Avatar size="xs">
+                                  <AvatarFallback color={authorAvatar[m.from] ?? getAvatarColor(m.from)}>{m.from.slice(0, 1)}</AvatarFallback>
+                                </Avatar>
+                              </MessageAvatar>
+                              <MessageAuthor className={authorColors[m.from]}>{m.from}</MessageAuthor>
+                            </>
                           )}
                           {m.quote && <MessageQuote author={m.quote.author}>{m.quote.text}</MessageQuote>}
                           <MessageBody message={m} onVote={(opt) => setMessages((ms) => ms.map((x) => x.id === m.id && x.kind === "poll" ? { ...x, selected: [opt], options: x.options.map((o) => ({ ...o, votes: o.votes + (o.id === opt ? 1 : 0) - (x.selected.includes(o.id) ? 1 : 0) })) } : x))} />

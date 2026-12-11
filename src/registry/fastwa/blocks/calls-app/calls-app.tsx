@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, Grid3x3, Link2, MoreVertical, Phone, PhoneCall, Send, Trash2, Users, Video } from "lucide-react"
+import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, Send, Trash2, Users, Video } from "lucide-react"
 
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
@@ -11,6 +11,7 @@ import {
   CallHeader,
   CallsEmptyState,
   CallsEmptyTile,
+  Dialpad,
   CallLinkCard,
   CallLinkItem,
   CallLogItem,
@@ -46,6 +47,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/registry/fastwa/ui/dialog"
+import { Input } from "@/registry/fastwa/ui/input"
+import { RadioGroup, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
 import { SidePanel, SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
 import { Switch } from "@/registry/fastwa/ui/switch"
@@ -106,6 +109,34 @@ export function CallsApp() {
   const [confirm, setConfirm] = React.useState<null | "clear" | "delete">(null)
   const [linkOpen, setLinkOpen] = React.useState(false)
   const [approval, setApproval] = React.useState(false)
+  const [dialer, setDialer] = React.useState<string | null>(null)
+  const [schedule, setSchedule] = React.useState<null | { name: string; date: string; time: string; type: CallType }>(null)
+  const [scheduled, setScheduled] = React.useState<{ name: string; when: string; type: CallType }[]>([])
+  const [favorites, setFavorites] = React.useState(["Marina Costa", "Rafael Souza", "Equipe Produto"])
+  /** Draft order while "Edit favorites" is open (WAWebVoipCallsTabDrawerFavorites). */
+  const [favDraft, setFavDraft] = React.useState<string[] | null>(null)
+  const [discardOpen, setDiscardOpen] = React.useState(false)
+  const dragFrom = React.useRef<number | null>(null)
+  const favList = React.useRef<HTMLDivElement>(null)
+  /** Pointer-driven reorder (works with mouse, pen and touch). */
+  const onHandleMove = (e: React.PointerEvent) => {
+    const from = dragFrom.current
+    if (from == null || !favDraft || !favList.current) return
+    const rows = [...favList.current.querySelectorAll<HTMLElement>("[data-fav-row]")]
+    let to = rows.findIndex((r) => {
+      const b = r.getBoundingClientRect()
+      return e.clientY < b.top + b.height / 2
+    })
+    if (to === -1) to = rows.length - 1
+    if (to === from) return
+    const next = [...favDraft]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    dragFrom.current = to
+    setFavDraft(next)
+  }
+  const openDialer = () => setDialer("")
+  const openSchedule = () => setSchedule({ name: "", date: new Date().toISOString().slice(0, 10), time: "15:00", type: "video" })
   const [incoming, setIncoming] = React.useState(false)
   const [muted, setMuted] = React.useState(false)
   const [cameraOff, setCameraOff] = React.useState(false)
@@ -131,7 +162,85 @@ export function CallsApp() {
     <TooltipProvider>
       <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
         <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
-          {newCall ? (
+          {favDraft ? (
+            <SidePanel side="left" className="border-r-0">
+              <SidePanelHeader
+                title="Edit favorites"
+                variant="back"
+                onClose={() => (favDraft.join() === favorites.join() ? setFavDraft(null) : setDiscardOpen(true))}
+              />
+              <div ref={favList} className="min-h-0 flex-1 overflow-y-auto" role="list" aria-label="Favorites">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const pick = log.find((e) => !favDraft.includes(e.name) && !e.name.startsWith("+"))
+                    if (pick) setFavDraft([...favDraft, pick.name])
+                    else toast("Everyone is already a favorite")
+                  }}
+                  className="mx-3 flex w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl p-3 text-left text-wa-action-emphasized hover:bg-wa-highlight"
+                >
+                  <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" /></span>
+                  Add to Favorites
+                </button>
+                {favDraft.map((name, i) => (
+                  <div
+                    key={name}
+                    role="listitem"
+                    data-fav-row
+                    className="mx-3 flex h-[72px] items-center gap-3 rounded-xl px-3 hover:bg-wa-highlight"
+                  >
+                    <button
+                      type="button"
+                      aria-label={`Remove ${name} from Favorites`}
+                      onClick={() => setFavDraft(favDraft.filter((n) => n !== name))}
+                      className="cursor-pointer text-destructive"
+                    >
+                      <MinusCircle className="size-5" />
+                    </button>
+                    <ContactAvatar name={name} group={name.startsWith("Equipe")} />
+                    <span className="min-w-0 flex-1 truncate text-base">{name}</span>
+                    <button
+                      type="button"
+                      aria-label={`Reorder ${name}`}
+                      onPointerDown={(e) => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                        dragFrom.current = i
+                      }}
+                      onPointerMove={onHandleMove}
+                      onPointerUp={() => (dragFrom.current = null)}
+                      onPointerCancel={() => (dragFrom.current = null)}
+                      onKeyDown={(e) => {
+                        const to = e.key === "ArrowUp" ? i - 1 : e.key === "ArrowDown" ? i + 1 : -1
+                        if (to < 0 || to >= favDraft.length) return
+                        e.preventDefault()
+                        const next = [...favDraft]
+                        ;[next[i], next[to]] = [next[to], next[i]]
+                        setFavDraft(next)
+                      }}
+                      className="flex size-8 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-wa-pressed active:cursor-grabbing"
+                    >
+                      <GripVertical className="size-5" />
+                    </button>
+                  </div>
+                ))}
+                {favDraft.length === 0 && (
+                  <p className="px-6 py-8 text-center text-sm text-muted-foreground">
+                    Add as many people or groups as you want. Only you can see who&apos;s included on your lists.
+                  </p>
+                )}
+              </div>
+              <div className="flex justify-end p-4">
+                <Button
+                  onClick={() => {
+                    setFavorites(favDraft)
+                    setFavDraft(null)
+                  }}
+                >
+                  Done
+                </Button>
+              </div>
+            </SidePanel>
+          ) : newCall ? (
             <SidePanel side="left" className="border-r-0">
               <SidePanelHeader title="New call" variant="back" onClose={() => setNewCall(false)} />
               <div className="px-4 pb-2">
@@ -139,8 +248,8 @@ export function CallsApp() {
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <CallActionItem icon={<Link2 />} title="New call link" description="Invite anyone to a call, even if they don't have the app" onClick={() => setLinkOpen(true)} />
-                <CallActionItem icon={<Grid3x3 />} title="Call a number" onClick={() => toast("Dialer would open here")} />
-                <CallActionItem icon={<CalendarClock />} title="Schedule call" onClick={() => toast("Schedule call flow would open here")} />
+                <CallActionItem icon={<Grid3x3 />} title="Call a number" onClick={openDialer} />
+                <CallActionItem icon={<CalendarClock />} title="Schedule call" onClick={openSchedule} />
                 <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Contacts</h3>
                 {entries.filter((e) => !e.group && !e.name.startsWith("+")).map((e) => (
                   <CallLogItem
@@ -181,8 +290,44 @@ export function CallsApp() {
                 <SearchInput placeholder="Search name or number" />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <h3 className="px-6 pt-2 pb-1 text-sm text-muted-foreground">Favorites</h3>
+                <div className="flex items-center justify-between px-6 pt-2 pb-1">
+                  <h3 className="text-sm text-muted-foreground">Favorites</h3>
+                  <button type="button" onClick={() => setFavDraft(favorites)} className="cursor-pointer text-sm text-wa-action-emphasized hover:underline">
+                    Edit
+                  </button>
+                </div>
                 <CallLinkItem onClick={() => setLinkOpen(true)} />
+                {favorites.map((name) => (
+                  <CallLogItem
+                    key={name}
+                    avatar={<ContactAvatar name={name} group={name.startsWith("Equipe")} />}
+                    name={name}
+                    direction="outgoing"
+                    time=""
+                    description="Favorite"
+                    onCall={() => start({ id: `fav-${name}`, name, direction: "outgoing", type: "voice", time: "", group: name.startsWith("Equipe") })}
+                  />
+                ))}
+                {scheduled.length > 0 && (
+                  <>
+                    <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Upcoming</h3>
+                    {scheduled.map((c, i) => (
+                      <CallLogItem
+                        key={i}
+                        avatar={
+                          <span className="flex size-12 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized">
+                            <CalendarClock className="size-6" />
+                          </span>
+                        }
+                        name={c.name}
+                        direction="outgoing"
+                        type={c.type}
+                        time=""
+                        description={c.when}
+                      />
+                    ))}
+                  </>
+                )}
                 <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Recent</h3>
                 <div role="list">
                   {entries.map((e) => (
@@ -285,8 +430,8 @@ export function CallsApp() {
             >
               <CallsEmptyTile icon={<Phone />} onClick={() => setNewCall(true)}>Start call</CallsEmptyTile>
               <CallsEmptyTile icon={<Link2 />} onClick={() => setLinkOpen(true)}>New call link</CallsEmptyTile>
-              <CallsEmptyTile icon={<Grid3x3 />} onClick={() => toast("Dialer would open here")}>Call a number</CallsEmptyTile>
-              <CallsEmptyTile icon={<CalendarClock />} onClick={() => toast("Schedule call flow would open here")}>Schedule call</CallsEmptyTile>
+              <CallsEmptyTile icon={<Grid3x3 />} onClick={openDialer}>Call a number</CallsEmptyTile>
+              <CallsEmptyTile icon={<CalendarClock />} onClick={openSchedule}>Schedule call</CallsEmptyTile>
             </CallsEmptyState>
           )}
         </main>
@@ -368,6 +513,99 @@ export function CallsApp() {
                 }}
               >
                 Join call
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Call a number (dialer pad loads on demand in the web client; rebuilt) */}
+        <Dialog open={dialer !== null} onOpenChange={(o) => !o && setDialer(null)}>
+          <DialogContent className="sm:max-w-[360px]">
+            <DialogHeader>
+              <DialogTitle>Call a number</DialogTitle>
+            </DialogHeader>
+            <Dialpad value={dialer ?? ""} onValueChange={setDialer} />
+            <div className="flex justify-center gap-6 pt-2">
+              {(["voice", "video"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-label={t === "video" ? "Video call" : "Voice call"}
+                  disabled={!dialer || dialer.replace(/\D/g, "").length < 6}
+                  onClick={() => {
+                    start({ id: `dial-${dialer}`, name: dialer!, direction: "outgoing", type: t, time: "" })
+                    setDialer(null)
+                  }}
+                  className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:cursor-default disabled:opacity-40"
+                >
+                  {t === "video" ? <Video className="size-6" /> : <Phone className="size-6" />}
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Schedule call (WAWebVoipCallsTabScheduleCallModal body loads on demand; rebuilt) */}
+        <Dialog open={schedule !== null} onOpenChange={(o) => !o && setSchedule(null)}>
+          <DialogContent className="sm:max-w-[440px]">
+            <DialogHeader>
+              <DialogTitle>Schedule call</DialogTitle>
+            </DialogHeader>
+            {schedule && (
+              <div className="flex flex-col gap-4">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-sm text-muted-foreground">Call name</span>
+                  <Input value={schedule.name} placeholder="Sprint review" onChange={(e) => setSchedule({ ...schedule, name: e.target.value })} />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm text-muted-foreground">Date</span>
+                    <Input type="date" value={schedule.date} onChange={(e) => setSchedule({ ...schedule, date: e.target.value })} />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-sm text-muted-foreground">Start time</span>
+                    <Input type="time" value={schedule.time} onChange={(e) => setSchedule({ ...schedule, time: e.target.value })} />
+                  </label>
+                </div>
+                <RadioGroup value={schedule.type} onValueChange={(v) => setSchedule({ ...schedule, type: v as CallType })} className="-mx-4 gap-0">
+                  <VisibilityOption value="video" title="Video call" />
+                  <VisibilityOption value="voice" title="Voice call" />
+                </RadioGroup>
+              </div>
+            )}
+            <DialogFooter>
+              <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+              <Button
+                disabled={!schedule?.name.trim()}
+                onClick={() => {
+                  if (!schedule) return
+                  setScheduled((xs) => [...xs, { name: schedule.name.trim(), when: `${schedule.date} · ${schedule.time}`, type: schedule.type }])
+                  setSchedule(null)
+                  toast("Call scheduled")
+                }}
+              >
+                Schedule
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* WAWebVoipCallsTabDrawerFavorites discard dialog */}
+        <Dialog open={discardOpen} onOpenChange={setDiscardOpen}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>Discard changes?</DialogTitle>
+              <DialogDescription>Your favorites order changes will be lost.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+              <Button
+                onClick={() => {
+                  setDiscardOpen(false)
+                  setFavDraft(null)
+                }}
+              >
+                Discard
               </Button>
             </DialogFooter>
           </DialogContent>

@@ -43,7 +43,14 @@ import { SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
 import { Switch } from "@/registry/fastwa/ui/switch"
 import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
-type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey
+type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
+/** Drawers one level below a settings page. */
+type SubPage = "privacyCalls" | "msgNotif" | "groupNotif"
+const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
+  privacyCalls: { title: "Calls", parent: "privacy" },
+  msgNotif: { title: "Messages", parent: "notifications" },
+  groupNotif: { title: "Groups", parent: "notifications" },
+}
 type VisibilityKey = "lastSeen" | "photo" | "aboutVis" | "groups" | "status"
 
 /** WAWebPrivacyVisibilityEditDrawer copy for each visibility setting. */
@@ -196,6 +203,7 @@ export function SettingsApp() {
     tone: "Default",
     groupNotifications: true,
     groupTone: "Default",
+    groupSounds: true,
     disappearing: "Off",
     theme: "System default",
     readReceipts: true,
@@ -211,6 +219,7 @@ export function SettingsApp() {
 
   const visible = PAGES.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
   const isVisibility = page in VISIBILITY
+  const sub = page in SUBPAGES ? SUBPAGES[page as SubPage] : null
   const title =
     page === "root"
       ? "Settings"
@@ -218,6 +227,8 @@ export function SettingsApp() {
         ? "Profile"
         : isVisibility
           ? VISIBILITY[page as VisibilityKey].title
+          : sub
+            ? sub.title
           : PAGES.find((p) => p.id === page)!.title
 
   return (
@@ -228,7 +239,7 @@ export function SettingsApp() {
             <PanelTitle>Settings</PanelTitle>
           </div>
         ) : (
-          <SidePanelHeader title={title} variant="back" onClose={() => setPage(isVisibility ? "privacy" : "root")} />
+          <SidePanelHeader title={title} variant="back" onClose={() => setPage(isVisibility ? "privacy" : sub ? sub.parent : "root")} />
         )}
 
         <div key={page} className="min-h-0 flex-1 overflow-y-auto duration-200 animate-in fade-in-0 slide-in-from-left-4">
@@ -323,7 +334,7 @@ export function SettingsApp() {
               </ListSection>
               <Separator />
               <Choice title="Groups" value={s.groups} onClick={() => setPage("groups")} />
-              <Toggle title="Silence unknown callers" description="Calls from unknown numbers will be silenced. They will still be shown in the Calls tab." checked={s.silenceUnknown} onCheckedChange={(v) => set("silenceUnknown", v)} />
+              <Choice title="Calls" value={s.silenceUnknown ? "Silence unknown callers" : "Off"} onClick={() => setPage("privacyCalls")} />
               <Choice title="Blocked contacts" value="0" onClick={() => toast("No blocked contacts")} />
               <Choice title="App lock" value="Off" onClick={() => toast("App lock setup would open here")} />
             </List>
@@ -377,21 +388,14 @@ export function SettingsApp() {
 
           {page === "notifications" && (
             <List>
-              <ListSection title="Messages">
-                <Toggle title="Message notifications" description="Show notifications for new messages" checked={s.messageNotifications} onCheckedChange={(v) => set("messageNotifications", v)} />
+              <ListSection title="Notifications">
+                <Choice title="Messages" value={s.messageNotifications ? `On · ${s.tone}` : "Off"} onClick={() => setPage("msgNotif")} />
+                <Choice title="Groups" value={s.groupNotifications ? `On · ${s.groupTone}` : "Off"} onClick={() => setPage("groupNotif")} />
                 <Toggle title="Show previews" description="Preview message text inside message notifications." checked={s.previews} onCheckedChange={(v) => set("previews", v)} />
                 <Toggle title="Show reaction notifications" checked={s.reactions} onCheckedChange={(v) => set("reactions", v)} />
               </ListSection>
               <Separator />
-              <Separator />
-              <ListSection title="Group messages">
-                <Toggle title="Group notifications" description="Show notifications for new group messages" checked={s.groupNotifications} onCheckedChange={(v) => set("groupNotifications", v)} />
-                <Choice title="Notification tone" value={s.groupTone} onClick={() => setDialog("groupTone")} />
-              </ListSection>
-              <Separator />
               <ListSection title="Sounds">
-                <Choice title="Notification tone" value={s.tone} onClick={() => setDialog("tone")} />
-                <Toggle title="Incoming sounds" description="Play sounds for incoming messages" checked={s.sounds} onCheckedChange={(v) => set("sounds", v)} />
                 <Toggle title="Outgoing sounds" description="Play sound for outgoing messages" checked={s.outgoingSounds} onCheckedChange={(v) => set("outgoingSounds", v)} />
               </ListSection>
               <Separator />
@@ -400,6 +404,42 @@ export function SettingsApp() {
                 <p className="text-sm text-muted-foreground">To get notifications, make sure they’re allowed in your browser and device settings.</p>
                 <Button variant="tonal" size="sm" onClick={() => toast("Test successful")}>Send test notification</Button>
               </div>
+            </List>
+          )}
+
+          {page === "privacyCalls" && (
+            /* WAWebPrivacySettingsCallsDrawer */
+            <List>
+              <Toggle
+                title="Silence unknown callers"
+                description="Calls from unknown numbers will be silenced. They will still be shown in the Calls tab and in your notifications."
+                checked={s.silenceUnknown}
+                onCheckedChange={(v) => set("silenceUnknown", v)}
+              />
+              <button type="button" onClick={() => toast("Help article would open here")} className="cursor-pointer px-6 py-2 text-sm text-wa-link hover:underline">
+                Learn more
+              </button>
+            </List>
+          )}
+
+          {(page === "msgNotif" || page === "groupNotif") && (
+            /* WAWebDirectMessagesNotificationsDrawer / WAWebGroupMessagesNotificationsDrawer (WAWebGranularNotificationsDrawer) */
+            <List>
+              <Toggle
+                title="Show notifications"
+                checked={page === "msgNotif" ? s.messageNotifications : s.groupNotifications}
+                onCheckedChange={(v) => set(page === "msgNotif" ? "messageNotifications" : "groupNotifications", v)}
+              />
+              <Toggle
+                title="Play sound"
+                checked={page === "msgNotif" ? s.sounds : s.groupSounds}
+                onCheckedChange={(v) => set(page === "msgNotif" ? "sounds" : "groupSounds", v)}
+              />
+              <Choice
+                title="Notification tone"
+                value={page === "msgNotif" ? s.tone : s.groupTone}
+                onClick={() => setDialog(page === "msgNotif" ? "tone" : "groupTone")}
+              />
             </List>
           )}
 

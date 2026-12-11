@@ -9,64 +9,120 @@ import { cn } from "@/lib/utils"
 /*                              Segmented ring                                */
 /* -------------------------------------------------------------------------- */
 
+/* Geometry ported from WAWebStatusImageRing: a circle of r=50 in a
+ * (100 + stroke) viewBox, 10-unit gaps, segments starting at 12 o'clock.
+ * Unread segments come first (clockwise from the top), read ones last. */
+const RING_R = 50
+const RING_GAP = 10
+
+function ringDasharray(dash: number, gap: number, count: number, total: number) {
+  return Array.from({ length: count }, (_, i) =>
+    `${dash} ${i === count - 1 ? total - count * (gap + dash) + gap : gap}`
+  ).join(" ")
+}
+
+function RingSegments({
+  totalDashes,
+  dashesToDraw,
+  dashesToOffsetBy,
+  stroke,
+  className,
+}: {
+  totalDashes: number
+  dashesToDraw: number
+  dashesToOffsetBy: number
+  stroke: number
+  className?: string
+}) {
+  const circumference = Math.PI * RING_R * 2
+  let gap = RING_GAP
+  if (circumference - RING_GAP * totalDashes < 1) gap = circumference / totalDashes / 1.2
+  const dash = (circumference - gap * totalDashes) / totalDashes
+  const start = circumference / 4 - gap / 2
+  const c = (2 * RING_R + stroke) / 2
+  return (
+    <circle
+      cx={c}
+      cy={c}
+      r={RING_R}
+      fill="none"
+      strokeLinecap="round"
+      strokeWidth={stroke}
+      strokeDashoffset={start + dashesToOffsetBy * (gap + dash)}
+      strokeDasharray={totalDashes !== 1 ? ringDasharray(dash, gap, dashesToDraw, circumference) : undefined}
+      className={className}
+    />
+  )
+}
+
 /**
- * Avatar ring split into one segment per update: unseen segments use
- * persistent-activity-indicator, seen ones systems-status-seen.
+ * Segmented status ring around an avatar (WAWebStatusImageRing).
+ *
+ * `size` is the avatar size; the ring sits `inset` px outside it (4 in the
+ * status panel, 2 in the chat list), with the stroke inside that gap. The
+ * avatar is centred and forced to fill its slot, so any Avatar size works.
  */
 function StatusRing({
   className,
   total,
   seen = 0,
-  size = 52,
+  size = 40,
+  inset = 4,
+  stroke = 4,
   closeFriends = false,
   children,
+  style,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Number of status updates (segments). */
   total: number
+  /** How many of them were already viewed. */
   seen?: number
+  /** Avatar diameter in px. */
   size?: number
+  /** Distance from the avatar edge to the outer edge of the ring. */
+  inset?: number
+  /** Stroke width in viewBox units (the viewBox is 100 + stroke wide). */
+  stroke?: number
   closeFriends?: boolean
 }) {
-  const stroke = 2.5
-  const r = size / 2 - stroke / 2
-  const c = 2 * Math.PI * r
-  const gap = total > 1 ? Math.min(6, c / total / 3) : 0
-  const seg = c / total - gap
-
+  const outer = size + inset * 2
+  const unread = Math.max(0, total - seen)
+  const read = total - unread
+  const box = 2 * RING_R + stroke
+  const unreadCls = closeFriends ? "stroke-[var(--status-ring-unread-close-friends,#c15add)]" : "stroke-wa-activity"
   return (
     <div
       data-slot="status-ring"
-      className={cn("relative flex shrink-0 items-center justify-center", className)}
-      style={{ width: size, height: size }}
+      className={cn("relative inline-flex shrink-0 items-center justify-center", className)}
+      style={{ width: outer, height: outer, ...style }}
       {...props}
     >
-      <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
-        {Array.from({ length: total }, (_, i) => {
-          // unseen updates are the newest ones (last segments)
-          const unseen = i >= seen
-          return (
-            <circle
-              key={i}
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="none"
-              strokeWidth={stroke}
-              strokeLinecap="round"
-              strokeDasharray={`${Math.max(seg, 0.01)} ${c}`}
-              strokeDashoffset={-(i * (seg + gap))}
-              className={cn(
-                unseen
-                  ? closeFriends
-                    ? "stroke-[#c15add]"
-                    : "stroke-wa-activity"
-                  : "stroke-wa-status-seen"
-              )}
-            />
-          )
-        })}
+      <svg width={outer} height={outer} viewBox={`0 0 ${box} ${box}`} className="pointer-events-none absolute inset-0" aria-hidden>
+        {total <= 1 ? (
+          <RingSegments
+            totalDashes={1}
+            dashesToDraw={1}
+            dashesToOffsetBy={1}
+            stroke={stroke}
+            className={unread > 0 ? unreadCls : "stroke-wa-status-seen"}
+          />
+        ) : (
+          <g data-testid="status-ring-broken">
+            {unread > 0 && (
+              <RingSegments totalDashes={total} dashesToDraw={unread} dashesToOffsetBy={total} stroke={stroke} className={unreadCls} />
+            )}
+            {read > 0 && (
+              <RingSegments totalDashes={total} dashesToDraw={read} dashesToOffsetBy={read} stroke={stroke} className="stroke-wa-status-seen" />
+            )}
+          </g>
+        )}
       </svg>
-      <div className="relative overflow-hidden rounded-full" style={{ width: size - 10, height: size - 10 }}>
+      <div
+        data-slot="status-ring-avatar"
+        className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full [&>*]:!size-full"
+        style={{ width: size, height: size }}
+      >
         {children}
       </div>
     </div>

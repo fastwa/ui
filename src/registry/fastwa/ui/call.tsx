@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Delete,
   Link2,
   Lock,
   Mic,
@@ -297,6 +298,80 @@ function CallLinkCard({
         </span>
       </div>
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
+
+const DIAL_KEYS: [string, string][] = [
+  ["1", ""], ["2", "ABC"], ["3", "DEF"],
+  ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+  ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+  ["*", ""], ["0", "+"], ["#", ""],
+]
+
+/**
+ * Phone keypad for "Call a number". The capture only ships the dialer's
+ * entry points (WDSIconIcDialpad, WAWebCallsTabDialerContext); the pad itself
+ * loads on demand, so this is rebuilt from WDS tokens: 64px round keys on
+ * surface-highlight, digit + letters, long-press 0 for "+", backspace.
+ */
+function Dialpad({
+  className,
+  value,
+  onValueChange,
+  ...props
+}: Omit<React.ComponentProps<"div">, "onChange"> & {
+  value: string
+  onValueChange: (value: string) => void
+}) {
+  const hold = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const held = React.useRef(false)
+  const press = (k: string) => onValueChange(value + k)
+  return (
+    <div data-slot="dialpad" className={cn("flex flex-col items-center gap-4", className)} {...props}>
+      <div className="flex h-12 w-full items-center justify-center gap-2">
+        <input
+          aria-label="Phone number"
+          inputMode="tel"
+          value={value}
+          onChange={(e) => onValueChange(e.target.value.replace(/[^0-9+*#\s()-]/g, ""))}
+          className="w-0 min-w-0 flex-1 bg-transparent text-center text-[28px] font-light tracking-wide outline-none"
+        />
+        {value && (
+          <button
+            type="button"
+            aria-label="Delete digit"
+            onClick={() => onValueChange(value.slice(0, -1))}
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
+          >
+            <Delete className="size-6" />
+          </button>
+        )}
+      </div>
+      <div className="grid grid-cols-3 gap-x-6 gap-y-3">
+        {DIAL_KEYS.map(([digit, letters]) => (
+          <button
+            key={digit}
+            type="button"
+            aria-label={digit}
+            onPointerDown={() => {
+              held.current = false
+              if (digit === "0")
+                hold.current = setTimeout(() => {
+                  held.current = true
+                  press("+")
+                }, 500)
+            }}
+            onPointerUp={() => hold.current && clearTimeout(hold.current)}
+            onPointerLeave={() => hold.current && clearTimeout(hold.current)}
+            onClick={() => !held.current && press(digit)}
+            className="flex size-16 cursor-pointer flex-col items-center justify-center rounded-full bg-wa-highlight transition-[background-color,transform] select-none hover:bg-wa-pressed active:scale-95"
+          >
+            <span className="text-[26px] leading-7">{digit}</span>
+            <span className="h-3 text-[10px] leading-3 tracking-widest text-muted-foreground">{letters}</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -709,6 +784,7 @@ function CallMessage({
 
 export {
   CallActionItem,
+  Dialpad,
   CallLinkCard,
   CallsEmptyState,
   CallsEmptyTile,

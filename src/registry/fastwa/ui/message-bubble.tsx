@@ -93,6 +93,25 @@ function BubbleTail({ direction }: { direction: "incoming" | "outgoing" }) {
   )
 }
 
+/**
+ * Sender photo for group chats (WAWebGroupChatProfilePicture with the
+ * DetailImage `groupProfilePicture` theme): 28px, absolutely placed 38px to
+ * the left of the first incoming bubble of a run. Rows of incoming group
+ * messages need `pl-[38px]` so every bubble in the run stays aligned.
+ */
+function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="message-avatar"
+      className={cn(
+        "absolute top-0 -left-[38px] z-[1] flex size-7 items-center justify-center overflow-hidden rounded-full [&>*]:!size-full [&>*]:!text-xs",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 /** Sender name shown on the first message of a group chat bubble. */
 function MessageAuthor({
   className,
@@ -283,6 +302,7 @@ export {
   MessageGroup,
   MessageBubble,
   MessageAuthor,
+  MessageAvatar,
   MessageContent,
   MessageMeta,
   MessageQuote,
