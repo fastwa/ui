@@ -126,6 +126,18 @@ export function CommunitiesApp() {
   const [activeId, setActiveId] = React.useState<string | null>("c1")
   const active = communities.find((c) => c.id === activeId)
   const [creating, setCreating] = React.useState(false)
+  /** WAWebNewCommunityNux shows once before the first community form. */
+  const [introSeen, setIntroSeen] = React.useState(false)
+  /** WAWebCommunityPopupNux: shown the first time a member opens a community. */
+  const [welcome, setWelcome] = React.useState<string | null>(null)
+  const welcomed = React.useRef(new Set<string>(["c1"]))
+  const openCommunity = (id: string) => {
+    setActiveId(id)
+    if (!welcomed.current.has(id)) {
+      welcomed.current.add(id)
+      setWelcome(id)
+    }
+  }
   const [draft, setDraft] = React.useState({ name: "", description: DEFAULT_DESCRIPTION })
   const [dialog, setDialog] = React.useState<null | "settings" | "exit" | "delete" | "exitAnnouncements">(null)
   const [removing, setRemoving] = React.useState<string | null>(null)
@@ -181,6 +193,20 @@ export function CommunitiesApp() {
           <>
             {/* WAWebNewCommunityInfoDrawer */}
             <SidePanelHeader title="New community" variant="back" onClose={() => setCreating(false)} />
+            {!introSeen ? (
+              /* WAWebNewCommunityNux */
+              <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-8 pb-6 text-center duration-200 animate-in fade-in-0">
+                <CommunityIllustration className="mt-10 h-[120px]" />
+                <h2 className="mt-4 text-xl">Create a new community</h2>
+                <p className="mx-auto mt-4 max-w-[20em] text-sm text-muted-foreground">
+                  Bring together a neighborhood, school or more. Create topic-based groups for members and easily send them admin announcements.
+                </p>
+                <p className="mx-auto mt-4 max-w-[20em] text-xs text-muted-foreground">
+                  Our <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">privacy policy</a> includes details about Communities.
+                </p>
+                <Button className="mt-10" onClick={() => setIntroSeen(true)}>Get started</Button>
+              </div>
+            ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-4 pb-6 duration-200 animate-in fade-in-0 slide-in-from-left-4">
               <button
                 type="button"
@@ -211,6 +237,7 @@ export function CommunitiesApp() {
                 <Check />
               </Button>
             </div>
+            )}
           </>
         ) : (
         <>
@@ -231,11 +258,23 @@ export function CommunitiesApp() {
               <ListItemContent><ListItemTitle>New community</ListItemTitle></ListItemContent>
             </ListItem>
           </List>
+          {communities.length === 0 && (
+            /* WAWebEmptyCommunityTabNux */
+            <div className="flex flex-col items-center px-8 py-8 text-center">
+              <CommunityIllustration className="h-[152px]" />
+              <h2 className="mt-8 text-xl">Stay connected with a community</h2>
+              <p className="mx-auto mt-4 max-w-[20em] text-sm text-muted-foreground">
+                Communities bring members together in topic-based groups and make it easy to get admin announcements. Any community you&apos;re
+                added to will appear here.
+              </p>
+              <Button className="mt-8" onClick={() => setCreating(true)}>Start your community</Button>
+            </div>
+          )}
           {communities.map((c) => (
             <React.Fragment key={c.id}>
               <Separator className="my-2 h-2 bg-wa-wash" />
               <List>
-                <ListItem onClick={() => setActiveId(c.id)} className={c.id === activeId ? "bg-wa-highlight" : undefined}>
+                <ListItem onClick={() => openCommunity(c.id)} className={c.id === activeId ? "bg-wa-highlight" : undefined}>
                   <CommunityAvatar c={c} />
                   <ListItemContent><ListItemTitle className="text-[17px] font-medium">{c.name}</ListItemTitle></ListItemContent>
                 </ListItem>
@@ -732,7 +771,45 @@ export function CommunitiesApp() {
         </DialogContent>
       </Dialog>
 
+      {/* WAWebCommunityPopupNux */}
+      <Dialog open={welcome !== null} onOpenChange={(o) => !o && setWelcome(null)}>
+        <DialogContent className="text-center sm:max-w-[400px]">
+          <CommunityIllustration className="mx-auto mt-6 h-[120px]" />
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Welcome to a community</DialogTitle>
+            <DialogDescription className="max-w-[20em]">
+              As a member, you can see and join groups in this community and stay updated with admin announcements.
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">
+            Your profile is visible to community admins. Our{" "}
+            <a href="#" onClick={(e) => e.preventDefault()} className="text-wa-link hover:underline">Privacy Policy</a> includes details about Communities.
+          </p>
+          <DialogFooter className="mt-6 sm:justify-center">
+            <DialogClose asChild><Button variant="outline">Close</Button></DialogClose>
+            <DialogClose asChild><Button>View community</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Toaster />
+    </div>
+  )
+}
+
+/** Community NUX artwork: a rounded community tile with its groups (stand-in for the captured raster). */
+function CommunityIllustration({ className }: { className?: string }) {
+  return (
+    <div className={cn("relative aspect-[4/3]", className)} aria-hidden>
+      <div className="absolute inset-[12%_22%] flex items-center justify-center rounded-[28%] bg-wa-accent-deemphasized text-wa-accent-emphasized">
+        <UsersRound className="size-1/2" />
+      </div>
+      <div className="absolute top-[4%] left-[6%] flex size-[30%] items-center justify-center rounded-full bg-wa-avatar-purple text-wa-avatar-purple-foreground">
+        <Users className="size-1/2" />
+      </div>
+      <div className="absolute right-[6%] bottom-[4%] flex size-[30%] items-center justify-center rounded-full bg-wa-avatar-orange text-wa-avatar-orange-foreground">
+        <Megaphone className="size-1/2" />
+      </div>
     </div>
   )
 }
