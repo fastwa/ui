@@ -376,6 +376,75 @@ function Dialpad({
   )
 }
 
+/**
+ * Call info panel body (WAWebCallLogEntryDetails + WAWebCallLogParticipantsList):
+ * an 18px-radius card bordered with lines-divider that summarises the call
+ * ("Outgoing video call at 10:12"), then the participants with their state
+ * ("Didn't join", "Called you") and per-person call buttons.
+ */
+function CallInfo({
+  className,
+  header,
+  direction,
+  type = "voice",
+  time,
+  participants,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Avatar + name block shown above the card. */
+  header?: React.ReactNode
+  direction: CallDirection
+  type?: CallType
+  time?: React.ReactNode
+  participants?: { id: string; avatar: React.ReactNode; name: React.ReactNode; state?: "joined" | "missed" | "caller"; onCall?: (type: CallType) => void }[]
+}) {
+  const verb = direction === "missed" ? "Missed" : direction === "outgoing" ? "Outgoing" : "Incoming"
+  return (
+    <div data-slot="call-info" className={cn("flex flex-col gap-4", className)} {...props}>
+      {header}
+      <div className="box-border w-full rounded-[18px] border border-border p-4">
+        <div className="flex items-center gap-3">
+          <CallDirectionIcon direction={direction} className="size-5" />
+          <span className={cn("text-base", direction === "missed" && "text-destructive")}>
+            {verb} {type === "video" ? "video" : "voice"} call
+            {time != null && <span className="text-muted-foreground"> at {time}</span>}
+          </span>
+        </div>
+        {children}
+      </div>
+      {participants && participants.length > 0 && (
+        <div className="flex w-full flex-col overflow-hidden">
+          <span className="px-1 pt-2 pb-1 text-sm text-muted-foreground">{participants.length} participants</span>
+          {participants.map((p) => (
+            <div key={p.id} className="flex items-center gap-3 px-1 py-2">
+              <span className="size-10 shrink-0 [&>*]:!size-full">{p.avatar}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-base leading-5">{p.name}</span>
+                {p.state && p.state !== "joined" && (
+                  <span className="truncate text-[13px] leading-[18px] text-muted-foreground">
+                    {p.state === "missed" ? "Didn't join" : "Called you"}
+                  </span>
+                )}
+              </span>
+              {p.onCall && (
+                <span className="flex gap-1">
+                  <button type="button" aria-label="Voice call" onClick={() => p.onCall!("voice")} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight">
+                    <Phone className="size-5" />
+                  </button>
+                  <button type="button" aria-label="Video call" onClick={() => p.onCall!("video")} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight">
+                    <Video className="size-5" />
+                  </button>
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Call-link entry ("Create call link" / shared links). */
 function CallLinkItem({
   className,
@@ -784,6 +853,7 @@ function CallMessage({
 
 export {
   CallActionItem,
+  CallInfo,
   Dialpad,
   CallLinkCard,
   CallsEmptyState,

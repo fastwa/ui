@@ -1209,7 +1209,7 @@
       "name": "call",
       "type": "registry:ui",
       "title": "Call",
-      "description": "Call log rows, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
+      "description": "Call log rows, call info panel, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1512,7 +1512,9 @@
         "@fastwa/side-panel",
         "@fastwa/switch",
         "@fastwa/toast",
-        "@fastwa/tooltip"
+        "@fastwa/tooltip",
+        "@fastwa/action-tile",
+        "@fastwa/alert-banner"
       ],
       "files": [
         {

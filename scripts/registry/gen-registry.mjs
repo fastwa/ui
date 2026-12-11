@@ -87,7 +87,7 @@ const items = [
   ui("reply-preview", "Reply Preview", "Quoted message above the composer.", ["lucide-react"]),
   ui("scroll-to-bottom", "Scroll To Bottom", "Floating jump-to-latest button with unread count.", ["lucide-react"]),
   ui("alert-banner", "Alert Banner", "Inline info / warning / negative banners.", ["lucide-react", "class-variance-authority"]),
-  ui("call", "Call", "Call log rows, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.", ["lucide-react"]),
+  ui("call", "Call", "Call log rows, call info panel, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.", ["lucide-react"]),
   ui("status", "Status", "Segmented status ring (WAWebStatusImageRing geometry), status rows and full-screen status viewer.", ["lucide-react"]),
   ui("contact-picker", "Contact Picker", "New chat / new group / forward picker with search, chips, alphabetical sections and confirm FAB.", ["lucide-react"]),
   ui("media-composer", "Media Composer", "Send-media screen: draw/text annotations with WDS cursors, undo, preview, caption, thumbnails and send.", ["lucide-react"]),
@@ -112,7 +112,7 @@ const items = [
     name: "calls-app", type: "registry:block", title: "Calls App",
     description: "Calls tab with call log + call link, active video call screen with controls and an incoming call card.",
     dependencies: ["lucide-react"],
-    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-extras","chat-header","checkbox","context-menu","dialog","dropdown-menu","input","radio-group","search-input","side-panel","switch","toast","tooltip"].map(n => `${NS}/${n}`)],
+    registryDependencies: ["utils", ...["theme","avatar","button","call","chat-extras","chat-header","checkbox","context-menu","dialog","dropdown-menu","input","radio-group","search-input","side-panel","switch","toast","tooltip","action-tile","alert-banner"].map(n => `${NS}/${n}`)],
     files: [
       { path: "src/registry/fastwa/blocks/calls-app/page.tsx", type: "registry:page", target: "app/calls/page.tsx" },
       { path: "src/registry/fastwa/blocks/calls-app/calls-app.tsx", type: "registry:component" },

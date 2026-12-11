@@ -145,8 +145,45 @@ function DefaultPersonIcon() {
   )
 }
 
+/**
+ * Group-call photo (WAWebMultiParticipantCallImage): a circle on
+ * background-wash-plain split by a 1px seam. Two people share it left/right;
+ * with three or more the first takes the left half and the next two the
+ * right quarters. Children fill their tile (pass AvatarImage/AvatarFallback
+ * content or any element).
+ */
+function AvatarSplit({
+  className,
+  size = 49,
+  children,
+  style,
+  ...props
+}: React.ComponentProps<"div"> & { size?: number }) {
+  const tiles = React.Children.toArray(children).slice(0, 3)
+  const tile = "absolute overflow-hidden [&>*]:!size-full [&>*]:!rounded-none"
+  return (
+    <div
+      data-slot="avatar-split"
+      className={cn("relative shrink-0 overflow-hidden rounded-full bg-wa-wash", className)}
+      style={{ width: size, height: size, ...style }}
+      {...props}
+    >
+      {tiles.length === 1 && <div className={cn(tile, "inset-0")}>{tiles[0]}</div>}
+      {tiles.length >= 2 && <div className={cn(tile, "top-0 left-0 h-full w-[calc(50%-.5px)]")}>{tiles[0]}</div>}
+      {tiles.length === 2 && <div className={cn(tile, "top-0 right-0 h-full w-[calc(50%-.5px)]")}>{tiles[1]}</div>}
+      {tiles.length === 3 && (
+        <>
+          <div className={cn(tile, "top-0 right-0 h-[calc(50%-.5px)] w-[calc(50%-.5px)]")}>{tiles[1]}</div>
+          <div className={cn(tile, "right-0 bottom-0 h-[calc(50%-.5px)] w-[calc(50%-.5px)]")}>{tiles[2]}</div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export {
   Avatar,
+  AvatarSplit,
   AvatarImage,
   AvatarFallback,
   AvatarIndicator,

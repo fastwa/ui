@@ -1,13 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, Send, Trash2, Users, Video } from "lucide-react"
+import { CalendarClock, CheckSquare, Copy, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, Send, Trash2, Users, Video, X } from "lucide-react"
 
-import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
+import { AlertBanner, AlertBannerContent, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   CallActionItem,
   CallGrid,
+  CallInfo,
   CallHeader,
   CallsEmptyState,
   CallsEmptyTile,
@@ -79,7 +82,17 @@ function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("")
 }
 
+const GROUP_MEMBERS = ["Ana", "Pedro", "Carla"]
+
 function ContactAvatar({ name, group, size = "md" }: { name: string; group?: boolean; size?: "md" | "lg" | "xl" }) {
+  if (group && size === "md")
+    return (
+      <AvatarSplit size={49} aria-label={name}>
+        {GROUP_MEMBERS.map((m) => (
+          <Avatar key={m}><AvatarFallback color={getAvatarColor(m)} className="text-xs">{m[0]}</AvatarFallback></Avatar>
+        ))}
+      </AvatarSplit>
+    )
   return (
     <Avatar size={size}>
       <AvatarFallback color={getAvatarColor(name)}>{group ? <Users /> : initials(name)}</AvatarFallback>
@@ -110,6 +123,9 @@ export function CallsApp() {
   const [linkOpen, setLinkOpen] = React.useState(false)
   const [approval, setApproval] = React.useState(false)
   const [dialer, setDialer] = React.useState<string | null>(null)
+  /** Selected call log entry shown in the Call info panel. */
+  const [info, setInfo] = React.useState<LogEntry | null>(null)
+  const [notificationsOff, setNotificationsOff] = React.useState(true)
   const [schedule, setSchedule] = React.useState<null | { name: string; date: string; time: string; type: CallType }>(null)
   const [scheduled, setScheduled] = React.useState<{ name: string; when: string; type: CallType }[]>([])
   const [favorites, setFavorites] = React.useState(["Marina Costa", "Rafael Souza", "Equipe Produto"])
@@ -290,6 +306,15 @@ export function CallsApp() {
                 <SearchInput placeholder="Search name or number" />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
+                {notificationsOff && (
+                  /* WAWebVoipCallsTabNotificationsOffBanner */
+                  <AlertBanner variant="warning" className="mx-3 my-2 w-auto shrink-0">
+                    <AlertBannerContent>
+                      <AlertBannerTitle className="text-sm">Call notifications are off.</AlertBannerTitle>
+                    </AlertBannerContent>
+                    <Button size="sm" variant="borderless" onClick={() => setNotificationsOff(false)}>Turn on</Button>
+                  </AlertBanner>
+                )}
                 <div className="flex items-center justify-between px-6 pt-2 pb-1">
                   <h3 className="text-sm text-muted-foreground">Favorites</h3>
                   <button type="button" onClick={() => setFavDraft(favorites)} className="cursor-pointer text-sm text-wa-action-emphasized hover:underline">
@@ -356,7 +381,7 @@ export function CallsApp() {
                           time={e.time}
                           count={e.count}
                           silenced={e.silenced}
-                          onClick={() => (selected ? toggle(e.id) : start(e))}
+                          onClick={() => (selected ? toggle(e.id) : setInfo(e))}
                           onCall={selected ? undefined : () => start(e)}
                           className="cursor-pointer"
                         />
@@ -420,6 +445,43 @@ export function CallsApp() {
                 onEnd={() => setActive(null)}
               />
             </CallScreen>
+          ) : info ? (
+            <div key={info.id} className="flex min-h-0 flex-1 flex-col bg-background duration-200 animate-in fade-in-0">
+              <div className="flex h-16 shrink-0 items-center gap-3 border-b px-6">
+                <h2 className="flex-1 text-base">Call info</h2>
+                <Button variant="ghost" size="icon" aria-label="Close call info" onClick={() => setInfo(null)}><X /></Button>
+              </div>
+              <div className="mx-auto w-full max-w-[520px] overflow-y-auto px-6 py-6">
+                <CallInfo
+                  direction={info.direction}
+                  type={info.type}
+                  time={info.time}
+                  header={
+                    <div className="flex flex-col items-center gap-3 pb-2">
+                      <ContactAvatar name={info.name} group={info.group} size="lg" />
+                      <span className="text-xl">{info.name}</span>
+                      <ActionTileGroup>
+                        <ActionTile icon={<Phone />} label="Voice" onClick={() => start({ ...info, type: "voice" })} />
+                        <ActionTile icon={<Video />} label="Video" onClick={() => start({ ...info, type: "video" })} />
+                      </ActionTileGroup>
+                    </div>
+                  }
+                  participants={
+                    info.group
+                      ? [
+                          { id: "ana", name: "Ana", state: "caller" as const, avatar: <ContactAvatar name="Ana" />, onCall: (t) => start({ ...info, id: "p-ana", name: "Ana", group: false, type: t }) },
+                          { id: "pedro", name: "Pedro", state: "joined" as const, avatar: <ContactAvatar name="Pedro" />, onCall: (t) => start({ ...info, id: "p-pedro", name: "Pedro", group: false, type: t }) },
+                          { id: "carla", name: "Carla", state: "missed" as const, avatar: <ContactAvatar name="Carla" />, onCall: (t) => start({ ...info, id: "p-carla", name: "Carla", group: false, type: t }) },
+                        ]
+                      : undefined
+                  }
+                >
+                  {info.count && info.count > 1 && (
+                    <p className="mt-2 pl-8 text-sm text-muted-foreground">{info.count} calls</p>
+                  )}
+                </CallInfo>
+              </div>
+            </div>
           ) : (
             <CallsEmptyState
               illustration={
