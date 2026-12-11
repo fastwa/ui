@@ -5,6 +5,14 @@ import {
   Archive,
   BellOff,
   Ban,
+  Timer,
+  Bookmark,
+  WifiOff,
+  Smartphone,
+  RefreshCw,
+  Download,
+  Languages,
+  Building2,
   Tag,
   UserX,
   ListMinus,
@@ -63,7 +71,7 @@ import { StatusRing } from "@/registry/fastwa/ui/status"
 import { Badge } from "@/registry/fastwa/ui/badge"
 import { Button } from "@/registry/fastwa/ui/button"
 import { CallMessage } from "@/registry/fastwa/ui/call"
-import { MessageMenuTrigger } from "@/registry/fastwa/ui/chat-extras"
+import { MessageMenuTrigger, PinnedMessageBar, MentionSuggestions } from "@/registry/fastwa/ui/chat-extras"
 import {
   ChatHeader,
   ChatHeaderActions,
@@ -101,8 +109,12 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/fastwa/ui/dropdown-menu"
+import { DatePicker } from "@/registry/fastwa/ui/date-picker"
 import { EmojiPicker } from "@/registry/fastwa/ui/emoji-picker"
 import { ExpressionPanel } from "@/registry/fastwa/ui/expression-panel"
 import { GifPicker, type Gif } from "@/registry/fastwa/ui/gif-picker"
@@ -205,7 +217,7 @@ type Message = {
   | { kind: "document"; name: string; size: string; pages?: number; quarantined?: boolean }
   | { kind: "link"; text: string; url: string; title: string; description: string }
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
-  | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number }
+  | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number; group?: boolean; unanswered?: boolean }
   | { kind: "sticker"; src: string }
   | { kind: "image"; src: string; caption?: string; hd?: boolean; gif?: boolean }
   | { kind: "album"; images: { id: string; src: string }[] }
@@ -235,6 +247,8 @@ const initialChats: Chat[] = [
 const initialMessages: Message[] = [
   { id: "m0", kind: "call", from: "Ana", direction: "missed", time: "09:12" },
   { id: "m0b", kind: "call", from: "Pedro", direction: "incoming", video: true, joined: 3, time: "09:20" },
+  { id: "m0c", kind: "call", from: "Carla", direction: "missed", group: true, time: "09:31" },
+  { id: "m0d", kind: "call", from: "me", direction: "outgoing", unanswered: true, time: "09:35", status: "read" },
   { id: "m1", kind: "text", from: "Ana", text: "Pessoal, o protótipo novo da lista de conversas está no ar", time: "10:31" },
   { id: "m1b", kind: "link", from: "Ana", text: "https://fastwa.dev/prototype", url: "https://fastwa.dev/prototype", title: "Fastwa — Protótipo da lista de conversas", description: "Estados de hover, seleção e filtros da nova lista.", time: "10:31" },
   { id: "m2", kind: "document", from: "Pedro", name: "Especificacao-v3.pdf", size: "1.2 MB", pages: 14, time: "10:33" },
@@ -392,6 +406,7 @@ export function ChatApp() {
   const [scheduling, setScheduling] = React.useState<string | null>(null)
   const [scheduledCount, setScheduledCount] = React.useState(1)
   const [scheduleLimit, setScheduleLimit] = React.useState(false)
+  const [scheduleDate, setScheduleDate] = React.useState<Date | null>(null)
   const [moreLoaded, setMoreLoaded] = React.useState<"idle" | "loading" | "done">("idle")
   const startEdit = (m: Message) => {
     if (m.kind !== "text") return
@@ -456,6 +471,20 @@ export function ChatApp() {
   const [limitSharing, setLimitSharing] = React.useState(false)
   /** WAWebPrivacyNarrativeE2ESummary dialog. */
   const [e2eOpen, setE2eOpen] = React.useState(false)
+  /** Connection / sync butterbars above the chat list (demo switcher in the menu). */
+  const [butter, setButter] = React.useState<ButterKind | null>(null)
+  /** Disappearing-messages timer per chat and its first-use NUX. */
+  const [ephemeral, setEphemeral] = React.useState<Record<string, string>>({})
+  const [ephemeralPick, setEphemeralPick] = React.useState<string | null>(null)
+  const [ephemeralNux, setEphemeralNux] = React.useState<string | null>(null)
+  /** WAWebKicNux: shown the first time a message is kept. */
+  const [kicNux, setKicNux] = React.useState<"unseen" | "open" | "seen">("unseen")
+  const [descBanner, setDescBanner] = React.useState(true)
+  const keep = (id: string) => {
+    setMessages((ms) => ms.map((x) => (x.id === id ? { ...x, kept: true, disappearing: false } : x)))
+    if (kicNux === "unseen") setKicNux("open")
+    else toast("Message kept")
+  }
   /** WAWebNewGroupPermissionsSettings */
   const [perms, setPerms] = React.useState({ editSettings: true, sendMessages: true, addMembers: true, inviteLink: true, approve: true, history: true })
   const [approveConfirm, setApproveConfirm] = React.useState(false)
@@ -712,6 +741,14 @@ export function ChatApp() {
                 <DropdownMenuItem onSelect={() => setConfirm({ kind: "markAll" })}><CheckCheck /> Mark all as read</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setConfirm({ kind: "lockApp" })}><Lock /> Lock app</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setShortcutsOpen(true)}><Keyboard /> Keyboard shortcuts</DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger><WifiOff /> Demo banners</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {BUTTER_DEMOS.map(([k, label]) => (
+                      <DropdownMenuItem key={k} onSelect={() => setButter(k)}>{label}</DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive">Log out</DropdownMenuItem>
               </DropdownMenuContent>
@@ -823,7 +860,8 @@ export function ChatApp() {
             </button>
             </>
             )}
-            {notifBar && (
+            {butter && <Butterbar kind={butter} onDismiss={() => setButter(null)} onChange={setButter} />}
+            {notifBar && !butter && (
               /* WAWebNotificationsM1Butterbar */
               <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
                 <BellOff />
@@ -1108,6 +1146,7 @@ export function ChatApp() {
                   <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select messages</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => updateChat(active.id, { muted: !active.muted })}><BellOff /> {active.muted ? "Unmute notifications" : "Mute notifications"}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setPanel("theme")}><Palette /> Chat theme</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setEphemeralPick(ephemeral[active.id] ?? "Off")}><Timer /> Disappearing messages</DropdownMenuItem>
                   {/* WAWebContactMenuDropdown */}
                   <DropdownMenuItem onSelect={() => updateChat(active.id, { pinned: !active.pinned })}>
                     <Heart /> {active.pinned ? "Remove from favourites" : "Add to favourites"}
@@ -1138,6 +1177,31 @@ export function ChatApp() {
             </ChatHeaderActions>
           </ChatHeader>
 
+          {pinned.length > 0 && (() => {
+            const pm = messages.find((x) => x.id === pinned[pinned.length - 1])
+            return pm ? (
+              /* WAWebPinnedMessagesBanner */
+              <PinnedMessageBar
+                aria-label="Go to message"
+                total={pinned.length}
+                current={pinned.length - 1}
+                onUnpin={() => setPinned((p) => p.filter((x) => x !== pm.id))}
+                onClick={() => document.getElementById(`msg-${pm.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}
+              >
+                {previewOf(pm)}
+              </PinnedMessageBar>
+            ) : null
+          })()}
+          {active.id === "1" && descBanner && pinned.length === 0 && (
+            /* WAWebGroupDescriptionBanner */
+            <div className="flex h-12 shrink-0 items-center gap-3 border-b bg-background px-4 text-sm">
+              <Info className="size-4 shrink-0 text-muted-foreground" />
+              <button type="button" onClick={() => setPanel("info")} className="min-w-0 flex-1 cursor-pointer truncate text-left">
+                <span className="font-medium">Group description</span> <span className="text-muted-foreground">· Time de produto: roadmap, protótipos e releases.</span>
+              </button>
+              <button type="button" aria-label="Close" onClick={() => setDescBanner(false)} className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"><X className="size-4" /></button>
+            </div>
+          )}
           <ChatMessages
             ref={scrollRef}
             onScroll={(e) => {
@@ -1167,6 +1231,20 @@ export function ChatApp() {
                   <Button size="sm" variant="destructive-tonal" onClick={() => setConfirm({ kind: "block", chat: active })}>Block</Button>
                   <Button size="sm" variant="tonal" onClick={() => toast("Contact saved")}>Add contact</Button>
                 </span>
+              </SystemMessage>
+            )}
+            {ephemeral[active.id] && ephemeral[active.id] !== "Off" && (
+              <SystemMessage>
+                <button type="button" className="cursor-pointer" onClick={() => setEphemeralNux(ephemeral[active.id])}>
+                  <Timer className="mr-1 inline size-3.5" />
+                  {ephemeral[active.id] === "After reading" ? "Messages in this chat will disappear after they're read." : "Disappearing messages are turned on in this chat"}
+                </button>
+              </SystemMessage>
+            )}
+            {active.id === "1" && (
+              /* WAWebMessageGroupNotification */
+              <SystemMessage>
+                <button type="button" className="cursor-pointer" onClick={() => setHistoryAdd({ send: true })}>Pedro added Lia. Click to share group history</button>
               </SystemMessage>
             )}
             {active.id === "1" && (
@@ -1231,7 +1309,7 @@ export function ChatApp() {
                 const direction = outgoing ? "outgoing" : "incoming"
                 if (m.kind === "sticker") {
                   return (
-                    <div key={m.id} data-direction={direction} className={outgoing ? "flex justify-end" : active.group ? "flex pl-[38px]" : "flex"}>
+                    <div key={m.id} id={`msg-${m.id}`} data-direction={direction} className={outgoing ? "flex justify-end" : active.group ? "flex pl-[38px]" : "flex"}>
                       <StickerMessage src={m.src} time={m.time} status={m.status && <MessageStatus status={m.status} />} />
                     </div>
                   )
@@ -1239,13 +1317,13 @@ export function ChatApp() {
                 const big = m.kind === "text" && !m.quote ? emojiOnly(m.text) : null
                 if (big && big.length <= 3)
                   return (
-                    <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${first ? "mt-1.5" : ""}`}>
+                    <div key={m.id} id={`msg-${m.id}`} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${first ? "mt-1.5" : ""}`}>
                       <EmojiMessage emoji={big} meta={<MessageMeta time={m.time} status={m.status} />} />
                       <ReactButton onPick={(e) => react(m.id, e)} />
                     </div>
                   )
                 return (
-                  <div key={m.id} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
+                  <div key={m.id} id={`msg-${m.id}`} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
                     <ContextMenu>
                       <ContextMenuTrigger asChild>
                         <MessageBubble direction={direction} tail={first} className="mt-0 max-w-[min(85%,560px)]">
@@ -1253,7 +1331,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1291,7 +1369,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} />
                   </div>
@@ -1327,6 +1405,17 @@ export function ChatApp() {
               }}
             />
           ) : (
+            <>
+            {active.group && /(^|\s)@\w*$/.test(draft) && (
+              /* Group mentions with WAWebMentionAllNuxModal's "Mention all" row */
+              <MentionSuggestions
+                items={[
+                  { id: "all", name: "Mention all", subtitle: "Notify everyone, even if they muted the group in notification settings", avatar: <span className="flex size-10 items-center justify-center rounded-full bg-wa-wash"><AtSign className="size-5" /></span> },
+                  ...["Ana", "Pedro"].map((n) => ({ id: n, name: n, avatar: <Avatar size="md"><AvatarFallback color={getAvatarColor(n)}>{n[0]}</AvatarFallback></Avatar> })),
+                ]}
+                onSelect={(m) => setDraft((d) => d.replace(/@\w*$/, `@${m.id === "all" ? "all" : m.name} `))}
+              />
+            )}
             <Composer
               value={draft}
               onValueChange={setDraft}
@@ -1375,6 +1464,7 @@ export function ChatApp() {
                 )
               }
             />
+            </>
           )}
 
           {media && (
@@ -1708,7 +1798,7 @@ export function ChatApp() {
             <Lock className="size-8" />
           </div>
           <DialogHeader className="items-center text-center">
-            <DialogTitle>Your chats and calls are private</DialogTitle>
+            <DialogTitle>{active.group ? "Your chats and calls are private" : "Your chat is private"}</DialogTitle>
             <DialogDescription>
               End-to-end encryption keeps your personal messages and calls between you and the people you choose. No one outside of the chat, not
               even WhatsApp, can read, listen to, or share them. This includes your:
@@ -2207,11 +2297,17 @@ export function ChatApp() {
             <DialogTitle>Schedule message</DialogTitle>
           </DialogHeader>
           <Input aria-label="Message" placeholder="Type a message" value={scheduling ?? ""} onChange={(e) => setScheduling(e.target.value)} />
-          <Input aria-label="Send at" type="datetime-local" defaultValue="2026-12-12T09:00" />
+          <div className="flex gap-3">
+            <DatePicker className="flex-1" value={scheduleDate} onValueChange={setScheduleDate} disablePast />
+            <label className="flex w-28 flex-col gap-1">
+              <span className="text-xs text-muted-foreground">Time</span>
+              <input aria-label="Time" type="time" defaultValue="09:00" className="h-9 border-b-2 border-wa-outline bg-transparent text-[15px] outline-none focus:border-primary" />
+            </label>
+          </div>
           <DialogFooter>
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <Button
-              disabled={!scheduling?.trim()}
+              disabled={!scheduling?.trim() || !scheduleDate}
               onClick={() => {
                 setScheduledCount((n) => n + 1)
                 updateChat(active.id, { preview: "You scheduled a message", scheduled: true })
@@ -2351,6 +2447,81 @@ export function ChatApp() {
           <DialogFooter>
             <Button variant="outline" onClick={() => { setHistoryAdd(null); toast("Members added") }}>Not now</Button>
             <Button onClick={() => { toast(historyAdd?.send ? "Members added with 100 recent messages" : "Members added"); setHistoryAdd(null) }}>Add</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WAWebEphemeralSettings: timer picker */}
+      <Dialog open={ephemeralPick !== null} onOpenChange={(o) => !o && setEphemeralPick(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Disappearing messages</DialogTitle>
+            <DialogDescription>For more privacy and storage, all new messages will disappear for everyone in this chat after the selected duration.</DialogDescription>
+          </DialogHeader>
+          <RadioGroup value={ephemeralPick ?? "Off"} onValueChange={setEphemeralPick} className="gap-0">
+            {["24 hours", "7 days", "90 days", "After reading", "Off"].map((d) => (
+              <label key={d} className="flex h-12 cursor-pointer items-center gap-4 px-1 text-base">
+                <RadioGroupItem value={d} /> {d}
+              </label>
+            ))}
+          </RadioGroup>
+          {ephemeralPick === "After reading" && (
+            /* WAWebAfterReadNux */
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">After reading timer</span>: messages in this chat will disappear after they&apos;re read. Unread messages will disappear after 24 hours.
+            </p>
+          )}
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              onClick={() => {
+                const v = ephemeralPick ?? "Off"
+                setEphemeral((e) => ({ ...e, [active.id]: v }))
+                setEphemeralPick(null)
+                if (v !== "Off") setEphemeralNux(v)
+              }}
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* WAWebEphemeralKicNux */}
+      <Dialog open={ephemeralNux !== null} onOpenChange={(o) => !o && setEphemeralNux(null)}>
+        <DialogContent className="sm:max-w-[420px]">
+          <div className="mx-auto mt-2 flex size-16 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized"><Timer className="size-8" /></div>
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Disappearing messages are on in this chat</DialogTitle>
+            <DialogDescription>This increases your privacy and can improve storage on your device.</DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col gap-3 text-sm">
+            <li className="flex gap-3"><Timer className="size-5 shrink-0 text-muted-foreground" />
+              {ephemeralNux === "After reading"
+                ? "With the after reading timer, messages disappear after they're read. Unread messages disappear after 24 hours."
+                : "New messages disappear after the selected duration, except when kept."}
+            </li>
+            <li className="flex gap-3"><Bookmark className="size-5 shrink-0 text-muted-foreground" />Anyone can keep or unkeep messages in the chat. Group admins can limit this.</li>
+            <li className="flex gap-3"><ShieldAlert className="size-5 shrink-0 text-muted-foreground" />People may find other ways to save messages.</li>
+          </ul>
+          <DialogFooter>
+            <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* WAWebKicNux */}
+      <Dialog open={kicNux === "open"} onOpenChange={(o) => !o && setKicNux("seen")}>
+        <DialogContent className="sm:max-w-[420px]">
+          <div className="mx-auto mt-2 flex size-16 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized"><Bookmark className="size-8" /></div>
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>You can now keep messages in the chat from disappearing</DialogTitle>
+          </DialogHeader>
+          <ul className="flex flex-col gap-3 text-sm">
+            <li className="flex gap-3"><Bookmark className="size-5 shrink-0 text-muted-foreground" />Keep messages you want to refer back to by selecting the bookmark icon.</li>
+            <li className="flex gap-3"><Users className="size-5 shrink-0 text-muted-foreground" />Kept messages will not disappear from the chat, and everyone can see them.</li>
+            <li className="flex gap-3"><ShieldCheck className="size-5 shrink-0 text-muted-foreground" />Anyone can keep messages in the chat, but you have the final say if your messages are kept or not. If you unkeep your message, no one can keep it again.</li>
+          </ul>
+          <DialogFooter>
+            <DialogClose asChild><Button className="w-full">OK</Button></DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -2562,8 +2733,10 @@ function MessageBody({
           direction={m.direction}
           type={m.video ? "video" : "voice"}
           time={m.time}
+          group={m.group}
+          unanswered={m.unanswered}
           onCallBack={() => toast("Calling…")}
-          actionLabel={m.direction === "missed" ? "Call back" : `Call ${m.from}`}
+          actionLabel={m.direction === "missed" || m.from === "me" ? "Call back" : `Call ${m.from}`}
         />
       )
     case "album":
@@ -2659,6 +2832,113 @@ function GifPlayOverlay() {
   )
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                 Butterbars                                 */
+/* -------------------------------------------------------------------------- */
+
+type ButterKind =
+  | "offline"
+  | "phone"
+  | "resume"
+  | "loading"
+  | "syncing"
+  | "update"
+  | "locale"
+  | "brigading"
+  | "backgroundSync"
+  | "logout"
+  | "managed"
+  | "takeover"
+
+const BUTTER_DEMOS: [ButterKind, string][] = [
+  ["offline", "Computer not connected"],
+  ["phone", "Phone not connected"],
+  ["resume", "Connecting to WhatsApp"],
+  ["loading", "Messages are loading"],
+  ["syncing", "Syncing chats"],
+  ["update", "New version available"],
+  ["locale", "Language out of sync"],
+  ["brigading", "High volume of messages"],
+  ["backgroundSync", "Background sync"],
+  ["logout", "Logged out"],
+  ["managed", "Managed account"],
+  ["takeover", "Contacts being restored"],
+]
+
+/** WAWeb*Butterbar: one-line status banners at the top of the chat list. */
+function Butterbar({ kind, onDismiss, onChange }: { kind: ButterKind; onDismiss: () => void; onChange: (k: ButterKind | null) => void }) {
+  const [retrying, setRetrying] = React.useState(false)
+  const [blocking, setBlocking] = React.useState(true)
+  const link = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">{label}</button>
+  )
+  const body: Record<ButterKind, { icon: React.ReactNode; variant: "info" | "warning" | "negative" | "accent"; title: string; text?: React.ReactNode; action?: React.ReactNode }> = {
+    /* WAWebOfflineButterbar */
+    offline: { icon: <WifiOff />, variant: "warning", title: "Computer not connected", text: "Make sure your computer has an active internet connection." },
+    /* WAWebPrimaryButterbar */
+    phone: { icon: <Smartphone />, variant: "warning", title: "Phone not connected", text: "Make sure your phone has an active internet connection." },
+    /* WAWebResumeButterbar */
+    resume: {
+      icon: <RefreshCw className={retrying ? "animate-spin" : undefined} />,
+      variant: "warning",
+      title: "Connecting to WhatsApp",
+      text: retrying ? "Retrying…" : "Retrying in 5s…",
+      action: !retrying && link("Retry now", () => { setRetrying(true); setTimeout(() => onChange(null), 1500) }),
+    },
+    /* WAWebOfflineProgressButterbar */
+    loading: {
+      icon: <Spinner size={22} />,
+      variant: "info",
+      title: "Messages are loading.",
+      text: "Messages are still loading. You can continue to wait, or log out and relink with your phone.",
+    },
+    /* WAWebOfflineResumeProgressToastbar */
+    syncing: { icon: <RefreshCw className="animate-spin" />, variant: "info", title: "Syncing chats..." },
+    /* WAWebPrimaryButterbar (update) */
+    update: { icon: <Download />, variant: "accent", title: "A new version of WhatsApp is available.", action: link("Refresh to update", () => location.reload()) },
+    /* WAWebLocaleManualUpdateButterbar */
+    locale: {
+      icon: <Languages />,
+      variant: "info",
+      title: "Language out of sync",
+      text: "The language on this device doesn't match the language on your phone",
+      action: link("Update now", onDismiss),
+    },
+    /* WAWebBrigadingButterBar */
+    brigading: {
+      icon: <ShieldAlert />,
+      variant: blocking ? "info" : "warning",
+      title: blocking ? "Your device is receiving a high volume of messages" : "Message blocking turned off",
+      text: blocking ? "Messages from unknown accounts are being blocked." : "Messages from unknown accounts aren't being blocked anymore.",
+      action: link(blocking ? "Turn off in settings" : "Turn on in settings", () => setBlocking((b) => !b)),
+    },
+    /* WAWebChatButterbar */
+    backgroundSync: { icon: <RefreshCw />, variant: "info", title: "Background sync on", action: link("Turn off", onDismiss) },
+    /* WAWebLogoutReasonBanner */
+    logout: { icon: <LogOut />, variant: "negative", title: "You have been logged out. To log back in, you will need to verify your phone number." },
+    /* WAWebManagedAccountBanner */
+    managed: { icon: <Building2 />, variant: "info", title: "This is a managed account." },
+    /* WAWebAccountTakeOverBanner */
+    takeover: {
+      icon: <ShieldCheck />,
+      variant: "info",
+      title: "Some contacts that are used for your privacy settings aren't fully restored.",
+      text: "For additional security, your contacts will be fully restored later.",
+    },
+  }
+  const b = body[kind]
+  return (
+    <AlertBanner role="status" variant={b.variant} className="mx-3 my-2 w-auto" onDismiss={onDismiss}>
+      {b.icon}
+      <AlertBannerContent>
+        <AlertBannerTitle className="text-sm">{b.title}</AlertBannerTitle>
+        {b.text && <AlertBannerDescription className="text-xs">{b.text}</AlertBannerDescription>}
+        {b.action}
+      </AlertBannerContent>
+    </AlertBanner>
+  )
+}
+
 function MessageMenu({
   message,
   onReply,
@@ -2667,6 +2947,7 @@ function MessageMenu({
   onEdit,
   onPin,
   onAdminReview,
+  onKeep,
   kind,
 }: {
   message: Message
@@ -2677,6 +2958,8 @@ function MessageMenu({
   onPin?: () => void
   /** Group chats: WAWebReportToAdminPopup. */
   onAdminReview?: () => void
+  /** Disappearing messages: keep in chat (WAWebKicNux on first use). */
+  onKeep?: () => void
   kind: "context" | "dropdown"
 }) {
   const Content = kind === "context" ? ContextMenuContent : DropdownMenuContent
@@ -2714,6 +2997,7 @@ function MessageMenu({
       {message.from === "me" && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
       <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
+      {message.disappearing && onKeep && <Item onSelect={onKeep}><Bookmark /> Keep</Item>}
       {message.from !== "me" && onAdminReview && <Item onSelect={onAdminReview}><ShieldAlert /> Send for admin review</Item>}
       <Sep />
       <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>

@@ -808,8 +808,14 @@ function CallMessage({
   joined,
   onCallBack,
   actionLabel = "Call back",
+  group,
+  unanswered,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Group call log (WAWebMessageNotificationCallLog): "Missed group call". */
+  group?: boolean
+  /** Outgoing call nobody picked up: "No answer". */
+  unanswered?: boolean
   direction: CallDirection
   type?: CallType
   title?: React.ReactNode
@@ -823,7 +829,9 @@ function CallMessage({
 }) {
   const defaultTitle =
     direction === "missed"
-      ? `Missed ${type} call`
+      ? group
+        ? "Missed group call"
+        : `Missed ${type} call`
       : `${type === "video" ? "Video" : "Voice"} call`
   return (
     <div
@@ -845,7 +853,7 @@ function CallMessage({
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">{title ?? defaultTitle}</div>
           <div className="flex items-center gap-1 text-xs text-wa-bubble-meta">
-            {detail ?? (joined != null ? `${time ?? ""} \u2022 ${joined} joined` : direction === "missed" ? "Tap to call back" : null)}
+            {detail ?? (joined != null ? `${time ?? ""} \u2022 ${joined} joined` : direction === "missed" ? "Click to call back" : unanswered ? "No answer" : null)}
           </div>
         </div>
         {time && joined == null && <span className="self-end text-[11px] text-wa-bubble-meta">{time}</span>}

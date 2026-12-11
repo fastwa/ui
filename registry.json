@@ -1071,6 +1071,26 @@
       ]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Calendar with month navigation and a validated dd/mm/yyyy text field with a calendar popover.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme",
+        "@fastwa/popover"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "chat-theme",
       "type": "registry:ui",
       "title": "Chat Theme",
@@ -1520,7 +1540,8 @@
         "@fastwa/input",
         "@fastwa/empty-state",
         "@fastwa/radio-group",
-        "@fastwa/spinner"
+        "@fastwa/spinner",
+        "@fastwa/date-picker"
       ],
       "files": [
         {
