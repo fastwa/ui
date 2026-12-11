@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Camera, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
+import { Camera, Pencil, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown,
   Trash2, UserPlus, Users, UsersRound } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
@@ -166,6 +166,16 @@ export function CommunitiesApp() {
   const [selfDemote, setSelfDemote] = React.useState(false)
   /** Demo switch that makes actions fail with the source error copy. */
   const [failing, setFailing] = React.useState(false)
+  const [renaming, setRenaming] = React.useState<string | null>(null)
+  const rename = (name: string) => {
+    setCommunities((cs) => cs.map((c) => (c.id === activeId ? { ...c, name } : c)))
+    // WAWebCommunitySubjectChangePopups: the announcement group keeps its old name on failure.
+    if (failing)
+      toast.error("Announcement group name wasn't updated", {
+        description: "The community name was updated, but the announcement group wasn't. Click to try again.",
+        action: { label: "Try again", onClick: () => toast("Announcement group renamed") },
+      })
+  }
   /** WAWebCagPhoneNumberPrivacyNux: first visit to Announcements as an admin. */
   const [phoneNux, setPhoneNux] = React.useState<null | "open" | "seen">(null)
   /** Main area: community home or its Announcements chat. */
@@ -545,7 +555,12 @@ export function CommunitiesApp() {
               <Avatar size="xl" shape="square" className="size-[120px] text-4xl">
                 <AvatarFallback color={active.color}>{active.initials}</AvatarFallback>
               </Avatar>
-              <h2 className="mt-3 mb-1.5 text-2xl break-words">{active.name}</h2>
+              <h2 className="mt-3 mb-1.5 flex items-center gap-1 text-2xl break-words">
+                {active.name}
+                {active.id === "c1" && (
+                  <Button variant="ghost" size="icon" aria-label="Edit community name" onClick={() => setRenaming(active.name)}><Pencil /></Button>
+                )}
+              </h2>
               <p className="text-sm text-muted-foreground">Community · {active.groups.length + 1} {active.groups.length === 0 ? "group" : "groups"}</p>
               <ActionTileGroup className="mt-5">
                 <ActionTile icon={<UserPlus />} label="Add members" onClick={() => toast("Add members flow would open here")} />
@@ -996,6 +1011,27 @@ export function CommunitiesApp() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={renaming !== null} onOpenChange={(o) => !o && setRenaming(null)}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Community name</DialogTitle>
+          </DialogHeader>
+          <Input value={renaming ?? ""} maxLength={100} onChange={(e) => setRenaming(e.target.value)} />
+          <DialogFooter>
+            <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+            <Button
+              disabled={!renaming?.trim()}
+              onClick={() => {
+                rename(renaming!.trim())
+                setRenaming(null)
+              }}
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* WAWebCommunitySubgroupSuggestionsDrawer reject-all confirmation */}
       <Dialog open={rejectAll} onOpenChange={setRejectAll}>
         <DialogContent className="sm:max-w-[400px]">
@@ -1010,7 +1046,7 @@ export function CommunitiesApp() {
         </DialogContent>
       </Dialog>
 
-      {/* WAWebCommunitySubgroupSuggestionsModals: ApproveLimit ("Community is full") and WAWebCommunityLinkingFailedModal (partial add) */}
+      {/* WAWebCommunitySubgroupSuggestionsModals: WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit ("Community is full") and WAWebCommunityLinkingFailedModal (partial add) */}
       <Dialog open={full !== null} onOpenChange={(o) => !o && setFull(null)}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
@@ -1034,7 +1070,7 @@ export function CommunitiesApp() {
         </DialogContent>
       </Dialog>
 
-      {/* WAWebCagPhoneNumberPrivacyNux (admin variant) */}
+      {/* WAWebCagPhoneNumberPrivacyNux (admin variant) in the WAWebPhoneNumberPrivacyNux shell */}
       <Dialog open={phoneNux === "open"} onOpenChange={(o) => !o && setPhoneNux("seen")}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>

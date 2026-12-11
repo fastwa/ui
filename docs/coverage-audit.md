@@ -4,33 +4,14 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 | Status | Count |
 |---|---|
-| Ported (module cited in kit source) | 92 |
+| Ported (module cited in kit source) | 112 |
 | Equivalent in kit (implemented, not cited by name) | 38 |
-| Not ported (visible UI) | 20 |
+| Not ported (visible UI) | 0 |
 | Out of scope (listeners, managers, portals, Business/Newsletter/AI agents) | 37 |
 
 ## Not ported
 
-- [ ] `WAWebCallLinkPreviewThumbnail`
-- [ ] `WAWebCallLogDataUsageText`
-- [ ] `WAWebCallLogEntryChatImage`
-- [ ] `WAWebCallLogIcceBubble`
-- [ ] `WAWebCallLogJoinOngoingCell`
-- [ ] `WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit`
-- [ ] `WAWebCommunitySubjectChangePopups`
-- [ ] `WAWebDialerUnknownContactWithCallButtons`
-- [ ] `WAWebGroupCallDropdownWithTrigger`
-- [ ] `WAWebGroupCallParticipantSelector`
-- [ ] `WAWebOneOnOneIcceCallBubble`
-- [ ] `WAWebPhoneNumberPrivacyNux`
-- [ ] `WAWebPrivacyModeBlurPresetDrawer`
-- [ ] `WAWebPrivacyModeCustomizePanel`
-- [ ] `WAWebSettingsCheckList`
-- [ ] `WAWebVoipCallLinkLoadingPreview`
-- [ ] `WAWebVoipCallTransferJoinHereButton`
-- [ ] `WAWebVoipCallingNavNux`
-- [ ] `WAWebVoipCameraAutoOffModal`
-- [ ] `WAWebVoipCameraPermissionDeniedGuide`
+None. Bodies that load on demand (`*Loadable`: the dial pad, the schedule-call form, the chat-list call buttons) were not in the capture and were rebuilt from WDS components; their wrappers are ported.
 
 ## Equivalent in kit
 
@@ -75,6 +56,26 @@ Every `*.react` module in the capture whose name mentions calls, VoIP, communiti
 
 ## Ported
 
+- `WAWebVoipCameraPermissionDeniedGuide`
+- `WAWebVoipCameraAutoOffModal`
+- `WAWebVoipCallingNavNux`
+- `WAWebVoipCallTransferJoinHereButton`
+- `WAWebVoipCallLinkLoadingPreview`
+- `WAWebSettingsCheckList`
+- `WAWebPrivacyModeCustomizePanel`
+- `WAWebPrivacyModeBlurPresetDrawer`
+- `WAWebPhoneNumberPrivacyNux`
+- `WAWebOneOnOneIcceCallBubble`
+- `WAWebGroupCallParticipantSelector`
+- `WAWebGroupCallDropdownWithTrigger`
+- `WAWebDialerUnknownContactWithCallButtons`
+- `WAWebCommunitySubjectChangePopups`
+- `WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit`
+- `WAWebCallLogJoinOngoingCell`
+- `WAWebCallLogIcceBubble`
+- `WAWebCallLogEntryChatImage`
+- `WAWebCallLogDataUsageText`
+- `WAWebCallLinkPreviewThumbnail`
 - `WAWebSuspendedCommunityMsgBar`
 - `WAWebCommunityTabbedInfoDrawer`
 - `WAWebCommunitySuspendedMessagePreview`

@@ -1473,7 +1473,9 @@
         "@fastwa/poll-composer",
         "@fastwa/shortcuts-dialog",
         "@fastwa/status",
-        "@fastwa/dialog"
+        "@fastwa/dialog",
+        "@fastwa/popover",
+        "@fastwa/checkbox"
       ],
       "files": [
         {

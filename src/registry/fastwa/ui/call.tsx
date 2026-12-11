@@ -390,9 +390,12 @@ function CallInfo({
   type = "voice",
   time,
   participants,
+  dataUsage,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** WAWebCallLogDataUsageText: e.g. "1.2 MB". */
+  dataUsage?: string
   /** Avatar + name block shown above the card. */
   header?: React.ReactNode
   direction: CallDirection
@@ -412,6 +415,7 @@ function CallInfo({
             {time != null && <span className="text-muted-foreground"> at {time}</span>}
           </span>
         </div>
+        {dataUsage && <p className="mt-2 pl-8 text-sm text-muted-foreground">{dataUsage} of data used during this call</p>}
         {children}
       </div>
       {participants && participants.length > 0 && (
@@ -800,7 +804,9 @@ function CallMessage({
   title,
   detail,
   time,
+  joined,
   onCallBack,
+  actionLabel = "Call back",
   ...props
 }: React.ComponentProps<"div"> & {
   direction: CallDirection
@@ -808,7 +814,11 @@ function CallMessage({
   title?: React.ReactNode
   detail?: React.ReactNode
   time?: React.ReactNode
+  /** Group call bubble (WAWebCallLogIcceBubble): "{time} • {n} joined". */
+  joined?: number
   onCallBack?: () => void
+  /** Button label; one-on-one bubbles use "Call {name}" (WAWebOneOnOneIcceCallBubble). */
+  actionLabel?: React.ReactNode
 }) {
   const defaultTitle =
     direction === "missed"
@@ -834,10 +844,10 @@ function CallMessage({
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">{title ?? defaultTitle}</div>
           <div className="flex items-center gap-1 text-xs text-wa-bubble-meta">
-            {detail ?? (direction === "missed" ? "Tap to call back" : null)}
+            {detail ?? (joined != null ? `${time ?? ""} \u2022 ${joined} joined` : direction === "missed" ? "Tap to call back" : null)}
           </div>
         </div>
-        {time && <span className="self-end text-[11px] text-wa-bubble-meta">{time}</span>}
+        {time && joined == null && <span className="self-end text-[11px] text-wa-bubble-meta">{time}</span>}
       </div>
       {onCallBack && (
         <button
@@ -845,15 +855,79 @@ function CallMessage({
           onClick={onCallBack}
           className="h-10 cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
         >
-          Call back
+          {actionLabel}
         </button>
       )}
     </div>
   )
 }
 
+/**
+ * Round call-link thumbnail (WAWebCallLinkPreviewThumbnail): phone or
+ * camera glyph centred on surface-default.
+ */
+function CallLinkThumbnail({ className, type = "voice", ...props }: React.ComponentProps<"span"> & { type?: CallType }) {
+  return (
+    <span
+      data-slot="call-link-thumbnail"
+      className={cn("flex size-full items-center justify-center rounded-full bg-background text-foreground", className)}
+      {...props}
+    >
+      {type === "video" ? <Video className="size-1/2 fill-current" /> : <Phone className="size-1/2 fill-current" />}
+    </span>
+  )
+}
+
+/**
+ * Ongoing call row at the top of the calls list (WAWebCallLogJoinOngoingCell):
+ * "Ongoing voice call" with Join, Join here when the call is on another of
+ * your devices (WAWebVoipCallTransferJoinHereButton), or Return while you
+ * are in it.
+ */
+function OngoingCallItem({
+  className,
+  avatar,
+  name,
+  type = "voice",
+  state = "join",
+  onAction,
+  ...props
+}: React.ComponentProps<"div"> & {
+  avatar: React.ReactNode
+  name: React.ReactNode
+  type?: CallType
+  state?: "join" | "join-here" | "return"
+  onAction?: () => void
+}) {
+  return (
+    <div data-slot="ongoing-call-item" className={cn("mx-3 flex h-[72px] items-center gap-3 rounded-xl px-3", className)} {...props}>
+      <span className="size-[49px] shrink-0 [&>*]:!size-full">{avatar}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-base leading-[21px]">{name}</span>
+        <span className="flex items-center gap-1 truncate text-sm text-primary">
+          {type === "video" ? <Video className="size-4" /> : <Phone className="size-4" />}
+          {type === "video" ? "Ongoing video call" : "Ongoing voice call"}
+        </span>
+      </span>
+      <button
+        type="button"
+        onClick={onAction}
+        className={cn(
+          "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium",
+          state === "return" ? "bg-wa-accent-deemphasized text-wa-accent-emphasized" : "bg-primary text-primary-foreground hover:bg-primary/90"
+        )}
+      >
+        {state !== "return" && (type === "video" ? <Video className="size-4" /> : <Phone className="size-4" />)}
+        {state === "return" ? "Return" : state === "join-here" ? "Join here" : "Join"}
+      </button>
+    </div>
+  )
+}
+
 export {
   CallActionItem,
+  CallLinkThumbnail,
+  OngoingCallItem,
   CallInfo,
   Dialpad,
   CallLinkCard,

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, ExternalLink, PhoneOff, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, X } from "lucide-react"
+import { CalendarClock, CheckSquare, Copy, ExternalLink, PhoneOff, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, VideoOff, X } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
@@ -11,6 +11,7 @@ import {
   CallActionItem,
   CallGrid,
   CallInfo,
+  OngoingCallItem,
   CallHeader,
   CallsEmptyState,
   CallsEmptyTile,
@@ -85,6 +86,7 @@ function initials(name: string) {
 
 const GROUP_MEMBERS = ["Ana", "Pedro", "Carla"]
 
+/** Call log photo (WAWebCallLogEntryChatImage): contact photo, or the split group-call photo. */
 function ContactAvatar({ name, group, size = "md" }: { name: string; group?: boolean; size?: "md" | "lg" | "xl" }) {
   if (group && size === "md")
     return (
@@ -167,6 +169,10 @@ export function CallsApp() {
   const [phase, setPhase] = React.useState<"calling" | "connected" | "reconnecting">("calling")
   /** WAWebVoipPopoutOpeningPlaceholder: the call moved to its own window. */
   const [poppedOut, setPoppedOut] = React.useState(false)
+  /** Ongoing group call in Família: on another device ("elsewhere") or joined here. */
+  const [ongoing, setOngoing] = React.useState<null | "elsewhere" | "here">("elsewhere")
+  /** WAWebVoipCameraAutoOffModal / WAWebVoipCameraPermissionDeniedGuide demo triggers. */
+  const [cameraNotice, setCameraNotice] = React.useState<null | "auto-off" | "unavailable">(null)
   /** WAWebVoipScreenShareUpdateAppModal, shown before the first share. */
   const [shareNotice, setShareNotice] = React.useState<null | "open" | "seen">(null)
   const elapsed = useTimer(!!active && phase !== "calling")
@@ -319,6 +325,15 @@ export function CallsApp() {
                     <DropdownMenuItem disabled={!active || phase !== "connected"} onSelect={() => setPhase("reconnecting")}>
                       <RefreshCw /> Simulate reconnecting
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!active || active.type !== "video" || cameraOff}
+                      onSelect={() => {
+                        setCameraOff(true)
+                        setCameraNotice("auto-off")
+                      }}
+                    >
+                      <VideoOff /> Simulate poor connection
+                    </DropdownMenuItem>
                     <DropdownMenuItem disabled={!active || poppedOut} onSelect={() => setPoppedOut(true)}>
                       <ExternalLink /> Open call in new window
                     </DropdownMenuItem>
@@ -400,6 +415,21 @@ export function CallsApp() {
                     ))}
                   </>
                 )}
+                {ongoing && (
+                  <>
+                    <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Ongoing</h3>
+                    <OngoingCallItem
+                      avatar={<ContactAvatar name="Família" group />}
+                      name="Família"
+                      state={active?.id === "ongoing" ? "return" : ongoing === "elsewhere" ? "join-here" : "join"}
+                      onAction={() => {
+                        if (active?.id === "ongoing") return setPoppedOut(false)
+                        setOngoing("here")
+                        start({ id: "ongoing", name: "Família", direction: "incoming", type: "voice", time: "", group: true })
+                      }}
+                    />
+                  </>
+                )}
                 <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Recent</h3>
                 <div role="list">
                   {entries.map((e) => (
@@ -471,7 +501,9 @@ export function CallsApp() {
               <CallHeader
                 title={active.name}
                 status={
-                  phase === "calling"
+                  phase === "calling" && active.id === "link"
+                    ? /* WAWebVoipCallLinkLoadingPreview */ "Connecting..."
+                    : phase === "calling"
                     ? `Calling… · ${active.type === "video" ? "Video call" : "Voice call"}`
                     : phase === "reconnecting"
                       ? "Reconnecting..."
@@ -502,14 +534,17 @@ export function CallsApp() {
                 cameraOff={cameraOff}
                 sharing={sharing}
                 onToggleMute={() => setMuted((m) => !m)}
-                onToggleCamera={() => setCameraOff((c) => !c)}
+                onToggleCamera={() => (cameraOff && active.id.startsWith("dial-") ? setCameraNotice("unavailable") : setCameraOff((c) => !c))}
                 onToggleShare={() => {
                   if (!sharing && shareNotice === null) setShareNotice("open")
                   else setSharing((s) => !s)
                 }}
                 onAddParticipant={() => {}}
                 onMore={() => {}}
-                onEnd={() => setActive(null)}
+                onEnd={() => {
+                  if (active.id === "ongoing") setOngoing(null)
+                  setActive(null)
+                }}
               />
             </CallScreen>
           ) : info ? (
@@ -520,6 +555,7 @@ export function CallsApp() {
               </div>
               <div className="mx-auto w-full max-w-[520px] overflow-y-auto px-6 py-6">
                 <CallInfo
+                  dataUsage={info.direction === "missed" ? undefined : info.type === "video" ? "4.8 MB" : "1.2 MB"}
                   direction={info.direction}
                   type={info.type}
                   time={info.time}
@@ -654,6 +690,13 @@ export function CallsApp() {
               <DialogTitle>Call a number</DialogTitle>
             </DialogHeader>
             <Dialpad value={dialer ?? ""} onValueChange={setDialer} />
+            {dialer && dialer.replace(/\D/g, "").length >= 6 && (
+              /* WAWebDialerUnknownContactWithCallButtons: unknown number + call buttons */
+              <div className="flex items-center gap-3 rounded-xl bg-wa-wash px-3 py-2">
+                <Avatar><AvatarFallback color="gray"><Users className="size-5" /></AvatarFallback></Avatar>
+                <span className="min-w-0 flex-1 truncate text-base tabular-nums">{dialer}</span>
+              </div>
+            )}
             <div className="flex justify-center gap-6 pt-2">
               {(["voice", "video"] as const).map((t) => (
                 <button
@@ -755,6 +798,21 @@ export function CallsApp() {
               >
                 OK
               </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={cameraNotice !== null} onOpenChange={(o) => !o && setCameraNotice(null)}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>{cameraNotice === "auto-off" ? "Video turned off" : "Camera unavailable"}</DialogTitle>
+              <DialogDescription>
+                {cameraNotice === "auto-off"
+                  ? "Your video was turned off because of a poor connection. You can turn it back on at any time."
+                  : "Your camera may be in use by another app. Close it and try again."}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild><Button>OK</Button></DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>

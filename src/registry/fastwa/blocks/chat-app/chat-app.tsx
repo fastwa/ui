@@ -99,6 +99,8 @@ import {
 } from "@/registry/fastwa/ui/message-bubble"
 import { MessageMeta } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
+import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/fastwa/ui/popover"
+import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
 import { ReactionPicker } from "@/registry/fastwa/ui/reaction-picker"
 import { ReplyPreview } from "@/registry/fastwa/ui/reply-preview"
@@ -165,7 +167,7 @@ type Message = {
   | { kind: "document"; name: string; size: string; pages?: number }
   | { kind: "link"; text: string; url: string; title: string; description: string }
   | { kind: "poll"; question: string; options: PollOption[]; selected: string[] }
-  | { kind: "call"; direction: "missed" | "incoming" | "outgoing" }
+  | { kind: "call"; direction: "missed" | "incoming" | "outgoing"; video?: boolean; joined?: number }
   | { kind: "sticker"; src: string }
   | { kind: "image"; src: string; caption?: string }
   | { kind: "album"; images: { id: string; src: string }[] }
@@ -184,6 +186,7 @@ const initialChats: Chat[] = [
 
 const initialMessages: Message[] = [
   { id: "m0", kind: "call", from: "Ana", direction: "missed", time: "09:12" },
+  { id: "m0b", kind: "call", from: "Pedro", direction: "incoming", video: true, joined: 3, time: "09:20" },
   { id: "m1", kind: "text", from: "Ana", text: "Pessoal, o protótipo novo da lista de conversas está no ar", time: "10:31" },
   { id: "m1b", kind: "link", from: "Ana", text: "https://fastwa.dev/prototype", url: "https://fastwa.dev/prototype", title: "Fastwa — Protótipo da lista de conversas", description: "Estados de hover, seleção e filtros da nova lista.", time: "10:31" },
   { id: "m2", kind: "document", from: "Pedro", name: "Especificacao-v3.pdf", size: "1.2 MB", pages: 14, time: "10:33" },
@@ -296,6 +299,8 @@ export function ChatApp() {
   const [filter, setFilter] = React.useState("all")
   const [callingBanner, setCallingBanner] = React.useState(true)
   const [notifBar, setNotifBar] = React.useState(true)
+  const [callsNux, setCallsNux] = React.useState(true)
+  const [callPick, setCallPick] = React.useState<string[]>([])
   const [messages, setMessages] = React.useState(initialMessages)
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
@@ -392,9 +397,22 @@ export function ChatApp() {
             <NavRailItem label="Chats" active badge={chats.reduce((n, c) => n + (c.unread && !c.muted ? c.unread : 0), 0)}>
               <MessageCircle />
             </NavRailItem>
-            <NavRailItem label="Calls">
-              <Phone />
-            </NavRailItem>
+            {/* WAWebVoipCallingNavNux */}
+            <Popover open={callsNux} onOpenChange={setCallsNux}>
+              <PopoverAnchor asChild>
+                <span className="flex">
+                  <NavRailItem label="Calls" onClick={() => setCallsNux(false)}>
+                    <Phone />
+                  </NavRailItem>
+                </span>
+              </PopoverAnchor>
+              <PopoverContent side="right" align="start" arrow className="w-64 px-3 pt-[9px] pb-[11px] text-sm">
+                <p>View recent calls, or start a new one with up to 32 people.</p>
+                <div className="flex justify-end pt-2">
+                  <Button size="sm" variant="borderless" onClick={() => setCallsNux(false)}>OK</Button>
+                </div>
+              </PopoverContent>
+            </Popover>
             <NavRailItem label="Status" badge>
               <CircleDashed />
             </NavRailItem>
@@ -624,8 +642,50 @@ export function ChatApp() {
               <ChatHeaderSubtitle>{active.group ? "Ana, Pedro, Você" : "online"}</ChatHeaderSubtitle>
             </ChatHeaderInfo>
             <ChatHeaderActions>
-              <Button variant="ghost" size="icon" aria-label="Video call"><Video /></Button>
-              <Button variant="ghost" size="icon" aria-label="Voice call"><Phone /></Button>
+              {active.group ? (
+                /* WAWebGroupCallDropdownWithTrigger + WAWebGroupCallParticipantSelector */
+                <Popover onOpenChange={(o) => o && setCallPick(["Ana", "Pedro"])}>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="Group call"><Video /></Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="end" className="w-80 p-0 shadow-[0_12px_16px_-4px_rgb(10_10_10/.1)]">
+                    <p className="px-4 pt-4 pb-2 text-sm text-muted-foreground">Select people to start a call</p>
+                    <div className="flex flex-col pb-2">
+                      {["Ana", "Pedro"].map((n) => (
+                        <label key={n} className="flex h-14 cursor-pointer items-center gap-3 px-4 hover:bg-wa-highlight">
+                          <Avatar size="sm"><AvatarFallback color={authorAvatar[n] ?? getAvatarColor(n)}>{n[0]}</AvatarFallback></Avatar>
+                          <span className="flex-1 text-base">{n}</span>
+                          <Checkbox
+                            checked={callPick.includes(n)}
+                            onCheckedChange={(v) => setCallPick((p) => (v ? [...p, n] : p.filter((x) => x !== n)))}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2 border-t px-4 py-3">
+                      <span className="flex-1 text-sm text-muted-foreground">{callPick.length} selected</span>
+                      {(["voice", "video"] as const).map((t) => (
+                        <PopoverClose key={t} asChild>
+                          <Button
+                            size="sm"
+                            variant={t === "video" ? "filled" : "tonal"}
+                            disabled={callPick.length === 0}
+                            aria-label={`Call ${callPick.length} selected (${t})`}
+                            onClick={() => toast(`Calling ${callPick.join(", ")}…`)}
+                          >
+                            {t === "video" ? <Video /> : <Phone />} {t === "video" ? "Video" : "Voice"}
+                          </Button>
+                        </PopoverClose>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              ) : (
+                <>
+                  <Button variant="ghost" size="icon" aria-label="Video call"><Video /></Button>
+                  <Button variant="ghost" size="icon" aria-label="Voice call"><Phone /></Button>
+                </>
+              )}
               <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setPanel("search")}><Search /></Button>
             </ChatHeaderActions>
           </ChatHeader>
@@ -1143,7 +1203,19 @@ function MessageBody({ message: m, onVote }: { message: Message; onVote: (id: st
         </>
       )
     case "call":
-      return <CallMessage direction={m.direction} time={m.time} onCallBack={() => toast("Calling…")} />
+      return m.joined != null ? (
+        /* WAWebCallLogIcceBubble: group call summary */
+        <CallMessage direction={m.direction} type={m.video ? "video" : "voice"} title={m.video ? "Video call" : "Voice call"} time={m.time} joined={m.joined} />
+      ) : (
+        /* WAWebOneOnOneIcceCallBubble: Call {name} for answered calls, Call back when missed */
+        <CallMessage
+          direction={m.direction}
+          type={m.video ? "video" : "voice"}
+          time={m.time}
+          onCallBack={() => toast("Calling…")}
+          actionLabel={m.direction === "missed" ? "Call back" : `Call ${m.from}`}
+        />
+      )
     case "album":
       return (
         <AlbumMessage

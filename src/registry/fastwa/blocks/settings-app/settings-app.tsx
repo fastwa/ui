@@ -59,9 +59,12 @@ import { Toaster, toast } from "@/registry/fastwa/ui/toast"
 
 type Page = "root" | "profile" | "account" | "privacy" | "chats" | "notifications" | "help" | VisibilityKey | SubPage
 /** Drawers one level below a settings page. */
-type SubPage = "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
+type SubPage = "privacyScreen" | "blurGeneral" | "blurMedia" | "privacyCalls" | "msgNotif" | "groupNotif" | "callsNotif" | "statusNotif" | "downloadQuality"
 const SUBPAGES: Record<SubPage, { title: string; parent: Page }> = {
   privacyCalls: { title: "Calls", parent: "privacy" },
+  privacyScreen: { title: "Privacy screen settings", parent: "privacy" },
+  blurGeneral: { title: "Blur level for general items", parent: "privacyScreen" },
+  blurMedia: { title: "Blur level for media", parent: "privacyScreen" },
   msgNotif: { title: "Messages", parent: "notifications" },
   groupNotif: { title: "Groups", parent: "notifications" },
   callsNotif: { title: "Calls", parent: "notifications" },
@@ -170,6 +173,10 @@ function onSettingsGridKeyDown(e: React.KeyboardEvent<HTMLElement>) {
   next.focus()
 }
 
+/** WAWebPrivacyModeBlurConfig presets (px) and per-category defaults. */
+const BLUR_PRESETS = { Off: 0, Light: 4, Medium: 8, Strong: 20 } as const
+type BlurPreset = keyof typeof BLUR_PRESETS
+
 const AUTO_DOWNLOAD_QUALITY = [
   { value: "Auto", description: "Photos will be automatically downloaded in HD quality, but videos will not." },
   { value: "Standard quality", description: "You can choose which photos or videos to download in HD quality." },
@@ -273,6 +280,9 @@ export function SettingsApp() {
   /** WAWebHistorySyncSettingItem progress (demo value). */
   const [syncOpen, setSyncOpen] = React.useState(false)
   const syncProgress = 42
+  /** Privacy screen (WAWebPrivacyModeCustomizePanel / WAWebPrivacyModeBlurPresetDrawer). */
+  const [privacyScreen, setPrivacyScreen] = React.useState(false)
+  const [blur, setBlur] = React.useState<{ general: BlurPreset; media: BlurPreset }>({ general: "Light", media: "Medium" })
   const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => setS((p) => ({ ...p, [k]: v }))
 
   const visible = PAGES.filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(query.toLowerCase()))
@@ -426,6 +436,7 @@ export function SettingsApp() {
               <Separator />
               <Choice title="Groups" value={s.groups} onClick={() => setPage("groups")} />
               <Choice title="Calls" value={s.silenceUnknown ? "Silence unknown callers" : "Off"} onClick={() => setPage("privacyCalls")} />
+              <Choice title="Privacy screen" value={privacyScreen ? "On" : "Off"} onClick={() => setPage("privacyScreen")} />
               <Choice title="Blocked contacts" value="0" onClick={() => toast("No blocked contacts")} />
               <Choice title="App lock" value="Off" onClick={() => toast("App lock setup would open here")} />
             </List>
@@ -477,7 +488,7 @@ export function SettingsApp() {
                 <Choice title="Auto-download quality" value={downloadQuality} onClick={() => setPage("downloadQuality")} />
               </ListSection>
               <Separator />
-              {/* WAWebAutoDownloadSettings */}
+              {/* WAWebAutoDownloadSettings (rows follow WAWebSettingsCheckList: label left, checkbox right) */}
               <ListSection title="Media auto-download">
                 {(Object.keys(autoDownload) as (keyof typeof autoDownload)[]).map((k) => (
                   <ListItem key={k} asChild>
@@ -543,6 +554,41 @@ export function SettingsApp() {
                 )}
               </div>
             </List>
+          )}
+
+          {page === "privacyScreen" && (
+            /* WAWebPrivacyModeCustomizePanel */
+            <List>
+              <Toggle title="Privacy screen" description="Blur messages and media on screen. Hover to reveal content." checked={privacyScreen} onCheckedChange={setPrivacyScreen} />
+              <Choice title="Blur level for general items" value={blur.general} onClick={() => setPage("blurGeneral")} />
+              <Choice title="Blur level for media" value={blur.media} onClick={() => setPage("blurMedia")} />
+              <div className="mx-6 my-4 flex flex-col gap-2 rounded-xl bg-wa-wash p-4" aria-label="Preview">
+                <span
+                  className="w-fit rounded-lg bg-background px-3 py-1.5 text-sm shadow-wa-bubble transition-[filter] hover:!blur-none"
+                  style={{ filter: privacyScreen ? `blur(${BLUR_PRESETS[blur.general]}px)` : undefined }}
+                >
+                  Feira no sábado às 8h 🥕
+                </span>
+                <span
+                  className="h-20 w-32 rounded-lg bg-gradient-to-br from-wa-avatar-green to-wa-avatar-cobalt transition-[filter] hover:!blur-none"
+                  style={{ filter: privacyScreen ? `blur(${BLUR_PRESETS[blur.media]}px)` : undefined }}
+                />
+              </div>
+            </List>
+          )}
+
+          {(page === "blurGeneral" || page === "blurMedia") && (
+            /* WAWebPrivacyModeBlurPresetDrawer */
+            <RadioGroup
+              aria-label={page === "blurGeneral" ? "Blur level for general items" : "Blur level for media"}
+              value={page === "blurGeneral" ? blur.general : blur.media}
+              onValueChange={(v) => setBlur((b) => ({ ...b, [page === "blurGeneral" ? "general" : "media"]: v as BlurPreset }))}
+              className="gap-0 px-[30px] py-2"
+            >
+              {(Object.keys(BLUR_PRESETS) as BlurPreset[]).map((p) => (
+                <VisibilityOption key={p} value={p} title={p} />
+              ))}
+            </RadioGroup>
           )}
 
           {page === "privacyCalls" && (
