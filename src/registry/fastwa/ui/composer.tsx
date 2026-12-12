@@ -1,14 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { Keyboard, Mic, Plus, SendHorizontal, Smile } from "lucide-react"
+import { Clock, Keyboard, Mic, Plus, SendHorizontal, Sticker } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 /**
  * Message composer: a floating pill (systems-chat-surface-composer) with
- * attach / emoji on the left, an auto-growing textarea and a mic that
- * becomes a send button once there is text.
+ * attach / emoji on the left, an auto-growing textarea and, inside the
+ * pill, a mic that turns into schedule + a round green send button once
+ * there is text.
  */
 function Composer({
   className,
@@ -27,8 +28,11 @@ function Composer({
   above,
   mode = "compose",
   maxLength,
+  onSchedule,
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
+  /** Clock next to send while typing (WAWebScheduleMessageButton). Receives the draft. */
+  onSchedule?: (value: string) => void
   /** "edit" while editing a sent message (WAWebMessageEditComposer). */
   mode?: "compose" | "edit"
   /** Shows "Characters remaining:" when near the limit (WAWebRichTextField). */
@@ -110,7 +114,7 @@ function Composer({
           }}
           disabled={disabled}
         >
-          {emojiOpen ? <Keyboard className="size-6" /> : <Smile className="size-6" />}
+          {emojiOpen ? <Keyboard className="size-6" /> : <Sticker className="size-6" />}
         </ComposerIconButton>
         <textarea
           ref={ref}
@@ -128,27 +132,28 @@ function Composer({
           }}
           className="max-h-[140px] min-h-10 flex-1 resize-none bg-transparent px-2 py-[9px] text-[15px] leading-5 text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40"
         />
+        {text.trim() ? (
+          <>
+            {onSchedule && (
+              <ComposerIconButton label="Schedule message" onClick={() => onSchedule(text)} disabled={disabled}>
+                <Clock className="size-6" />
+              </ComposerIconButton>
+            )}
+            <button
+              type="submit"
+              aria-label="Send"
+              disabled={disabled}
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-150 animate-in zoom-in-75 active:scale-95 disabled:opacity-40"
+            >
+              <SendHorizontal className="size-5 fill-current" />
+            </button>
+          </>
+        ) : (
+          <ComposerIconButton label="Voice message" onClick={onVoice} disabled={disabled}>
+            <Mic className="size-6" />
+          </ComposerIconButton>
+        )}
       </div>
-      {text.trim() ? (
-        <button
-          type="submit"
-          aria-label="Send"
-          disabled={disabled}
-          className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-wa-bubble transition-transform active:scale-95 disabled:opacity-40"
-        >
-          <SendHorizontal className="size-6" />
-        </button>
-      ) : (
-        <button
-          type="button"
-          aria-label="Voice message"
-          onClick={onVoice}
-          disabled={disabled}
-          className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-wa-composer text-wa-action shadow-wa-bubble transition-transform active:scale-95 disabled:opacity-40"
-        >
-          <Mic className="size-6" />
-        </button>
-      )}
       </div>
     </form>
   )

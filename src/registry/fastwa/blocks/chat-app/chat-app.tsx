@@ -1784,6 +1784,7 @@ export function ChatApp() {
             )}
             <Composer
               maxLength={65536}
+              onSchedule={(v) => (scheduledCount >= 3 ? setScheduleLimit(true) : setScheduling(v))}
               value={draft}
               onValueChange={setDraft}
               textareaRef={textareaRef}

@@ -57,6 +57,9 @@ const DEFAULT_CHAT_THEME: ChatThemeValue = { theme: "Default", bubble: "#d9fdd3"
 
 /** Style for the conversation pane: overrides the outgoing bubble and wallpaper tokens. */
 function chatThemeStyle(v: ChatThemeValue): React.CSSProperties {
+  // The default theme follows the light/dark tokens (wallpaper, bubble and
+  // doodle colours); only a picked theme pins its own colours.
+  if (v.bubble === DEFAULT_CHAT_THEME.bubble && v.wallpaper === DEFAULT_CHAT_THEME.wallpaper) return {}
   return { "--wa-bubble-outgoing": v.bubble, "--wa-chat-wallpaper": v.wallpaper } as React.CSSProperties
 }
 
