@@ -5,6 +5,7 @@ import {
   Archive,
   BellOff,
   Ban,
+  Sparkles,
   UserRoundPen,
   LockKeyhole,
   CircleMinus,
@@ -1574,6 +1575,12 @@ export function ChatApp() {
                     key={m.id}
                     id={`msg-${m.id}`}
                     data-selected={msgSelect?.includes(m.id) || undefined}
+                    onContextMenuCapture={(e) => {
+                      if (!msgSelect) return
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setMsgSelect((sel) => sel && (sel.includes(m.id) ? sel.filter((x) => x !== m.id) : [...sel, m.id]))
+                    }}
                     onClickCapture={(e) => {
                       if (!msgSelect) return
                       e.preventDefault()
@@ -1600,7 +1607,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onAskAI={() => toast("Connect an assistant to answer questions about this message")} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1645,7 +1652,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onAskAI={() => toast("Connect an assistant to answer questions about this message")} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />
                   </div>
@@ -4197,6 +4204,7 @@ function MessageMenu({
   onReact,
   onQuickReact,
   onMessageAuthor,
+  onAskAI,
   group = false,
   kind,
 }: {
@@ -4206,6 +4214,8 @@ function MessageMenu({
   onQuickReact?: (emoji: string) => void
   /** Groups: "Message <author>" (WAWebMessageAuthorDropdownItem). */
   onMessageAuthor?: () => void
+  /** Own text messages: "Ask Meta AI" (wire it to your assistant). */
+  onAskAI?: () => void
   group?: boolean
   onInfo: () => void
   onReply: () => void
@@ -4277,6 +4287,7 @@ function MessageMenu({
       )}
       <Item onSelect={() => (onForward ? onForward() : toast("Forward"))}><Forward /> Forward</Item>
       {mine && <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>}
+      {mine && text && onAskAI && <Item onSelect={onAskAI}><Sparkles /> Ask Meta AI</Item>}
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
       {mine && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
       {message.disappearing && onKeep && <Item onSelect={onKeep}><Bookmark /> Keep</Item>}
