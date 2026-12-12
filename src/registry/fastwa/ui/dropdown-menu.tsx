@@ -65,6 +65,8 @@ function DropdownMenuGroup(
 const itemClass = cn(
   "relative flex h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-foreground outline-hidden select-none",
   "focus:bg-wa-highlight data-[highlighted]:bg-wa-highlight",
+  // Destructive rows highlight red (WAWebDropdownItem danger).
+  "data-[variant=destructive]:focus:bg-wa-negative-deemphasized data-[variant=destructive]:data-[highlighted]:bg-wa-negative-deemphasized",
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg:not([class*='text-'])]:text-muted-foreground"
 )

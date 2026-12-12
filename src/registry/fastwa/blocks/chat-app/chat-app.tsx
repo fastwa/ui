@@ -147,6 +147,7 @@ import {
   MessageMedia,
   MessageQuote,
   MessageReactions,
+  RevokedMessage,
 } from "@/registry/fastwa/ui/message-bubble"
 import { EmojiMessage, emojiOnly, MessageMeta, ReadMore, Spoiler } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue, type SendFailReason } from "@/registry/fastwa/ui/message-status"
@@ -237,6 +238,8 @@ type Message = {
   sentAt?: number
   /** Error icon copy for failed sends (WAWebMsgSendFailIcon). */
   failReason?: SendFailReason
+  /** Deleted for everyone: renders RevokedMessage. */
+  revoked?: boolean
 } & (
   | { kind: "text"; text: string }
   | { kind: "voice"; duration: number; audio?: boolean; mediaState?: "download" | "upload" }
@@ -2395,7 +2398,7 @@ export function ChatApp() {
           setReportToo(false)
         }}
       >
-        <DialogContent className="sm:max-w-[440px]">
+        <DialogContent className={confirm?.kind === "deleteMessages" ? "rounded-3xl sm:max-w-[300px]" : "sm:max-w-[440px]"}>
           {confirm?.kind === "block" && (
             /* WAWebBlockContactDialogV2 */
             <>
@@ -2433,7 +2436,7 @@ export function ChatApp() {
               const remove = (everyone: boolean) => {
                 setMessages((ms) =>
                   everyone
-                    ? ms.map((x) => (confirm.ids.includes(x.id) ? ({ id: x.id, kind: "text", from: x.from, time: x.time, text: "🚫 You deleted this message", status: undefined } as Message) : x))
+                    ? ms.map((x) => (confirm.ids.includes(x.id) ? ({ id: x.id, kind: "text", from: x.from, time: x.time, text: "", revoked: true } as Message) : x))
                     : ms.filter((x) => !confirm.ids.includes(x.id))
                 )
                 setMsgSelect(null)
@@ -2442,13 +2445,18 @@ export function ChatApp() {
               }
               return (
                 <>
-                  <DialogHeader>
-                    <DialogTitle>{n === 1 ? "Delete message?" : `Delete ${n} messages?`}</DialogTitle>
+                  <DialogHeader className="items-center text-center">
+                    <DialogTitle className="text-2xl font-normal">{n === 1 ? "Delete message?" : `Delete ${n} messages?`}</DialogTitle>
                   </DialogHeader>
-                  <div className="flex flex-col items-end gap-2">
-                    {allMine && <Button variant="borderless" onClick={() => remove(true)}>Delete for everyone</Button>}
-                    <Button variant="borderless" onClick={() => remove(false)}>Delete for me</Button>
-                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                  {/* Stacked pill actions, as in the web client */}
+                  <div className="flex flex-col gap-3">
+                    {allMine && (
+                      <Button variant="outline" className="h-11 w-full text-wa-negative-emphasized ring-border hover:bg-wa-negative-deemphasized" onClick={() => remove(true)}>
+                        Delete for everyone
+                      </Button>
+                    )}
+                    <Button variant="outline" className="h-11 w-full ring-border" onClick={() => remove(false)}>Delete for me</Button>
+                    <DialogClose asChild><Button variant="borderless" className="h-11 w-full">Cancel</Button></DialogClose>
                   </div>
                 </>
               )
@@ -3834,6 +3842,7 @@ function MessageBody({
 }) {
   switch (m.kind) {
     case "text":
+      if (m.revoked) return <RevokedMessage mine={m.from === "me"} time={m.time} />
       return (
         <MessageContent time={m.time} status={m.status} failReason={m.failReason} edited={m.edited} kept={m.kept} disappearing={m.disappearing}>
           <ReadMore lines={6}>
@@ -4296,11 +4305,10 @@ function MessageMenu({
       {!mine && message.kind === "text" && onSearchWeb && kind === "dropdown" && <Item onSelect={onSearchWeb}><Search /> Search web</Item>}
       <Sep />
       {!mine && onReport && (
-        <Item variant="destructive" className="data-highlighted:bg-wa-negative-emphasized/15" onSelect={onReport}><ThumbsDown /> Report</Item>
+        <Item variant="destructive" onSelect={onReport}><ThumbsDown /> Report</Item>
       )}
       <Item
         variant={mine ? "destructive" : "default"}
-        className={mine ? "data-highlighted:bg-wa-negative-emphasized/15" : undefined}
         onSelect={onDelete}
       >
         <Trash2 /> Delete
