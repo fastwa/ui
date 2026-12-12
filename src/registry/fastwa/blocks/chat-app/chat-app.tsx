@@ -1657,7 +1657,7 @@ export function ChatApp() {
                       </ContextMenuTrigger>
                       <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onAskAI={() => toast("Connect an assistant to answer questions about this message")} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
                     </ContextMenu>
-                    <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />
+                    {!m.revoked && <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />}
                   </div>
                 )
               })}
@@ -2432,7 +2432,7 @@ export function ChatApp() {
             /* WAWebDeleteMessagesPopup */
             (() => {
               const n = confirm.ids.length
-              const allMine = messages.filter((x) => confirm.ids.includes(x.id)).every((x) => x.from === "me")
+              const allMine = messages.filter((x) => confirm.ids.includes(x.id)).every((x) => x.from === "me" && !x.revoked)
               const remove = (everyone: boolean) => {
                 setMessages((ms) =>
                   everyone
@@ -4247,6 +4247,13 @@ function MessageMenu({
   const Sep = kind === "context" ? ContextMenuSeparator : DropdownMenuSeparator
   const text = message.kind === "text" || message.kind === "link" ? message.text : null
   const mine = message.from === "me"
+  if (message.revoked)
+    /* WAWebMessageRevoked: only Delete (for me) is left */
+    return (
+      <Content {...(kind === "dropdown" ? { align: "end" as const } : {})}>
+        <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>
+      </Content>
+    )
   return (
     <Content
       {...(kind === "dropdown" ? { align: "end" as const } : {})}
