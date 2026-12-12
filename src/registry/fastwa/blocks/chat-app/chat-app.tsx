@@ -5,6 +5,11 @@ import {
   Archive,
   BellOff,
   Ban,
+  UserRoundPen,
+  LockKeyhole,
+  CircleMinus,
+  CircleX,
+  SquareCheck,
   ShoppingCart,
   CalendarDays,
   Send,
@@ -102,7 +107,7 @@ import {
   ChatListItemTime,
   ChatListItemTitle,
 } from "@/registry/fastwa/ui/chat-list"
-import { ChatMessages, ChatPanel } from "@/registry/fastwa/ui/chat-panel"
+import { ChatEmpty, ChatMessages, ChatPanel } from "@/registry/fastwa/ui/chat-panel"
 import { ChatThemeChip, ChatThemeDrawer, chatThemeStyle, DEFAULT_CHAT_THEME, type ChatThemeValue } from "@/registry/fastwa/ui/chat-theme"
 import { ChipGroup, ChipGroupItem } from "@/registry/fastwa/ui/chip"
 import { Composer, ComposerNotice } from "@/registry/fastwa/ui/composer"
@@ -111,6 +116,9 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/registry/fastwa/ui/context-menu"
 import {
@@ -477,6 +485,10 @@ export function ChatApp() {
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
   /** Multi-select mode (Select chats). */
   const [selecting, setSelecting] = React.useState<string[] | null>(null)
+  /** Message selection mode (WAWebSelectModeFooter): Delete selects the message first. */
+  const [msgSelect, setMsgSelect] = React.useState<string[] | null>(null)
+  const [reactFor, setReactFor] = React.useState<string | null>(null)
+  const [chatClosed, setChatClosed] = React.useState(false)
   /** Confirmation dialogs for chat actions. */
   const [confirm, setConfirm] = React.useState<
     | null
@@ -506,6 +518,7 @@ export function ChatApp() {
     | { kind: "sharePhone"; chat: Chat }
     | { kind: "docIssue"; issue: "missing" | "harmful" | "unsupported" | "changed" | "pdf"; name: string }
     | { kind: "historyBundle" }
+    | { kind: "deleteMessages"; ids: string[] }
     | { kind: "verified" }
     | { kind: "psaBlock" }
     | { kind: "resetLink" }
@@ -1055,6 +1068,8 @@ export function ChatApp() {
                       onClick={() => {
                         if (selecting) return setSelecting(selecting.includes(chat.id) ? selecting.filter((x) => x !== chat.id) : [...selecting, chat.id])
                         setActiveId(chat.id)
+                        setChatClosed(false)
+                        setMsgSelect(null)
                         updateChat(chat.id, { unread: undefined })
                         if (chat.preview === "This group is no longer available") setConfirm({ kind: "suspended", chat })
                       }}
@@ -1229,6 +1244,12 @@ export function ChatApp() {
         </aside>
 
         {/* Conversation */}
+        {chatClosed ? (
+          /* WAWebIntroPanel after "Close chat" */
+          <ChatEmpty icon={<MessageSquareText />} title="Fastwa">
+            Send and receive messages without keeping your phone online.
+          </ChatEmpty>
+        ) : (
         <ChatPanel
           pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles}
           style={chatThemeStyle(themes[active.id] ?? DEFAULT_CHAT_THEME)}
@@ -1350,7 +1371,7 @@ export function ChatApp() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => setPanel("info")}><Info /> {active.group ? "Group info" : "Contact info"}</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setSelecting([])}><ListFilter /> Select messages</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setMsgSelect([])}><SquareCheck /> Select messages</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => updateChat(active.id, { muted: !active.muted })}><BellOff /> {active.muted ? "Unmute notifications" : "Mute notifications"}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setPanel("theme")}><Palette /> Chat theme</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setEphemeralPick(ephemeral[active.id] ?? "Off")}><Timer /> Disappearing messages</DropdownMenuItem>
@@ -1409,6 +1430,8 @@ export function ChatApp() {
               <button type="button" aria-label="Close" onClick={() => setDescBanner(false)} className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"><X className="size-4" /></button>
             </div>
           )}
+          <ContextMenu>
+          <ContextMenuTrigger asChild>
           <ChatMessages
             ref={scrollRef}
             onScroll={(e) => {
@@ -1547,7 +1570,29 @@ export function ChatApp() {
                     </div>
                   )
                 return (
-                  <div key={m.id} id={`msg-${m.id}`} className={`group/row flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}>
+                  <div
+                    key={m.id}
+                    id={`msg-${m.id}`}
+                    data-selected={msgSelect?.includes(m.id) || undefined}
+                    onClickCapture={(e) => {
+                      if (!msgSelect) return
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setMsgSelect((sel) => sel && (sel.includes(m.id) ? sel.filter((x) => x !== m.id) : [...sel, m.id]))
+                    }}
+                    className={`group/row relative flex items-center gap-2 ${outgoing ? "flex-row-reverse" : ""} ${!outgoing && active.group ? "pl-[38px]" : ""} ${msgSelect ? "-mx-[6%] cursor-pointer px-[6%] data-selected:bg-wa-highlight/60" : ""} ${msgSelect && (outgoing || !active.group) ? "pl-[calc(6%+40px)]" : ""} ${msgSelect && !outgoing && active.group ? "pl-[calc(6%+78px)]" : ""} ${m.reactions?.length ? "mb-6" : ""} ${first ? "mt-1.5" : ""}`}
+                  >
+                    {msgSelect && (
+                      /* WAWebMessageSelectCheckbox */
+                      <span
+                        role="checkbox"
+                        aria-checked={msgSelect.includes(m.id)}
+                        aria-label="Select message"
+                        className="absolute top-1/2 left-4 flex size-[18px] -translate-y-1/2 items-center justify-center rounded-[4px] border-2 border-muted-foreground text-primary-foreground aria-checked:border-primary aria-checked:bg-primary"
+                      >
+                        {msgSelect.includes(m.id) && <Check className="size-3.5" strokeWidth={3} />}
+                      </span>
+                    )}
                     <ContextMenu>
                       <ContextMenuTrigger asChild>
                         <MessageBubble direction={direction} tail={first} className="mt-0 max-w-[min(85%,560px)]">
@@ -1555,7 +1600,7 @@ export function ChatApp() {
                             <DropdownMenuTrigger asChild>
                               <MessageMenuTrigger />
                             </DropdownMenuTrigger>
-                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
+                            <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="dropdown" />
                           </DropdownMenu>
                           {first && !outgoing && active.group && (
                             <>
@@ -1600,7 +1645,7 @@ export function ChatApp() {
                           )}
                         </MessageBubble>
                       </ContextMenuTrigger>
-                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMessages((ms) => ms.filter((x) => x.id !== m.id))} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
+                      <MessageMenu message={m} onInfo={() => setPanel({ message: m })} onReply={() => { setReplyTo(m); textareaRef.current?.focus() }} onDelete={() => setMsgSelect([m.id])} onReact={() => setReactFor(m.id)} onQuickReact={(e) => react(m.id, e)} group={!!active.group} onMessageAuthor={() => { const c = chats.find((x) => x.name.startsWith(m.from)); if (c) setActiveId(c.id); else toast(`Starting chat with ${m.from}`) }} onEdit={() => startEdit(m)} onPin={() => setPinning(m)} onAdminReview={active.group ? () => setConfirm({ kind: "adminReview", message: m }) : undefined} onKeep={() => keep(m.id)} onReport={() => setConfirm({ kind: "reportMessage", message: m })} onForward={() => setForwarding({ message: m, ids: [] })} onSearchWeb={() => m.kind === "text" && setConfirm({ kind: "webSearch", text: m.text })} onViewReplies={messages.some((x) => x.quote?.text === previewOf(m)) ? () => setReplies(m) : undefined} kind="context" />
                     </ContextMenu>
                     <ReactButton onPick={(e) => react(m.id, e)} onReply={() => setReplyTo(m)} />
                   </div>
@@ -1609,6 +1654,50 @@ export function ChatApp() {
               <TypingIndicator className="mt-1.5" />
             </MessageGroup>
           </ChatMessages>
+          </ContextMenuTrigger>
+          {/* WAWebConversationPanelContextMenu (right click on empty space) */}
+          <ContextMenuContent>
+            <ContextMenuItem onSelect={() => setPanel("info")}><Info /> {active.group ? "Group info" : "Contact info"}</ContextMenuItem>
+            <ContextMenuItem onSelect={() => setPanel("search")}><Search /> Search</ContextMenuItem>
+            <ContextMenuItem onSelect={() => setMsgSelect([])}><SquareCheck /> Select messages</ContextMenuItem>
+            {active.muted ? (
+              <ContextMenuItem onSelect={() => updateChat(active.id, { muted: false })}><BellOff /> Unmute notifications</ContextMenuItem>
+            ) : (
+              <ContextMenuSub>
+                <ContextMenuSubTrigger><BellOff /> Mute notifications</ContextMenuSubTrigger>
+                <ContextMenuSubContent>
+                  {["8 hours", "1 week", "Always"].map((d) => (
+                    <ContextMenuItem key={d} onSelect={() => { updateChat(active.id, { muted: true }); toast(`Muted for ${d.toLowerCase()}`) }}>{d}</ContextMenuItem>
+                  ))}
+                </ContextMenuSubContent>
+              </ContextMenuSub>
+            )}
+            <ContextMenuItem onSelect={() => { updateChat(active.id, { locked: true }); setChatClosed(true); toast("Chat locked") }}><LockKeyhole /> Lock chat</ContextMenuItem>
+            <ContextMenuItem onSelect={() => setPanel("theme")}><Palette /> Chat theme</ContextMenuItem>
+            <ContextMenuItem onSelect={() => updateChat(active.id, { pinned: !active.pinned })}><Heart /> {active.pinned ? "Remove from Favorites" : "Add to Favorites"}</ContextMenuItem>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger><ListPlus /> Add to list</ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                {lists.map((l) => (
+                  <ContextMenuItem key={l.id} onSelect={() => { setLists((ls) => ls.map((x) => (x.id === l.id ? { ...x, chatIds: [...new Set([...x.chatIds, active.id])] } : x))); toast(`Added to ${l.name}`) }}>{l.name}</ContextMenuItem>
+                ))}
+                <ContextMenuSeparator />
+                <ContextMenuItem onSelect={() => setListEdit({ id: "", name: "" })}><Plus /> New list</ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuItem onSelect={() => setChatClosed(true)}><CircleX /> Close chat</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem onSelect={() => setConfirm({ kind: "clear", chat: active })}><CircleMinus /> Clear chat</ContextMenuItem>
+            {active.group ? (
+              <ContextMenuItem onSelect={() => setConfirm({ kind: "exit", chat: active })}><LogOut /> Exit group</ContextMenuItem>
+            ) : (
+              <>
+                <ContextMenuItem onSelect={() => setConfirm({ kind: "block", chat: active })}><Ban /> Block</ContextMenuItem>
+                <ContextMenuItem onSelect={() => setConfirm({ kind: "deleteChat", chat: active })}><Trash2 /> Delete chat</ContextMenuItem>
+              </>
+            )}
+          </ContextMenuContent>
+          </ContextMenu>
 
           {!atBottom && <ScrollToBottom unread={2} onClick={() => scrollToEnd(true)} />}
           {active.group && active.id === "1" && !atBottom && (
@@ -1629,7 +1718,21 @@ export function ChatApp() {
               <ShoppingCart /> View cart
             </Button>
           )}
-          {active.sendBlocked ? (
+          {msgSelect ? (
+            /* WAWebSelectModeFooter */
+            <div role="toolbar" aria-label="Selected messages" className="flex h-[62px] shrink-0 items-center gap-2 bg-background px-4">
+              <Button variant="ghost" size="icon" aria-label="Cancel selection" onClick={() => setMsgSelect(null)}><X /></Button>
+              <span className="flex-1 text-base">{msgSelect.length} selected</span>
+              <Button variant="ghost" size="icon" aria-label="Star" disabled={!msgSelect.length} onClick={() => { toast(`${msgSelect.length} starred`); setMsgSelect(null) }}><Star /></Button>
+              <Button variant="ghost" size="icon" aria-label="Copy" disabled={!msgSelect.length} onClick={() => {
+                const t = messages.filter((x) => msgSelect.includes(x.id)).map((x) => (x.kind === "text" ? x.text : previewOf(x))).join("\n")
+                void navigator.clipboard?.writeText(t)
+                toast("Messages copied")
+              }}><Copy /></Button>
+              <Button variant="ghost" size="icon" aria-label="Forward" disabled={!msgSelect.length} onClick={() => { const first = messages.find((x) => msgSelect.includes(x.id)); if (first) setForwarding({ message: first, ids: [] }); setMsgSelect(null) }}><Forward /></Button>
+              <Button variant="ghost" size="icon" aria-label="Delete" disabled={!msgSelect.length} onClick={() => setConfirm({ kind: "deleteMessages", ids: msgSelect })}><Trash2 /></Button>
+            </div>
+          ) : active.sendBlocked ? (
             <ComposerNotice
               action={
                 active.sendBlocked === "admins" ? (
@@ -1771,6 +1874,7 @@ export function ChatApp() {
             />
           )}
         </ChatPanel>
+        )}
 
         {panel === "media" && (
           /* WAWebMediaGalleryView with WAWebMediaHubEmptyGalleryEntryPoint */
@@ -2313,6 +2417,35 @@ export function ChatApp() {
                 </Button>
               </DialogFooter>
             </>
+          )}
+          {confirm?.kind === "deleteMessages" && (
+            /* WAWebDeleteMessagesPopup */
+            (() => {
+              const n = confirm.ids.length
+              const allMine = messages.filter((x) => confirm.ids.includes(x.id)).every((x) => x.from === "me")
+              const remove = (everyone: boolean) => {
+                setMessages((ms) =>
+                  everyone
+                    ? ms.map((x) => (confirm.ids.includes(x.id) ? ({ id: x.id, kind: "text", from: x.from, time: x.time, text: "🚫 You deleted this message", status: undefined } as Message) : x))
+                    : ms.filter((x) => !confirm.ids.includes(x.id))
+                )
+                setMsgSelect(null)
+                setConfirm(null)
+                toast(n === 1 ? "Message deleted" : `${n} messages deleted`)
+              }
+              return (
+                <>
+                  <DialogHeader>
+                    <DialogTitle>{n === 1 ? "Delete message?" : `Delete ${n} messages?`}</DialogTitle>
+                  </DialogHeader>
+                  <div className="flex flex-col items-end gap-2">
+                    {allMine && <Button variant="borderless" onClick={() => remove(true)}>Delete for everyone</Button>}
+                    <Button variant="borderless" onClick={() => remove(false)}>Delete for me</Button>
+                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                  </div>
+                </>
+              )
+            })()
           )}
           {confirm?.kind === "verified" && (
             /* WAWebCheckmarkInfoModal */
@@ -3402,6 +3535,21 @@ export function ChatApp() {
         </DialogContent>
       </Dialog>
 
+      {/* "React" menu item: full reaction picker */}
+      <Dialog open={reactFor !== null} onOpenChange={(o) => !o && setReactFor(null)}>
+        <DialogContent className="overflow-hidden p-0 sm:max-w-[360px]" aria-describedby={undefined}>
+          <DialogTitle className="sr-only">React</DialogTitle>
+          <EmojiPicker
+            variant="reaction"
+            className="h-[360px]"
+            onSelect={(e) => {
+              if (reactFor) react(reactFor, e)
+              setReactFor(null)
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
       {/* WAWebExternalLinkPopup / WAWebSuspiciousLinkPopup */}
       <Dialog open={openLink !== null} onOpenChange={(o) => !o && setOpenLink(null)}>
         <DialogContent className="sm:max-w-[420px]" aria-describedby={undefined}>
@@ -4046,9 +4194,19 @@ function MessageMenu({
   onViewReplies,
   onForward,
   onSearchWeb,
+  onReact,
+  onQuickReact,
+  onMessageAuthor,
+  group = false,
   kind,
 }: {
   message: Message
+  onReact?: () => void
+  /** Quick reaction pill shown above the context menu. */
+  onQuickReact?: (emoji: string) => void
+  /** Groups: "Message <author>" (WAWebMessageAuthorDropdownItem). */
+  onMessageAuthor?: () => void
+  group?: boolean
   onInfo: () => void
   onReply: () => void
   onDelete: () => void
@@ -4069,15 +4227,37 @@ function MessageMenu({
   const Item = kind === "context" ? ContextMenuItem : DropdownMenuItem
   const Sep = kind === "context" ? ContextMenuSeparator : DropdownMenuSeparator
   const text = message.kind === "text" || message.kind === "link" ? message.text : null
+  const mine = message.from === "me"
   return (
-    <Content {...(kind === "dropdown" ? { align: "end" as const } : {})}>
-      {message.from === "me" && <Item onSelect={onInfo}><Info /> Message info</Item>}
+    <Content
+      {...(kind === "dropdown" ? { align: "end" as const } : {})}
+      className={onQuickReact ? "overflow-visible" : undefined}
+    >
+      {onQuickReact && (
+        /* WAWebMessageContextMenu reaction tray, floating above the menu */
+        <div className="absolute right-0 bottom-full mb-2">
+          <ReactionPicker
+            onSelect={(e) => {
+              onQuickReact(e)
+              document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+            }}
+            onMore={() => {
+              document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+              onReact?.()
+            }}
+          />
+        </div>
+      )}
+      {mine && <Item onSelect={onInfo}><Info /> Message info</Item>}
       <Item onSelect={onReply}><Reply /> Reply</Item>
+      {!mine && group && <Item onSelect={() => toast("Private reply to " + message.from)}><UserRoundPen /> Reply privately</Item>}
+      {!mine && group && onMessageAuthor && <Item onSelect={onMessageAuthor}><MessageSquareText /> Message {message.from}</Item>}
       {text && (
         <Item onSelect={() => { void navigator.clipboard?.writeText(text); toast("Message copied") }}>
           <Copy /> Copy
         </Item>
       )}
+      {onReact && <Item onSelect={onReact}><Smile /> React</Item>}
       {message.kind === "sticker" && (
         /* WAWebMessageGroupedSticker / WAWebMediaStickerPack sticker options */
         <>
@@ -4095,18 +4275,25 @@ function MessageMenu({
           <Item onSelect={() => toast("Sticker pack would open here")}><Package /> View sticker pack</Item>
         </>
       )}
-      {message.from !== "me" && <Item onSelect={() => toast("Private reply to " + message.from)}><Reply /> Reply privately</Item>}
       <Item onSelect={() => (onForward ? onForward() : toast("Forward"))}><Forward /> Forward</Item>
-      {message.kind === "text" && onSearchWeb && <Item onSelect={onSearchWeb}><Search /> Search web</Item>}
-      {message.from === "me" && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
-      <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>
+      {mine && <Item onSelect={() => (onPin ? onPin() : toast("Message pinned"))}><Pin /> Pin</Item>}
       <Item onSelect={() => toast("Message starred")}><Star /> Star</Item>
+      {mine && message.kind === "text" && onEdit && <Item onSelect={onEdit}><Pencil /> Edit</Item>}
       {message.disappearing && onKeep && <Item onSelect={onKeep}><Bookmark /> Keep</Item>}
-      {message.from !== "me" && onAdminReview && <Item onSelect={onAdminReview}><ShieldAlert /> Send for admin review</Item>}
+      {!mine && onAdminReview && <Item onSelect={onAdminReview}><ShieldAlert /> Send for admin review</Item>}
       {onViewReplies && <Item onSelect={onViewReplies}><MessagesSquare /> View replies</Item>}
-      {message.from !== "me" && onReport && <Item onSelect={onReport}><ThumbsDown /> Report</Item>}
+      {!mine && message.kind === "text" && onSearchWeb && kind === "dropdown" && <Item onSelect={onSearchWeb}><Search /> Search web</Item>}
       <Sep />
-      <Item variant="destructive" onSelect={onDelete}><Trash2 /> Delete</Item>
+      {!mine && onReport && (
+        <Item variant="destructive" className="data-highlighted:bg-wa-negative-emphasized/15" onSelect={onReport}><ThumbsDown /> Report</Item>
+      )}
+      <Item
+        variant={mine ? "destructive" : "default"}
+        className={mine ? "data-highlighted:bg-wa-negative-emphasized/15" : undefined}
+        onSelect={onDelete}
+      >
+        <Trash2 /> Delete
+      </Item>
     </Content>
   )
 }
