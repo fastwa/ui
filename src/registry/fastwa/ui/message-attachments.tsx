@@ -5,8 +5,6 @@ import { Ban, Download, FileText, MapPin, UserRound, TriangleAlert } from "lucid
 
 import { cn } from "@/lib/utils"
 
-/* ------------------------------- Document -------------------------------- */
-
 const docColors: Record<string, string> = {
   pdf: "bg-[#e5252a]",
   doc: "bg-[#2b579a]",
@@ -76,8 +74,6 @@ function DocumentMessage({
   )
 }
 
-/* ------------------------------ Link preview ----------------------------- */
-
 function LinkPreview({
   className,
   url,
@@ -144,7 +140,7 @@ function MessageLink({
   onOpenRequest?: (href: string) => void
 }) {
   return (
-    <a
+    <a data-slot="message-link"
       target="_blank"
       rel="noreferrer noopener"
       className={cn("break-all text-wa-link underline-offset-2 hover:underline", className)}
@@ -174,11 +170,17 @@ function isSuspiciousUrl(href: string) {
  * Confirmation before leaving WhatsApp: WAWebExternalLinkPopup ("Open this
  * link?"), WAWebSuspiciousLinkPopup and WAWebLongLinkPop for long URLs.
  */
-function LinkSafetyContent({ href, onOpen, onCancel }: { href: string; onOpen: () => void; onCancel: () => void }) {
+function LinkSafetyContent({
+  href,
+  onOpen,
+  onCancel,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { href: string; onOpen: () => void; onCancel: () => void }) {
   const suspicious = isSuspiciousUrl(href)
   const long = href.length > 80
   return (
-    <div data-slot="link-safety" className="flex flex-col gap-4">
+    <div data-slot="link-safety" className={cn("flex flex-col gap-4", className)} {...props}>
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">{suspicious ? "Suspicious link" : long ? "Open link" : "Open this link?"}</h2>
         {suspicious && (
@@ -203,8 +205,6 @@ function LinkSafetyContent({ href, onOpen, onCancel }: { href: string; onOpen: (
 
 /** WAWebCopyLinkToast copy. */
 const COPY_LINK_TOAST = { ok: "Link copied to clipboard.", error: "Couldn't copy to clipboard. Copy using mouse or keyboard." } as const
-
-/* ------------------------------ Contact card ----------------------------- */
 
 function ContactMessage({
   className,
@@ -277,7 +277,7 @@ function GroupInviteMessage({
 
 function ContactMessageAction({ className, ...props }: React.ComponentProps<"button">) {
   return (
-    <button
+    <button data-slot="contact-message-action"
       type="button"
       className={cn(
         "h-11 cursor-pointer text-sm font-medium text-wa-action-emphasized transition-colors hover:bg-wa-bubble-overlay",
@@ -287,8 +287,6 @@ function ContactMessageAction({ className, ...props }: React.ComponentProps<"but
     />
   )
 }
-
-/* ---------------------------------- Poll --------------------------------- */
 
 export type PollOption = { id: string; label: string; votes: number; voters?: React.ReactNode }
 
@@ -361,8 +359,6 @@ function PollMessage({
   )
 }
 
-/* -------------------------------- Location ------------------------------- */
-
 function LocationMessage({
   className,
   image,
@@ -401,21 +397,20 @@ function LocationMessage({
   )
 }
 
-/* ----------------------------- Deleted message --------------------------- */
-
 function DeletedMessage({
   className,
-  children = "This message was deleted",
+  mine = false,
+  children,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & { mine?: boolean }) {
   return (
     <span
       data-slot="deleted-message"
       className={cn("inline-flex items-center gap-1.5 text-wa-bubble-meta italic", className)}
       {...props}
     >
-      <Ban className="size-4 shrink-0" />
-      {children}
+      <Ban className="size-4 shrink-0 not-italic" />
+      {children ?? (mine ? "You deleted this message" : "This message was deleted")}
     </span>
   )
 }

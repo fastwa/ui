@@ -32,7 +32,9 @@ function PollComposer({
   onSubmit,
   maxOptions = 12,
   variant = "poll",
-}: {
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof DialogContent>, "children" | "onSubmit"> & {
   /** "quiz" (WAWebAttachMenuPopupItemQuiz): one answer, marked correct. */
   variant?: "poll" | "quiz"
   open: boolean
@@ -72,7 +74,7 @@ function PollComposer({
         onOpenChange(o)
       }}
     >
-      <DialogContent showCloseButton className="sm:max-w-[440px]">
+      <DialogContent data-slot="poll-composer" showCloseButton className={cn("sm:max-w-[440px]", className)} {...props}>
         <DialogHeader>
           <DialogTitle>{quiz ? "Quiz" : "Create poll"}</DialogTitle>
         </DialogHeader>

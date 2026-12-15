@@ -4,7 +4,7 @@ import * as React from "react"
 import { Camera, Pencil, Clock, ChevronDown, Check, ChevronRight, Crown, LogOut, Megaphone, MoreVertical, Pin, Plus, Settings, Share2, ShieldCheck, ThumbsDown, Trash2, UserPlus, Users, UsersRound, ArrowLeft, Lock, CalendarDays, History } from "lucide-react"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
-import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, AvatarGroupIcon, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
 import {
@@ -71,23 +71,23 @@ type Community = {
 
 /** Community subgroup limit used by the demo (announcements included). */
 const MAX_SUBGROUPS = 8
-const ADDABLE_GROUPS = ["Vizinhos da rua 3", "Bazar", "Leitura", "Ciclistas"]
+const ADDABLE_GROUPS = ["3rd Street Neighbors", "Bazaar", "Book Club", "Cyclists"]
 
 const COMMUNITIES: Community[] = [
   {
     id: "c1",
-    name: "Comunidade do Bairro",
-    initials: "CB",
+    name: "Neighborhood Community",
+    initials: "NC",
     color: "green",
-    description: "Avisos, eventos e grupos dos moradores.",
-    announcements: { preview: "Feira no sábado às 8h 🥕", time: "09:30", unread: 2 },
+    description: "Announcements, events and groups for residents.",
+    announcements: { preview: "Farmers market on Saturday at 8am 🥕", time: "09:30", unread: 2 },
     groups: [
-      { id: "g1", name: "Caronas", members: 48, joined: true, preview: "Alguém indo pro centro?", time: "08:12" },
-      { id: "g2", name: "Pets", members: 112, joined: true, preview: "📷 Foto", time: "Ontem" },
-      { id: "g3", name: "Hortas", members: 31, joined: false, access: "request", recent: true },
-      { id: "g4", name: "Esportes", members: 64, joined: false },
-      { id: "g4b", name: "Conselho", members: 9, joined: false, access: "invite" },
-      { id: "g4c", name: "Bazar", members: 0, joined: false, access: "invite", gone: true },
+      { id: "g1", name: "Carpool", members: 48, joined: true, preview: "Anyone heading downtown?", time: "08:12" },
+      { id: "g2", name: "Pets", members: 112, joined: true, preview: "📷 Photo", time: "Yesterday" },
+      { id: "g3", name: "Community Gardens", members: 31, joined: false, access: "request", recent: true },
+      { id: "g4", name: "Sports", members: 64, joined: false },
+      { id: "g4b", name: "Council", members: 9, joined: false, access: "invite" },
+      { id: "g4c", name: "Bazaar", members: 0, joined: false, access: "invite", gone: true },
     ],
   },
   {
@@ -95,17 +95,17 @@ const COMMUNITIES: Community[] = [
     name: "Fastwa Devs",
     initials: "FD",
     color: "purple",
-    description: "Comunidade de quem constrói com o kit.",
-    announcements: { preview: "Registry atualizado: 63 itens", time: "Ontem" },
+    description: "For everyone building with the kit.",
+    announcements: { preview: "Registry updated: 63 items", time: "Yesterday" },
     groups: [
-      { id: "g5", name: "Ajuda", members: 220, joined: true, preview: "Como instalo o tema?", time: "Ontem" },
+      { id: "g5", name: "Help", members: 220, joined: true, preview: "How do I install the theme?", time: "Yesterday" },
       { id: "g6", name: "Showcase", members: 96, joined: false },
     ],
   },
   {
     id: "c3",
-    name: "Feira Antiga",
-    initials: "FA",
+    name: "Old Market",
+    initials: "OM",
     color: "orange",
     description: "",
     announcements: { preview: "", time: "Mar" },
@@ -116,9 +116,9 @@ const COMMUNITIES: Community[] = [
 
 /** Group suggestions from members waiting for admin approval (WAWebCommunitySubgroupSuggestion). */
 const SUGGESTIONS = [
-  { id: "s1", name: "Brechó", by: "Ana Ribeiro", description: "Troca e venda de roupas entre vizinhos." },
-  { id: "s2", name: "Jardinagem", by: "Pedro Martins", description: "" },
-  { id: "s3", name: "Corrida de domingo", by: "Carla Nunes", description: "Saídas às 7h na praça." },
+  { id: "s1", name: "Thrift Swap", by: "Ana Ribeiro", description: "Swap and sell clothes with your neighbors." },
+  { id: "s2", name: "Gardening", by: "Pedro Martins", description: "" },
+  { id: "s3", name: "Sunday Run", by: "Carla Nunes", description: "We start at 7am from the square." },
 ]
 
 function CommunityAvatar({ c, size = "md" }: { c: Community; size?: "md" | "lg" }) {
@@ -132,7 +132,7 @@ function CommunityAvatar({ c, size = "md" }: { c: Community; size?: "md" | "lg" 
 function GroupAvatar({ size = "default" }: { size?: "default" | "md" }) {
   return (
     <Avatar size={size}>
-      <AvatarFallback color="gray"><Users className="size-5" /></AvatarFallback>
+      <AvatarFallback color="gray"><AvatarGroupIcon /></AvatarFallback>
     </Avatar>
   )
 }
@@ -225,7 +225,7 @@ export function CommunitiesApp() {
   const [perms, setPerms] = React.useState({ members: "admins", groups: "all" })
   type Role = "owner" | "admin" | "member"
   const [members, setMembers] = React.useState<{ name: string; role: Role }[]>([
-    { name: "Você", role: "owner" },
+    { name: "Me", role: "owner" },
     { name: "Ana Ribeiro", role: "admin" },
     { name: "Pedro Martins", role: "member" },
     { name: "Carla Nunes", role: "member" },
@@ -472,7 +472,7 @@ export function CommunitiesApp() {
               <div className="flex min-w-0 flex-1 flex-col">
                 <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4">
                   <Button variant="ghost" size="icon" aria-label="Back" onClick={() => setView("announcements")}><ArrowLeft /></Button>
-                  <Avatar><AvatarFallback color={getAvatarColor(g.name)}><Users className="size-5" /></AvatarFallback></Avatar>
+                  <Avatar><AvatarFallback color={getAvatarColor(g.name)}><AvatarGroupIcon /></AvatarFallback></Avatar>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-base">{g.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{active.name}</span>
@@ -837,7 +837,7 @@ export function CommunitiesApp() {
                     <ListItemContent>
                       <ListItemTitle>Events in announcements</ListItemTitle>
                       {/* WAWebEventsDrawerEventCell */}
-                      <ListItemDescription>Mutirão da horta · Sáb, 09:00 · Not responded</ListItemDescription>
+                      <ListItemDescription>Garden work day · Sat, 09:00 · Not responded</ListItemDescription>
                     </ListItemContent>
                     <ListItemTrailing chevron />
                   </ListItem>
@@ -1216,7 +1216,7 @@ export function CommunitiesApp() {
               return (
                 <label key={g} className={cn("flex h-14 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-wa-highlight", !on && full && "pointer-events-none opacity-50")}>
                   <Checkbox checked={on} disabled={!on && full} onCheckedChange={(v) => setPicked((p) => (v ? [...p, g] : p.filter((x) => x !== g)))} />
-                  <Avatar size="sm"><AvatarFallback color="cobalt"><Users className="size-4" /></AvatarFallback></Avatar>
+                  <Avatar size="sm"><AvatarFallback color="cobalt"><AvatarGroupIcon /></AvatarFallback></Avatar>
                   <span className="text-base">{g}</span>
                 </label>
               )
@@ -1376,7 +1376,7 @@ export function CommunitiesApp() {
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium">Questions from admins (required)</span>
                   <span className="text-sm text-muted-foreground">Answer this question</span>
-                  <p className="text-[15px]">Você mora no bairro há quanto tempo?</p>
+                  <p className="text-[15px]">How long have you lived in the neighborhood?</p>
                   <Input aria-label="Write an answer" placeholder="Write an answer" value={joinForm.answer} onChange={(e) => setJoinForm({ ...joinForm, answer: e.target.value })} />
                 </div>
                 <div className="flex flex-col gap-1.5">

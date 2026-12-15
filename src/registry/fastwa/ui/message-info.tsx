@@ -1,97 +1,112 @@
+"use client"
+
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { MessageStatus } from "@/registry/fastwa/ui/message-status"
-
-export type ReceiptEntry = {
-  id: string
-  name: string
-  avatar?: React.ReactNode
-  time: React.ReactNode
-}
+import { ChatPanel } from "@/registry/fastwa/ui/chat-panel"
+import { MessageStatus, type MessageStatusValue } from "@/registry/fastwa/ui/message-status"
+import { SidePanel, SidePanelBody, SidePanelHeader } from "@/registry/fastwa/ui/side-panel"
 
 /**
- * Body of the "Message info" drawer: the message preview on the
- * wallpaper, then "Read by" / "Delivered to" sections (groups) or the
- * read/delivered timestamps (1:1).
+ * "Message info" drawer (WAWebMessageInfoDrawer): header with a close
+ * button, the message preview on the chat wallpaper, then one
+ * `MessageInfoSection` per receipt ("Read by", "Delivered to"… in groups,
+ * "Read" / "Delivered" with a `MessageInfoTime` in 1:1 chats).
  */
 function MessageInfo({
   className,
-  preview,
-  read = [],
-  delivered = [],
-  readAt,
-  deliveredAt,
+  title = "Message info",
+  onClose,
+  children,
   ...props
-}: React.ComponentProps<"div"> & {
-  /** Usually a MessageBubble. */
-  preview: React.ReactNode
-  read?: ReceiptEntry[]
-  delivered?: ReceiptEntry[]
-  readAt?: React.ReactNode
-  deliveredAt?: React.ReactNode
+}: Omit<React.ComponentProps<typeof SidePanel>, "title"> & {
+  title?: React.ReactNode
+  onClose?: () => void
 }) {
-  const group = read.length > 0 || delivered.length > 0
   return (
-    <div data-slot="message-info" className={cn("flex flex-col", className)} {...props}>
-      <div className="flex flex-col bg-wa-chat-wallpaper px-8 py-6">{preview}</div>
-      {group ? (
-        <>
-          <ReceiptSection status="read" title="Read by" entries={read} />
-          <ReceiptSection status="delivered" title="Delivered to" entries={delivered} />
-        </>
-      ) : (
-        <div className="flex flex-col">
-          <ReceiptRow status="read" title="Read" time={readAt ?? "—"} />
-          <ReceiptRow status="delivered" title="Delivered" time={deliveredAt ?? "—"} />
-        </div>
-      )}
-    </div>
+    <SidePanel data-slot="message-info" className={className} {...props}>
+      <SidePanelHeader title={title} onClose={onClose} />
+      <SidePanelBody>{children}</SidePanelBody>
+    </SidePanel>
   )
 }
 
-function ReceiptRow({ status, title, time }: { status: "read" | "delivered"; title: string; time: React.ReactNode }) {
+/** The message being inspected, right-aligned on the doodle wallpaper. */
+function MessageInfoPreview({ className, ...props }: React.ComponentProps<typeof ChatPanel>) {
   return (
-    <div className="flex items-start gap-4 border-b-8 border-wa-wash px-6 py-4">
-      <MessageStatus status={status} className="mt-1" />
-      <div className="flex flex-col">
-        <span className="text-base">{title}</span>
-        <span className="text-sm text-muted-foreground">{time}</span>
+    <ChatPanel
+      data-slot="message-info-preview"
+      className={cn("flex-none items-end px-4 py-5 *:mt-0 *:max-w-full", className)}
+      {...props}
+    />
+  )
+}
+
+function MessageInfoSection({
+  className,
+  status,
+  title,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"section">, "title"> & {
+  status: MessageStatusValue
+  title: React.ReactNode
+}) {
+  return (
+    <section data-slot="message-info-section" className={cn("pt-4 pb-2", className)} {...props}>
+      <h3 className="flex items-center gap-3 px-4 py-3 text-sm text-muted-foreground">
+        <MessageStatus status={status} />
+        {title}
+      </h3>
+      <div role="list" className="pt-2">
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/** A participant row: avatar, name, receipt time and an optional trailing note (phone of a non-contact). */
+function MessageInfoItem({
+  className,
+  avatar,
+  name,
+  time,
+  trailing,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  avatar?: React.ReactNode
+  name: React.ReactNode
+  time: React.ReactNode
+  trailing?: React.ReactNode
+}) {
+  return (
+    <div
+      role="listitem"
+      data-slot="message-info-item"
+      className={cn("flex h-[72px] items-center gap-4 px-4", className)}
+      {...props}
+    >
+      {avatar}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-base">{name}</span>
+        <span className="flex items-baseline justify-between gap-3 text-sm text-muted-foreground">
+          <span className="truncate">{time}</span>
+          {trailing && <span className="shrink-0 pr-4 text-xs">{trailing}</span>}
+        </span>
       </div>
     </div>
   )
 }
 
-function ReceiptSection({
-  status,
-  title,
-  entries,
-}: {
-  status: "read" | "delivered"
-  title: string
-  entries: ReceiptEntry[]
-}) {
+/** Receipt time under a 1:1 section title. */
+function MessageInfoTime({ className, ...props }: React.ComponentProps<"p">) {
   return (
-    <section className="border-b-8 border-wa-wash py-2">
-      <h3 className="flex items-center gap-3 px-6 py-3 text-sm text-muted-foreground">
-        <MessageStatus status={status} />
-        {title}
-      </h3>
-      {entries.length === 0 ? (
-        <p className="px-6 pb-3 text-sm text-muted-foreground">…</p>
-      ) : (
-        entries.map((e) => (
-          <div key={e.id} className="mx-3 flex h-[68px] items-center gap-3 rounded-xl px-3">
-            {e.avatar}
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-base">{e.name}</span>
-              <span className="text-sm text-muted-foreground">{e.time}</span>
-            </div>
-          </div>
-        ))
-      )}
-    </section>
+    <p
+      data-slot="message-info-time"
+      className={cn("-mt-2 pr-4 pb-2 pl-[44px] text-sm text-muted-foreground", className)}
+      {...props}
+    />
   )
 }
 
-export { MessageInfo }
+export { MessageInfo, MessageInfoPreview, MessageInfoSection, MessageInfoItem, MessageInfoTime }

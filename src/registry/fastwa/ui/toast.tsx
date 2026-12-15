@@ -9,7 +9,7 @@ import { Toaster as Sonner, toast, type ToasterProps } from "sonner"
  */
 function Toaster(props: ToasterProps) {
   return (
-    <Sonner
+    <Sonner data-slot="toaster"
       position="bottom-left"
       offset={24}
       gap={8}

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Crop, Pencil, Plus, SendHorizontal, Smile, Type, Undo2, X } from "lucide-react"
+import { Clock, Copy, Crop, Download, Grip, Pencil, Plus, Redo2, Smile, Square, Undo2, WandSparkles, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -19,7 +19,12 @@ export type ComposerMedia = {
   annotations?: MediaAnnotation[]
   /** Send as view once (WAWebAttachMediaViewOnce). */
   viewOnce?: boolean
+  /** Send in HD (images and videos). */
+  hd?: boolean
 }
+
+/** Editing tools without built-in behaviour: they are reported through `onTool`. */
+export type MediaComposerTool = "rotate" | "enhance" | "shape" | "blur" | "emoji" | "sticker"
 
 /* Cursors from WhatsApp Web's PDF annotation UI (WAWebTPPdfViewerClientCustomUX):
  * dark glyphs with a white outline so they read on any image. */
@@ -174,6 +179,8 @@ function MediaComposer({
   onAdd,
   onClose,
   onSend,
+  onSchedule,
+  onTool,
   recipient,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -182,7 +189,11 @@ function MediaComposer({
   onAdd?: () => void
   onClose?: () => void
   onSend?: (items: ComposerMedia[]) => void
-  /** Name shown in the send pill. */
+  /** Clock next to the send button (schedule message). */
+  onSchedule?: (items: ComposerMedia[]) => void
+  /** Rotate, enhance, shapes, blur, emoji and sticker tools. */
+  onTool?: (tool: MediaComposerTool, item: ComposerMedia) => void
+  /** Name shown next to the send button. */
   recipient?: React.ReactNode
 }) {
   const [activeId, setActiveId] = React.useState(items[0]?.id)
@@ -190,6 +201,9 @@ function MediaComposer({
   const [tool, setTool] = React.useState<"draw" | "text" | null>(null)
   const [color, setColor] = React.useState(PALETTE[0])
   const annotations = active?.annotations ?? []
+  // Undone annotations per item, for redo; any new edit clears them.
+  const [redo, setRedo] = React.useState<Record<string, MediaAnnotation[]>>({})
+  const redoStack = (active && redo[active.id]) || []
 
   const [voNux, setVoNux] = React.useState(false)
   const [voNuxSeen, setVoNuxSeen] = React.useState(false)
@@ -211,64 +225,127 @@ function MediaComposer({
       className={cn("flex h-full min-h-0 flex-col bg-wa-wash duration-200 animate-in fade-in-0 slide-in-from-bottom-4", className)}
       {...props}
     >
-      <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-        <button type="button" aria-label="Close" onClick={onClose} className={toolCls}>
-          <X className="!size-6" />
-        </button>
-        <div className="flex flex-1 items-center justify-center gap-1">
+      <header className="flex h-16 shrink-0 items-center gap-1 px-4">
+        <div className="flex flex-1 items-center gap-1">
+          <button type="button" aria-label="Close" onClick={onClose} className={cn(toolCls, "bg-wa-highlight")}>
+            <X className="!size-6" />
+          </button>
           {active?.type === "image" && (
             <>
-              <button type="button" aria-label="Emoji" className={toolCls}><Smile /></button>
-              <button
-                type="button"
-                aria-label="Draw"
-                aria-pressed={tool === "draw"}
-                onClick={() => setTool(tool === "draw" ? null : "draw")}
-                className={cn(toolCls, tool === "draw" && "bg-wa-highlight text-wa-action-emphasized")}
-              >
-                <Pencil />
-              </button>
-              <button
-                type="button"
-                aria-label="Text"
-                aria-pressed={tool === "text"}
-                onClick={() => setTool(tool === "text" ? null : "text")}
-                className={cn(toolCls, tool === "text" && "bg-wa-highlight text-wa-action-emphasized")}
-              >
-                <Type />
-              </button>
-              <button type="button" aria-label="Crop" className={toolCls}><Crop /></button>
               <button
                 type="button"
                 aria-label="Undo"
                 disabled={annotations.length === 0}
-                onClick={() => update({ annotations: annotations.slice(0, -1) })}
+                onClick={() => {
+                  const last = annotations[annotations.length - 1]
+                  update({ annotations: annotations.slice(0, -1) })
+                  setRedo((r) => ({ ...r, [active.id]: [...redoStack, last] }))
+                }}
                 className={cn(toolCls, "disabled:cursor-default disabled:opacity-40")}
               >
                 <Undo2 />
               </button>
-              {tool && (
-                <div className="ml-2 flex items-center gap-1.5 duration-150 animate-in fade-in-0 zoom-in-95">
-                  {PALETTE.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-label={`Colour ${c}`}
-                      aria-pressed={color === c}
-                      onClick={() => setColor(c)}
-                      className={cn(
-                        "size-5 cursor-pointer rounded-full ring-1 ring-black/15 transition-transform",
-                        color === c && "scale-125 ring-2 ring-primary ring-offset-1 ring-offset-wa-wash"
-                      )}
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-              )}
+              <button
+                type="button"
+                aria-label="Redo"
+                disabled={redoStack.length === 0}
+                onClick={() => {
+                  update({ annotations: [...annotations, redoStack[redoStack.length - 1]] })
+                  setRedo((r) => ({ ...r, [active.id]: redoStack.slice(0, -1) }))
+                }}
+                className={cn(toolCls, "disabled:cursor-default disabled:opacity-40")}
+              >
+                <Redo2 />
+              </button>
             </>
           )}
         </div>
-        <span className="size-10" />
+        {active?.type === "image" && (
+          <div className="flex items-center gap-1">
+            <button type="button" aria-label="Crop and rotate" onClick={() => onTool?.("rotate", active)} className={toolCls}><Crop /></button>
+            <button type="button" aria-label="Enhance" onClick={() => onTool?.("enhance", active)} className={toolCls}><WandSparkles /></button>
+            <button
+              type="button"
+              aria-label="Draw"
+              aria-pressed={tool === "draw"}
+              onClick={() => setTool(tool === "draw" ? null : "draw")}
+              className={cn(toolCls, tool === "draw" && "bg-wa-highlight text-wa-action-emphasized")}
+            >
+              <Pencil />
+            </button>
+            <button
+              type="button"
+              aria-label="Text"
+              aria-pressed={tool === "text"}
+              onClick={() => setTool(tool === "text" ? null : "text")}
+              className={cn(toolCls, "text-base font-medium", tool === "text" && "bg-wa-highlight text-wa-action-emphasized")}
+            >
+              Aa
+            </button>
+            <button type="button" aria-label="Shapes" onClick={() => onTool?.("shape", active)} className={toolCls}><Square /></button>
+            <button type="button" aria-label="Blur" onClick={() => onTool?.("blur", active)} className={toolCls}><Grip /></button>
+            <button type="button" aria-label="Emoji" onClick={() => onTool?.("emoji", active)} className={toolCls}><Smile /></button>
+            <button type="button" aria-label="Sticker" onClick={() => onTool?.("sticker", active)} className={toolCls}><StickerGlyph /></button>
+            <button
+              type="button"
+              aria-label={active.hd ? "Send in standard quality" : "Send in HD"}
+              aria-pressed={!!active.hd}
+              onClick={() => update({ hd: !active.hd })}
+              className={cn(toolCls, active.hd && "text-wa-action-emphasized")}
+            >
+              <span
+                className={cn(
+                  "flex h-[18px] items-center rounded-[4px] border-[1.5px] border-current px-[3px] text-[10px] leading-none font-bold",
+                  !active.hd && "opacity-60"
+                )}
+              >
+                HD
+              </span>
+            </button>
+            {tool && (
+              <div className="ml-2 flex items-center gap-1.5 duration-150 animate-in fade-in-0 zoom-in-95">
+                {PALETTE.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-label={`Colour ${c}`}
+                    aria-pressed={color === c}
+                    onClick={() => setColor(c)}
+                    className={cn(
+                      "size-5 cursor-pointer rounded-full ring-1 ring-black/15 transition-transform",
+                      color === c && "scale-125 ring-2 ring-primary ring-offset-1 ring-offset-wa-wash"
+                    )}
+                    style={{ background: c }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="flex flex-1 items-center justify-end gap-1">
+          {active?.type === "image" && (
+            <>
+              <button
+                type="button"
+                aria-label="Copy"
+                onClick={async () => {
+                  try {
+                    const blob = await (await fetch(active.src)).blob()
+                    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
+                  } catch {
+                    // Clipboard images need a secure context and a supported type.
+                  }
+                }}
+                className={toolCls}
+              >
+                <Copy />
+              </button>
+              <a aria-label="Download" href={active.src} download={active.name ?? "image"} className={toolCls}>
+                <Download />
+              </a>
+            </>
+          )}
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1 items-center justify-center px-10 py-4">
@@ -279,7 +356,10 @@ function MediaComposer({
             annotations={annotations}
             tool={tool}
             color={color}
-            onChange={(next) => update({ annotations: next })}
+            onChange={(next) => {
+              update({ annotations: next })
+              if (redoStack.length) setRedo((r) => ({ ...r, [active.id]: [] }))
+            }}
           />
         ) : active?.type === "video" ? (
           <video key={active.id} src={active.src} controls className="max-h-full max-w-full rounded-md" />
@@ -294,18 +374,28 @@ function MediaComposer({
         ) : null}
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[640px] shrink-0 items-center gap-2 px-6">
+      <div className="relative mx-auto flex w-full max-w-[680px] shrink-0 items-center gap-2 px-6">
         {voToast && (
           <span role="status" className="absolute -top-10 left-1/2 -translate-x-1/2 rounded-full bg-foreground/85 px-3 py-1.5 text-sm whitespace-nowrap text-background">
             {voToast}
           </span>
         )}
-        <input
-          value={active?.caption ?? ""}
-          onChange={(e) => update({ caption: e.target.value })}
-          placeholder="Add a caption"
-          className="h-11 min-w-0 flex-1 rounded-xl bg-background px-4 text-[15px] shadow-wa-bubble outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
-        />
+        <div className="relative min-w-0 flex-1">
+          <input
+            value={active?.caption ?? ""}
+            onChange={(e) => update({ caption: e.target.value })}
+            placeholder="Add a caption"
+            className="h-11 w-full rounded-lg bg-wa-composer ps-4 pe-12 text-lg outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+          />
+          <button
+            type="button"
+            aria-label="Emoji"
+            onClick={() => active && onTool?.("emoji", active)}
+            className="absolute end-1.5 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight"
+          >
+            <Smile className="size-6" />
+          </button>
+        </div>
         {active && active.type !== "document" && (
           <button
             type="button"
@@ -317,12 +407,9 @@ function MediaComposer({
               update({ viewOnce: on })
               setVoToast(on ? (active.type === "video" ? "Video set to view once" : "Photo set to view once") : null)
             }}
-            className={cn(
-              "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-dashed text-sm font-semibold transition-colors",
-              active.viewOnce ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground text-muted-foreground hover:bg-wa-highlight"
-            )}
+            className="ms-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors hover:bg-wa-highlight"
           >
-            1
+            {active.viewOnce ? <ViewOnceFilledGlyph /> : <ViewOnceGlyph />}
           </button>
         )}
         {voNux && (
@@ -358,8 +445,8 @@ function MediaComposer({
                 aria-label="Select"
                 onClick={() => setActiveId(i.id)}
                 className={cn(
-                  "block size-14 cursor-pointer overflow-hidden rounded-md ring-offset-2 ring-offset-wa-wash transition-shadow",
-                  i.id === active?.id ? "ring-2 ring-primary" : "opacity-80 hover:opacity-100"
+                  "block size-14 cursor-pointer overflow-hidden rounded-md border-2 transition-colors",
+                  i.id === active?.id ? "border-primary" : "border-transparent opacity-80 hover:opacity-100"
                 )}
               >
                 {i.type === "image" ? (
@@ -392,22 +479,26 @@ function MediaComposer({
               type="button"
               aria-label="Add file"
               onClick={onAdd}
-              className="flex size-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-md text-xs text-muted-foreground ring-1 ring-input ring-inset hover:bg-wa-highlight"
+              className="flex size-[52px] shrink-0 cursor-pointer items-center justify-center rounded-md text-wa-action ring-1 ring-wa-outline ring-inset hover:bg-wa-highlight"
             >
-              <Plus className="size-5" />
-              Add file
+              <Plus className="size-6" />
             </button>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {recipient && <span className="hidden max-w-[160px] truncate text-sm text-muted-foreground sm:block">{recipient}</span>}
+          {onSchedule && (
+            <button type="button" aria-label="Schedule message" onClick={() => onSchedule(items)} className={toolCls}>
+              <Clock className="!size-6" />
+            </button>
+          )}
           <button
             type="button"
             aria-label="Send"
             onClick={() => onSend?.(items)}
             className="relative flex size-[60px] cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-wa-floating transition-transform active:scale-95"
           >
-            <SendHorizontal className="size-7" />
+            <SendGlyph className="size-7" />
             {items.length > 1 && (
               <span className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-wa-wash bg-background text-xs font-semibold text-foreground">
                 {items.length}
@@ -417,6 +508,56 @@ function MediaComposer({
         </div>
       </footer>
     </div>
+  )
+}
+
+/** wds-ic-sticker-smiley */
+function StickerGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M8.5 10.25a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm8.5-1.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M16.82 19.98A6.97 6.97 0 0 1 12 22H9.27A7.27 7.27 0 0 1 2 14.73V9.27A7.27 7.27 0 0 1 9.27 2h5.46A7.27 7.27 0 0 1 22 9.27v2.54c0 1.94-.77 3.8-2.15 5.17l-3.03 3ZM14.72 4H9.28A5.27 5.27 0 0 0 4 9.27v5.46A5.27 5.27 0 0 0 9.27 20h2.06a.9.9 0 0 0 .68-.88l-.02-2.26v-.11a5.5 5.5 0 0 1-4.65-2.6.6.6 0 0 1 .03-.6c.12-.2.3-.3.53-.3h5.7a4.8 4.8 0 0 1 3.22-1.23l2.26.01c.5 0 .9-.4.9-.9V9.07H20A5.27 5.27 0 0 0 14.73 4Zm-.71 15.11c0 .15-.01.3-.04.44a4.96 4.96 0 0 0 1.44-.99l3.03-3c.46-.46.83-.99 1.09-1.56-.15.02-.3.03-.46.03h-2.26A2.8 2.8 0 0 0 14 16.84l.02 2.26Z"
+      />
+    </svg>
+  )
+}
+
+/** wds-ic-view-once-filled */
+function ViewOnceFilledGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-.94 6.25a.91.91 0 0 0-.94.94.91.91 0 0 0 .94.94H12v4.68a.91.91 0 0 0 .94.94.91.91 0 0 0 .94-.94V9.2a.91.91 0 0 0-.94-.94h-1.88Z"
+      />
+    </svg>
+  )
+}
+
+/** View once off: the "1" in a ring dashed over its first quarter. */
+function ViewOnceGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
+      <path d="M12 3a9 9 0 1 1-9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M3.3 9.6a9 9 0 0 1 1-2.2M5.6 5.6a9 9 0 0 1 2-1.4M9.6 3.3a9 9 0 0 1 .6-.15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path
+        fill="currentColor"
+        d="M11.06 8.25a.91.91 0 0 0-.94.94.91.91 0 0 0 .94.94H12v4.68a.91.91 0 0 0 .94.94.91.91 0 0 0 .94-.94V9.2a.91.91 0 0 0-.94-.94h-1.88Z"
+      />
+    </svg>
+  )
+}
+
+/** ic-send-filled */
+function SendGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M4.4 19.43a.99.99 0 0 1-.95-.1.93.93 0 0 1-.45-.83V14l8-2-8-2V5.5c0-.37.15-.65.45-.84a1 1 0 0 1 .95-.09l15.4 6.5c.42.19.63.5.63.93 0 .43-.21.74-.63.93l-15.4 6.5Z" />
+    </svg>
   )
 }
 

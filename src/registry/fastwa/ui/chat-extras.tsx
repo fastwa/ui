@@ -5,10 +5,6 @@ import { ChevronDown, Copy, Forward, Pin, Star, Trash2, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/* -------------------------------------------------------------------------- */
-/*                          Mention suggestions (@)                           */
-/* -------------------------------------------------------------------------- */
-
 export type MentionCandidate = {
   id: string
   name: string
@@ -71,10 +67,6 @@ function Mention({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*                             Selection toolbar                              */
-/* -------------------------------------------------------------------------- */
-
 /** Replaces the composer while messages are being selected. */
 function SelectionToolbar({
   className,
@@ -120,7 +112,7 @@ function SelectionAction({
   ...props
 }: React.ComponentProps<"button"> & { label: string }) {
   return (
-    <button
+    <button data-slot="selection-action"
       type="button"
       aria-label={label}
       title={label}
@@ -132,10 +124,6 @@ function SelectionAction({
     />
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                              Pinned messages                               */
-/* -------------------------------------------------------------------------- */
 
 /** Bar under the chat header showing the current pinned message. */
 function PinnedMessageBar({
@@ -172,10 +160,6 @@ function PinnedMessageBar({
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*                           Bubble hover affordance                          */
-/* -------------------------------------------------------------------------- */
-
 /**
  * Chevron that fades in on the top-right of a hovered MessageBubble and
  * opens the message menu (wrap it in a DropdownMenuTrigger).
@@ -197,10 +181,6 @@ function MessageMenuTrigger({ className, ...props }: React.ComponentProps<"butto
     </button>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                 QR login                                   */
-/* -------------------------------------------------------------------------- */
 
 /**
  * "Link a device" landing: numbered steps on the left and the QR code

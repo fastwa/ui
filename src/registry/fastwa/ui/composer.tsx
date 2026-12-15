@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Clock, Keyboard, Mic, Plus, SendHorizontal, Sticker } from "lucide-react"
+import { Clock, Mic, Plus, SendHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -108,13 +108,16 @@ function Composer({
           // WAWebComposeBoxPanelsMenu labels.
           label={emojiOpen ? "Close panel" : mode === "edit" ? "Open emojis panel, message edit" : "Open emojis panel, message compose"}
           aria-pressed={emojiOpen}
+          // ExpressionPanel centers itself over this button (see its `anchor`).
+          data-expressions-toggle=""
           onClick={() => {
             onEmoji?.()
             if (emojiOpen) ref.current?.focus()
           }}
           disabled={disabled}
         >
-          {emojiOpen ? <Keyboard className="size-6" /> : <Sticker className="size-6" />}
+          {/* The web client keeps the sticker glyph while the panel is open. */}
+          <StickerGlyph className="size-6" />
         </ComposerIconButton>
         <textarea
           ref={ref}
@@ -165,7 +168,7 @@ function ComposerIconButton({
   ...props
 }: React.ComponentProps<"button"> & { label: string }) {
   return (
-    <button
+    <button data-slot="composer-icon-button"
       type="button"
       aria-label={label}
       className={cn(
@@ -193,6 +196,20 @@ function ComposerNotice({ className, action, children, ...props }: React.Compone
       <span>{children}</span>
       {action}
     </div>
+  )
+}
+
+/** wds-ic-sticker-smiley, the web client's sticker glyph. */
+function StickerGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M8.5 10.25a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm8.5-1.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M16.82 19.98A6.97 6.97 0 0 1 12 22H9.27A7.27 7.27 0 0 1 2 14.73V9.27A7.27 7.27 0 0 1 9.27 2h5.46A7.27 7.27 0 0 1 22 9.27v2.54c0 1.94-.77 3.8-2.15 5.17l-3.03 3ZM14.72 4H9.28A5.27 5.27 0 0 0 4 9.27v5.46A5.27 5.27 0 0 0 9.27 20h2.06a.9.9 0 0 0 .68-.88l-.02-2.26v-.11a5.5 5.5 0 0 1-4.65-2.6.6.6 0 0 1 .03-.6c.12-.2.3-.3.53-.3h5.7a4.8 4.8 0 0 1 3.22-1.23l2.26.01c.5 0 .9-.4.9-.9V9.07H20A5.27 5.27 0 0 0 14.73 4Zm-.71 15.11c0 .15-.01.3-.04.44a4.96 4.96 0 0 0 1.44-.99l3.03-3c.46-.46.83-.99 1.09-1.56-.15.02-.3.03-.46.03h-2.26A2.8 2.8 0 0 0 14 16.84l.02 2.26Z"
+      />
+    </svg>
   )
 }
 

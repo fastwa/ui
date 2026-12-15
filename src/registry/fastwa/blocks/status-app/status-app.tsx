@@ -25,8 +25,8 @@ const contacts: Contact[] = [
     time: "Today at 10:02",
     seen: 0,
     updates: [
-      { id: "a", type: "text", text: "Bom dia! ☀️", background: "#1b8755" },
-      { id: "b", type: "text", text: "Sprint review às 15h", background: "#5e47de" },
+      { id: "a", type: "text", text: "Good morning! ☀️", background: "#1b8755" },
+      { id: "b", type: "text", text: "Sprint review at 3pm", background: "#5e47de" },
     ],
   },
   {
@@ -35,9 +35,9 @@ const contacts: Contact[] = [
     time: "Today at 08:47",
     seen: 1,
     updates: [
-      { id: "c", type: "text", text: "Novo setup 🖥️", background: "#0063cb" },
-      { id: "d", type: "text", text: "Café ☕", background: "#c4532d" },
-      { id: "e", type: "text", text: "Bora!", background: "#d42a66" },
+      { id: "c", type: "text", text: "New setup 🖥️", background: "#0063cb" },
+      { id: "d", type: "text", text: "Coffee time ☕", background: "#c4532d" },
+      { id: "e", type: "text", text: "Let's go!", background: "#d42a66" },
     ],
   },
   {
@@ -45,7 +45,7 @@ const contacts: Contact[] = [
     name: "Rafael Souza",
     time: "Yesterday at 21:13",
     seen: 1,
-    updates: [{ id: "f", type: "text", text: "Fim de semana 🌊", background: "#027eb5" }],
+    updates: [{ id: "f", type: "text", text: "Weekend 🌊", background: "#027eb5" }],
   },
 ]
 
@@ -118,7 +118,7 @@ export function StatusApp() {
             className="mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left hover:bg-wa-highlight"
           >
             <span className="relative">
-              <Avatar size="md"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
+              <Avatar size="md"><AvatarFallback color="green">ME</AvatarFallback></Avatar>
               <span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground">
                 <Plus className="size-3 stroke-[3]" />
               </span>

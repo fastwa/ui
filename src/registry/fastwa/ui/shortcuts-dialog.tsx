@@ -1,6 +1,6 @@
-"use client"
-
 import * as React from "react"
+
+import { cn } from "@/lib/utils"
 
 import { Button } from "@/registry/fastwa/ui/button"
 import {
@@ -44,7 +44,9 @@ function ShortcutsDialog({
   onOpenChange,
   shortcuts = DEFAULT_SHORTCUTS,
   platform = "windows",
-}: {
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof DialogContent>, "children"> & {
   open: boolean
   onOpenChange: (open: boolean) => void
   shortcuts?: ShortcutEntry[]
@@ -52,7 +54,7 @@ function ShortcutsDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[760px]">
+      <DialogContent data-slot="shortcuts-dialog" className={cn("sm:max-w-[760px]", className)} {...props}>
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>

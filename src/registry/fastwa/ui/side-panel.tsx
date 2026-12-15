@@ -74,7 +74,7 @@ function SidePanelBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="side-panel-body"
-      className={cn("min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]", className)}
+      className={cn("min-h-0 flex-1 overflow-y-auto", className)}
       {...props}
     />
   )
@@ -121,34 +121,10 @@ function SidePanelProfile({
   )
 }
 
-/** Square tile action under the profile (Audio, Video, Search). */
-function SidePanelAction({
-  className,
-  icon,
-  children,
-  ...props
-}: React.ComponentProps<"button"> & { icon: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      data-slot="side-panel-action"
-      className={cn(
-        "flex h-[72px] w-[92px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl text-sm text-foreground ring-1 ring-border ring-inset transition-colors hover:bg-wa-highlight [&_svg]:size-6 [&_svg]:text-wa-action-emphasized",
-        className
-      )}
-      {...props}
-    >
-      {icon}
-      {children}
-    </button>
-  )
-}
-
 export {
   SidePanel,
   SidePanelHeader,
   SidePanelBody,
   SidePanelSection,
   SidePanelProfile,
-  SidePanelAction,
 }

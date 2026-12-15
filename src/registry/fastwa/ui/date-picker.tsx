@@ -101,8 +101,8 @@ function DatePicker({
   min,
   disablePast,
   label = "Date",
-}: {
-  className?: string
+  ...props
+}: Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
   value: Date | null
   onValueChange: (d: Date | null) => void
   min?: Date
@@ -113,7 +113,7 @@ function DatePicker({
   const [open, setOpen] = React.useState(false)
   const invalid = text !== "" && !parseDate(text)
   return (
-    <div data-slot="date-picker" className={cn("flex flex-col gap-1", className)}>
+    <div data-slot="date-picker" className={cn("flex flex-col gap-1", className)} {...props}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1 border-b-2 border-wa-outline focus-within:border-primary aria-invalid:border-destructive" aria-invalid={invalid || undefined}>
         <input

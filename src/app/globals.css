@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #0a0a0a;
   --card: #ffffff;
@@ -50,6 +51,7 @@
   --wa-badge-muted: rgba(0, 0, 0, 0.05);
   --wa-badge-muted-dot: rgba(0, 0, 0, 0.1);
   --wa-nav-bar: #f7f5f3;
+  --wa-surface-emphasized: #f7f5f3;
   --wa-negative-deemphasized: #fde8eb;
   --wa-negative-emphasized: #b80531;
   --wa-positive: #1daa61;
@@ -101,6 +103,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #161717;
   --foreground: #fafafa;
   --card: #242626;
@@ -147,6 +150,7 @@
   --wa-badge-muted: rgba(255, 255, 255, 0.1);
   --wa-badge-muted-dot: rgba(255, 255, 255, 0.1);
   --wa-nav-bar: #1d1f1f;
+  --wa-surface-emphasized: #1d1f1f;
   --wa-negative-deemphasized: #321622;
   --wa-negative-emphasized: #fa99a4;
   --wa-positive: #71eb85;
@@ -243,6 +247,7 @@
   --color-wa-badge-muted: var(--wa-badge-muted);
   --color-wa-badge-muted-dot: var(--wa-badge-muted-dot);
   --color-wa-nav-bar: var(--wa-nav-bar);
+  --color-wa-surface-emphasized: var(--wa-surface-emphasized);
   --color-wa-negative-deemphasized: var(--wa-negative-deemphasized);
   --color-wa-negative-emphasized: var(--wa-negative-emphasized);
   --color-wa-positive: var(--wa-positive);
@@ -307,6 +312,24 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(0 0 0 / 0.2) transparent;
+  }
+  .dark * {
+    scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(0 0 0 / 0.2);
+  }
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+  *::-webkit-scrollbar-track {
+    background-color: transparent;
   }
   body {
     @apply bg-background text-foreground font-sans;

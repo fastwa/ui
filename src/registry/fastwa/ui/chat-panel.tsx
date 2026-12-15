@@ -41,7 +41,7 @@ function ChatMessages({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="chat-messages"
       className={cn(
-        "flex min-h-0 flex-1 flex-col overflow-y-auto py-3 [scrollbar-width:thin]",
+        "flex min-h-0 flex-1 flex-col overflow-y-auto py-3",
         className
       )}
       {...props}

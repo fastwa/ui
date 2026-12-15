@@ -5,10 +5,6 @@ import { ChevronLeft, ChevronRight, Pause, Play, SendHorizontal, Volume2, Volume
 
 import { cn } from "@/lib/utils"
 
-/* -------------------------------------------------------------------------- */
-/*                              Segmented ring                                */
-/* -------------------------------------------------------------------------- */
-
 /* Geometry ported from WAWebStatusImageRing: a circle of r=50 in a
  * (100 + stroke) viewBox, 10-unit gaps, segments starting at 12 o'clock.
  * Unread segments come first (clockwise from the top), read ones last. */
@@ -159,10 +155,6 @@ function StatusListItem({
     </button>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                   Viewer                                   */
-/* -------------------------------------------------------------------------- */
 
 export type StatusUpdate = {
   id: string

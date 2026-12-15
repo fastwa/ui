@@ -207,7 +207,7 @@ function StickerPicker({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {!results && active && (
           <div className="flex items-center pt-1 pb-2">
             <h3 className="flex-1 text-sm font-medium text-muted-foreground">{active.name}</h3>

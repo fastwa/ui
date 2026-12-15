@@ -1,45 +1,61 @@
-"use client"
-
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/registry/fastwa/ui/spinner"
 
 /**
- * Ported from WDSActionTile / WDSActionTileGroup.
+ * Ported from WDSActionTile / WDSActionTileGroup: an icon over a short label.
  *
- * - `icon` (default config): transparent container, min-width 60px, 8px
- *   radius; a 60×48 pill on surface-highlight holds the icon in the
- *   action colour and scales to .94 while pressed. Label is Body3.
- * - `outline`: bordered tile on surface-default (max-width 160px) that
- *   highlights on hover/active.
- *
- * Used for the contact / group / community info headers ("Add members",
- * "Add groups", "Invite", "Audio", "Video", "Search"…).
+ * - `icon`: 60×48 pill on surface-highlight (contact / group / community info:
+ *   "Add members", "Invite", "Audio"…).
+ * - `circle`: 48px round icon (Calls empty state); `tone="primary"` fills it green.
+ * - `outline`: 92×72 bordered tile with the icon inside (contact info header).
  */
 const actionTileVariants = cva(
   "group/action-tile relative flex shrink cursor-pointer flex-col items-center box-border outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-wait focus-visible:ring-2 focus-visible:ring-ring",
   {
     variants: {
       variant: {
-        icon: "w-auto min-w-[60px] gap-2 rounded-lg px-2 bg-transparent",
+        icon: "min-w-[60px] gap-2 rounded-lg px-2",
+        circle: "min-w-[88px] gap-2 rounded-lg px-1",
         outline:
-          "w-full max-w-[160px] gap-1 rounded-2xl border border-border bg-background py-4 hover:bg-wa-highlight active:bg-wa-highlight",
+          "h-[72px] min-w-[92px] justify-center gap-1.5 rounded-xl px-3 ring-1 ring-border ring-inset hover:bg-wa-highlight",
       },
     },
     defaultVariants: { variant: "icon" },
   }
 )
 
+const actionTileIconVariants = cva(
+  "relative isolate flex items-center justify-center overflow-hidden transition-transform duration-100 motion-reduce:transform-none",
+  {
+    variants: {
+      variant: {
+        icon: "h-12 w-[60px] rounded-full bg-wa-highlight text-wa-action group-active/action-tile:scale-[.94] [&_svg]:size-6",
+        circle: "size-12 rounded-full bg-wa-highlight text-foreground group-active/action-tile:scale-95 [&_svg]:size-5",
+        outline: "text-wa-action-emphasized [&_svg]:size-6",
+      },
+      tone: {
+        default: "",
+        primary: "bg-primary text-primary-foreground",
+      },
+    },
+    defaultVariants: { variant: "icon", tone: "default" },
+  }
+)
+
 function ActionTile({
   className,
   variant = "icon",
+  tone = "default",
   icon,
   label,
   loading = false,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> &
-  VariantProps<typeof actionTileVariants> & {
+  VariantProps<typeof actionTileVariants> &
+  VariantProps<typeof actionTileIconVariants> & {
     icon: React.ReactNode
     label: React.ReactNode
     loading?: boolean
@@ -53,15 +69,8 @@ function ActionTile({
       className={cn(actionTileVariants({ variant }), className)}
       {...props}
     >
-      <span
-        data-slot="action-tile-icon"
-        className={cn(
-          "relative isolate flex items-center justify-center overflow-hidden text-wa-action [&_svg]:size-6",
-          variant === "icon" &&
-            "h-12 w-[60px] rounded-full bg-wa-highlight transition-transform duration-100 group-active/action-tile:scale-[.94] group-disabled/action-tile:scale-100 motion-reduce:transform-none"
-        )}
-      >
-        {variant === "icon" && (
+      <span data-slot="action-tile-icon" className={cn(actionTileIconVariants({ variant, tone }))}>
+        {variant !== "outline" && (
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] group-hover/action-tile:bg-foreground/[.06] group-active/action-tile:bg-foreground/10"
@@ -72,22 +81,14 @@ function ActionTile({
         </span>
         {loading && (
           <span className="absolute inset-0 flex items-center justify-center duration-[120ms] animate-in fade-in-0">
-            <svg viewBox="0 0 50 50" className="size-5 animate-[wa-spinner-rotate_2s_linear_infinite]" aria-hidden>
-              <circle
-                cx="25"
-                cy="25"
-                r="20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="5"
-                strokeLinecap="round"
-                className="animate-[wa-spinner-dash_1.5s_ease-in-out_infinite]"
-              />
-            </svg>
+            <Spinner size={20} strokeWidth={5} aria-hidden className="text-current" />
           </span>
         )}
       </span>
-      <span data-slot="action-tile-label" className="max-w-full truncate text-xs leading-4 text-foreground">
+      <span
+        data-slot="action-tile-label"
+        className="max-w-full truncate text-xs leading-4 text-foreground group-data-[variant=outline]/action-tile:text-sm"
+      >
         {label}
       </span>
     </button>
@@ -105,4 +106,4 @@ function ActionTileGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { ActionTile, ActionTileGroup, actionTileVariants }
+export { ActionTile, ActionTileGroup, actionTileVariants, actionTileIconVariants }

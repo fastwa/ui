@@ -3,7 +3,7 @@
 import * as React from "react"
 import { PhoneIncoming, Bell, CircleHelp, Keyboard, KeyRound, Lock, LogOut, Check, MessageSquareText, Pencil, RefreshCw, Users, Settings, Ban, Clock, ShieldCheck, EllipsisVertical, Palette, Phone, Camera, Trash2, Image as ImageIcon } from "lucide-react"
 
-import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/registry/fastwa/ui/alert"
 import { Avatar, AvatarFallback, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ContactPicker } from "@/registry/fastwa/ui/contact-picker"
 import {
@@ -240,8 +240,8 @@ export function SettingsApp() {
   const [testState, setTestState] = React.useState<"idle" | "sent">("idle")
   const [shortcuts, setShortcuts] = React.useState(false)
   const [s, setS] = React.useState({
-    name: "Você",
-    about: "Disponível",
+    name: "Me",
+    about: "Available",
     lastSeen: "My contacts",
     photo: "Everyone",
     aboutVis: "Everyone",
@@ -338,16 +338,16 @@ export function SettingsApp() {
             <>
               {chooseBanner && !query && (
                 /* WAWebNotificationBanners */
-                <AlertBanner variant="accent" className="mx-3 mb-2 w-auto" onDismiss={() => setChooseBanner(false)}>
+                <Alert variant="accent" className="mx-3 mb-2 w-auto" onDismiss={() => setChooseBanner(false)}>
                   <Bell />
-                  <AlertBannerContent>
-                    <AlertBannerTitle className="text-sm">Choose your notifications</AlertBannerTitle>
-                    <AlertBannerDescription className="text-xs">Get notifications for messages, groups or your status.</AlertBannerDescription>
+                  <AlertContent>
+                    <AlertTitle className="text-sm">Choose your notifications</AlertTitle>
+                    <AlertDescription className="text-xs">Get notifications for messages, groups or your status.</AlertDescription>
                     <button type="button" onClick={() => setPage("notifications")} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
                       Choose now
                     </button>
-                  </AlertBannerContent>
-                </AlertBanner>
+                  </AlertContent>
+                </Alert>
               )}
               <div className="px-3 pb-2">
                 <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search settings" />
@@ -355,7 +355,7 @@ export function SettingsApp() {
               <List>
                 {!query && (
                   <ListItem onClick={() => setPage("profile")} className="py-4">
-                    <Avatar size="md"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
+                    <Avatar size="md"><AvatarFallback color="green">ME</AvatarFallback></Avatar>
                     <ListItemContent>
                       <ListItemTitle className="text-[17px]">{s.name}</ListItemTitle>
                       <ListItemDescription>{s.about}</ListItemDescription>
@@ -410,7 +410,7 @@ export function SettingsApp() {
             <div className="flex flex-col">
               <div className="flex justify-center py-7">
                 <button type="button" className="group/photo relative cursor-pointer rounded-full" onClick={() => setHelpDialog("photo")}>
-                  <Avatar size="xl"><AvatarFallback color={hasPhoto ? "purple" : "green"}>EU</AvatarFallback></Avatar>
+                  <Avatar size="xl"><AvatarFallback color={hasPhoto ? "purple" : "green"}>ME</AvatarFallback></Avatar>
                   <span className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-black/50 text-xs text-white uppercase opacity-0 transition-opacity group-hover/photo:opacity-100">
                     Change profile photo
                   </span>
@@ -446,15 +446,15 @@ export function SettingsApp() {
           {page === "privacy" && (
             <List>
               {/* WAWebGroupAddPrivacyTipBanner (WAWebPrivacyTipBanner) */}
-              <AlertBanner variant="info" className="mx-3 mb-2 w-[calc(100%-1.5rem)]">
+              <Alert variant="info" className="mx-3 mb-2 w-[calc(100%-1.5rem)]">
                 <Users />
-                <AlertBannerContent>
-                  <AlertBannerTitle className="text-sm">Control who can add you to groups.</AlertBannerTitle>
+                <AlertContent>
+                  <AlertTitle className="text-sm">Control who can add you to groups.</AlertTitle>
                   <button type="button" onClick={() => setPage("groups")} className="self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
                     Review privacy settings
                   </button>
-                </AlertBannerContent>
-              </AlertBanner>
+                </AlertContent>
+              </Alert>
               <ListSection title="Who can see my personal info">
                 <Choice title="Last seen and online" value={s.lastSeen} onClick={() => setPage("lastSeen")} />
                 <Choice title="Profile picture" value={s.photo} onClick={() => setPage("photo")} />
@@ -617,7 +617,7 @@ export function SettingsApp() {
                   className="w-fit rounded-lg bg-background px-3 py-1.5 text-sm shadow-wa-bubble transition-[filter] hover:!blur-none"
                   style={{ filter: privacyScreen ? `blur(${BLUR_PRESETS[blur.general]}px)` : undefined }}
                 >
-                  Feira no sábado às 8h 🥕
+                  Farmers market on Saturday at 8am 🥕
                 </span>
                 <span
                   className="h-20 w-32 rounded-lg bg-gradient-to-br from-wa-avatar-green to-wa-avatar-cobalt transition-[filter] hover:!blur-none"
@@ -632,7 +632,7 @@ export function SettingsApp() {
             <RadioGroup
               aria-label={page === "blurGeneral" ? "Blur level for general items" : "Blur level for media"}
               value={page === "blurGeneral" ? blur.general : blur.media}
-              onValueChange={(v) => setBlur((b) => ({ ...b, [page === "blurGeneral" ? "general" : "media"]: v as BlurPreset }))}
+              onValueChange={(v) => setBlur((b) => (page === "blurGeneral" ? { ...b, general: v as BlurPreset } : { ...b, media: v as BlurPreset }))}
               className="gap-0 px-[30px] py-2"
             >
               {(Object.keys(BLUR_PRESETS) as BlurPreset[]).map((p) => (

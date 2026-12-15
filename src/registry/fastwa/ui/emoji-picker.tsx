@@ -18,10 +18,6 @@ import {
 import { cn } from "@/lib/utils"
 import { Emoji, useEmojiSprite } from "@/registry/fastwa/ui/emoji"
 
-/* -------------------------------------------------------------------------- */
-/*                                    Data                                    */
-/* -------------------------------------------------------------------------- */
-
 /** Subset of the emojibase "compact" format. */
 export type EmojiData = {
   hexcode: string
@@ -128,10 +124,6 @@ function withSkin(e: EmojiData, tone: SkinTone) {
   return tone > 0 && e.skins?.[tone - 1] ? e.skins[tone - 1].unicode : e.unicode
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                  Component                                 */
-/* -------------------------------------------------------------------------- */
-
 /**
  * Emoji picker: search, category tabs that scroll to their section,
  * recents (localStorage), skin tones and a 9-column grid of 40px cells.
@@ -145,7 +137,7 @@ function EmojiPicker({
   columns,
   maxRecent = 27,
   variant = "default",
-  searchPlaceholder = variant === "reaction" ? "Search reaction" : "Search emoji",
+  searchPlaceholder,
   showSearch = true,
   imageUrl,
   toneButton = true,
@@ -362,7 +354,7 @@ function EmojiPicker({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholder ?? (variant === "reaction" ? "Search reaction" : "Search emoji")}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
             {query && (
@@ -411,7 +403,7 @@ function EmojiPicker({
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="relative min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-width:thin]"
+        className="relative min-h-0 flex-1 overflow-y-auto pb-2"
         onPointerDown={(ev) => variants && !(ev.target as Element).closest("[data-slot=emoji-variants]") && setVariants(null)}
         onKeyDown={(ev) => ev.key === "Escape" && variants && (ev.stopPropagation(), setVariants(null))}
       >

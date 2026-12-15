@@ -40,10 +40,11 @@ function GifPicker({
 }) {
   const [query, setQuery] = React.useState("")
 
+  const search = React.useEffectEvent((q: string) => onSearch?.(q))
+
   React.useEffect(() => {
-    const t = setTimeout(() => onSearch?.(query.trim()), 300)
+    const t = setTimeout(() => search(query.trim()), 300)
     return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
   return (
@@ -82,7 +83,7 @@ function GifPicker({
           </div>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {loading && gifs.length === 0 ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5">
             {Array.from({ length: 6 }, (_, i) => (

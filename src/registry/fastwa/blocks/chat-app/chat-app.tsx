@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import {
-  Archive,
   BellOff,
   Ban,
   Sparkles,
@@ -78,10 +77,10 @@ import {
   ShieldCheck,
 } from "lucide-react"
 
-import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/registry/fastwa/ui/alert"
 import { AttachMenu } from "@/registry/fastwa/ui/attach-menu"
 import { AudioRecorder } from "@/registry/fastwa/ui/audio-recorder"
-import { Avatar, AvatarFallback, AvatarImage, getAvatarColor, type AvatarColor } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, AvatarGroupIcon, AvatarImage, getAvatarColor, type AvatarColor } from "@/registry/fastwa/ui/avatar"
 import { StatusRing } from "@/registry/fastwa/ui/status"
 import { Badge } from "@/registry/fastwa/ui/badge"
 import { Button } from "@/registry/fastwa/ui/button"
@@ -109,7 +108,7 @@ import {
   ChatListItemTitle,
 } from "@/registry/fastwa/ui/chat-list"
 import { ChatEmpty, ChatMessages, ChatPanel } from "@/registry/fastwa/ui/chat-panel"
-import { ChatThemeChip, ChatThemeDrawer, chatThemeStyle, DEFAULT_CHAT_THEME, type ChatThemeValue } from "@/registry/fastwa/ui/chat-theme"
+import { ChatThemeSwatch, ChatThemeDrawer, chatThemeStyle, DEFAULT_CHAT_THEME, type ChatThemeValue } from "@/registry/fastwa/ui/chat-theme"
 import { ChipGroup, ChipGroupItem } from "@/registry/fastwa/ui/chip"
 import { Composer, ComposerNotice } from "@/registry/fastwa/ui/composer"
 import {
@@ -136,8 +135,9 @@ import { DatePicker } from "@/registry/fastwa/ui/date-picker"
 import { EmojiPicker } from "@/registry/fastwa/ui/emoji-picker"
 import { ExpressionPanel } from "@/registry/fastwa/ui/expression-panel"
 import { GifPicker, type Gif } from "@/registry/fastwa/ui/gif-picker"
+import { ActionTile } from "@/registry/fastwa/ui/action-tile"
 import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle, ListItemTrailing } from "@/registry/fastwa/ui/list"
-import { COPY_LINK_TOAST, ContactMessage, ContactMessageAction, DocumentMessage, LinkSafetyContent, GroupInviteMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
+import { COPY_LINK_TOAST, ContactMessage, ContactMessageAction, DeletedMessage, DocumentMessage, LinkSafetyContent, GroupInviteMessage, LinkPreview, MessageLink, PollMessage, type PollOption } from "@/registry/fastwa/ui/message-attachments"
 import {
   MessageAuthor,
   MessageAvatar,
@@ -147,7 +147,6 @@ import {
   MessageMedia,
   MessageQuote,
   MessageReactions,
-  RevokedMessage,
 } from "@/registry/fastwa/ui/message-bubble"
 import { EmojiMessage, emojiOnly, MessageMeta, ReadMore, Spoiler } from "@/registry/fastwa/ui/message-bubble"
 import { MessageStatus, type MessageStatusValue, type SendFailReason } from "@/registry/fastwa/ui/message-status"
@@ -162,7 +161,7 @@ import { ReactionDetails, ReactionPicker } from "@/registry/fastwa/ui/reaction-p
 import { ReplyPreview } from "@/registry/fastwa/ui/reply-preview"
 import { ScrollToBottom } from "@/registry/fastwa/ui/scroll-to-bottom"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
-import { SidePanel, SidePanelAction, SidePanelBody, SidePanelHeader, SidePanelProfile, SidePanelSection } from "@/registry/fastwa/ui/side-panel"
+import { SidePanel, SidePanelBody, SidePanelHeader, SidePanelProfile, SidePanelSection } from "@/registry/fastwa/ui/side-panel"
 import { StickerMessage, StickerPicker, type StickerPack } from "@/registry/fastwa/ui/sticker-picker"
 import { Switch } from "@/registry/fastwa/ui/switch"
 import {
@@ -183,16 +182,12 @@ import { EmojiSpriteProvider, EmojiText } from "@/registry/fastwa/ui/emoji"
 import { ChatSearch, type SearchHit } from "@/registry/fastwa/ui/chat-search"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/fastwa/ui/tabs"
 import { MediaGalleryEmpty, PipPlayer } from "@/registry/fastwa/ui/media-viewer"
-import { ContactPicker, ContactPickerAction, PhoneNumberField, UnknownContactRow, COUNTRIES, type PhoneLookup } from "@/registry/fastwa/ui/contact-picker"
+import { ContactPicker, PhoneNumberField, UnknownContactRow, COUNTRIES, type PhoneLookup } from "@/registry/fastwa/ui/contact-picker"
 import { MediaComposer, type ComposerMedia } from "@/registry/fastwa/ui/media-composer"
-import { MessageInfo } from "@/registry/fastwa/ui/message-info"
+import { MessageInfo, MessageInfoItem, MessageInfoPreview, MessageInfoSection, MessageInfoTime } from "@/registry/fastwa/ui/message-info"
 import { AlbumMessage, EventMessage, ViewOnceMessage, MISSING_MEDIA } from "@/registry/fastwa/ui/message-media"
 import { PollComposer } from "@/registry/fastwa/ui/poll-composer"
 import { ShortcutsDialog } from "@/registry/fastwa/ui/shortcuts-dialog"
-
-/* -------------------------------------------------------------------------- */
-/*                                  Demo data                                 */
-/* -------------------------------------------------------------------------- */
 
 type Chat = {
   /** Group that belongs to a community. */
@@ -238,7 +233,7 @@ type Message = {
   sentAt?: number
   /** Error icon copy for failed sends (WAWebMsgSendFailIcon). */
   failReason?: SendFailReason
-  /** Deleted for everyone: renders RevokedMessage. */
+  /** Deleted for everyone: renders DeletedMessage. */
   revoked?: boolean
 } & (
   | { kind: "text"; text: string }
@@ -259,20 +254,20 @@ type Message = {
 )
 
 const initialChats: Chat[] = [
-  { id: "1", name: "Equipe Produto", group: true, time: "10:42", preview: "Ana: subi o protótipo novo 🚀", unread: 3, pinned: true },
-  { id: "2", name: "Marina Costa", time: "10:15", preview: "Fechado, te mando amanhã cedo", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
+  { id: "1", name: "Product Team", group: true, time: "10:42", preview: "Ana: just pushed the new prototype 🚀", unread: 3, pinned: true },
+  { id: "2", name: "Marina Costa", time: "10:15", preview: "Deal, I'll send it over first thing tomorrow", previewStatus: "read", pinned: true, status: { total: 1, seen: 0 } },
   { id: "3", name: "Lucas Almeida", time: "09:58", preview: "", typing: true, unread: 1 },
-  { id: "4", name: "Suporte Fastwa", time: "Ontem", preview: "Seu ticket #4821 foi resolvido", muted: true, unread: 12 },
-  { id: "5", name: "Família", group: true, community: "Família Souza", sendBlocked: "admins", time: "Ontem", preview: "Ongoing voice call \u2022 Pai, Mãe", muted: true, call: { kind: "join" } },
-  { id: "6", name: "Rafael Souza", time: "Terça", preview: "Reacted 👍 to:", reactedTo: { src: svgData('<rect width="100%" height="100%" fill="#5e47de"/>', 40, 40) }, status: { total: 2, seen: 2 } },
-  { id: "7", name: "Beatriz Lima", time: "Segunda", preview: "Missed video call", call: { kind: "callback", video: true } },
+  { id: "4", name: "Fastwa Support", time: "Yesterday", preview: "Your ticket #4821 has been resolved", muted: true, unread: 12 },
+  { id: "5", name: "Family", group: true, community: "Souza Family", sendBlocked: "admins", time: "Yesterday", preview: "Ongoing voice call \u2022 Dad, Mom", muted: true, call: { kind: "join" } },
+  { id: "6", name: "Rafael Souza", time: "Tuesday", preview: "Reacted 👍 to:", reactedTo: { src: svgData('<rect width="100%" height="100%" fill="#5e47de"/>', 40, 40) }, status: { total: 2, seen: 2 } },
+  { id: "7", name: "Beatriz Lima", time: "Monday", preview: "Missed video call", call: { kind: "callback", video: true } },
   /* WAWebScheduledChatPreview */
   { id: "8", name: "Carla Mendes", time: "Scheduled", preview: "You scheduled a message", scheduled: true },
   /* WAWebChatGroupSafetyCheckedMessagePreview / WAWebChatGroupSuspendedMessagePreview */
-  { id: "9", name: "Promoções Imperdíveis", group: true, time: "Domingo", preview: "Added by non-contact" },
-  { id: "10", name: "Grupo da Rifa", group: true, sendBlocked: "suspended", time: "12/03", preview: "This group is no longer available" },
-  { id: "12", name: "Turma 2015", group: true, sendBlocked: "left", time: "11/03", preview: "You left" },
-  { id: "11", name: "Diário de bordo", time: "Ontem", preview: "Até quinta!", locked: true },
+  { id: "9", name: "Unmissable Deals", group: true, time: "Sunday", preview: "Added by non-contact" },
+  { id: "10", name: "Raffle Group", group: true, sendBlocked: "suspended", time: "12/03", preview: "This group is no longer available" },
+  { id: "12", name: "Class of 2015", group: true, sendBlocked: "left", time: "11/03", preview: "You left" },
+  { id: "11", name: "Journal", time: "Yesterday", preview: "See you Thursday!", locked: true },
 ]
 
 const initialMessages: Message[] = [
@@ -280,47 +275,47 @@ const initialMessages: Message[] = [
   { id: "m0b", kind: "call", from: "Pedro", direction: "incoming", video: true, joined: 3, time: "09:20" },
   { id: "m0c", kind: "call", from: "Carla", direction: "missed", group: true, time: "09:31" },
   { id: "m0d", kind: "call", from: "me", direction: "outgoing", unanswered: true, time: "09:35", status: "read" },
-  { id: "m1", kind: "text", from: "Ana", text: "Pessoal, o protótipo novo da lista de conversas está no ar", time: "10:31" },
-  { id: "m1b", kind: "link", from: "Ana", text: "https://fastwa.dev/prototype", url: "https://fastwa.dev/prototype", title: "Fastwa — Protótipo da lista de conversas", description: "Estados de hover, seleção e filtros da nova lista.", time: "10:31" },
-  { id: "m2", kind: "document", from: "Pedro", name: "Especificacao-v3.pdf", size: "1.2 MB", pages: 14, time: "10:33" },
+  { id: "m1", kind: "text", from: "Ana", text: "Hey all, the new chat list prototype is live", time: "10:31" },
+  { id: "m1b", kind: "link", from: "Ana", text: "https://fastwa.dev/prototype", url: "https://fastwa.dev/prototype", title: "Fastwa — Chat list prototype", description: "Hover, selection and filter states for the new list.", time: "10:31" },
+  { id: "m2", kind: "document", from: "Pedro", name: "Spec-v3.pdf", size: "1.2 MB", pages: 14, time: "10:33" },
   { id: "m2e", kind: "text", from: "Pedro", text: "🔥🚀", time: "10:34" },
-  { id: "m3", kind: "text", from: "me", text: "Ficou muito bom! Só achei o espaçamento entre o avatar e o nome um pouco grande", time: "10:35", status: "read", reactions: ["❤️", "👍"] },
-  { id: "m4", kind: "text", from: "Pedro", text: "Concordo, 12px já resolve", time: "10:38", quote: { author: "Você", text: "Só achei o espaçamento entre o avatar e o nome um pouco grande" } },
-  { id: "m4b", kind: "text", from: "Ana", text: "Já acertei a minha parte 👍", time: "10:38", quote: { author: "Pedro", text: "Payment message • Amount unavailable" } },
-  { id: "m4s", kind: "text", from: "Ana", text: "Vi o final da série ontem: ||o vilão era o irmão|| 😱", time: "10:38" },
-  { id: "m4l", kind: "text", from: "Carla", time: "10:38", text: "Resumo da reunião de ontem:\n1. A lista de conversas ganha filtros por lista personalizada.\n2. O composer passa a aceitar arrastar e soltar arquivos.\n3. As bolhas de chamada mostram quantas pessoas entraram.\n4. O tema por conversa fica para o próximo ciclo.\n5. Revisar acessibilidade dos menus de contexto.\n6. Medir o tempo de abertura do seletor de figurinhas.\n7. Documentar os tokens novos no README.\n8. Marcar a próxima revisão para sexta." },
+  { id: "m3", kind: "text", from: "me", text: "Looks really good! I just think the spacing between the avatar and the name is a bit too big", time: "10:35", status: "read", reactions: ["❤️", "👍"] },
+  { id: "m4", kind: "text", from: "Pedro", text: "Agreed, 12px should do it", time: "10:38", quote: { author: "You", text: "I just think the spacing between the avatar and the name is a bit too big" } },
+  { id: "m4b", kind: "text", from: "Ana", text: "Already fixed my part 👍", time: "10:38", quote: { author: "Pedro", text: "Payment message • Amount unavailable" } },
+  { id: "m4s", kind: "text", from: "Ana", text: "Watched the series finale last night: ||the villain was the brother|| 😱", time: "10:38" },
+  { id: "m4l", kind: "text", from: "Carla", time: "10:38", text: "Summary of yesterday's meeting:\n1. The chat list gets filters by custom list.\n2. The composer now accepts drag-and-drop files.\n3. Call bubbles show how many people joined.\n4. Per-chat themes move to the next cycle.\n5. Review accessibility of the context menus.\n6. Measure how long the sticker picker takes to open.\n7. Document the new tokens in the README.\n8. Schedule the next review for Friday." },
   { id: "m5s", kind: "sticker", from: "Pedro", src: emojiSticker("🥳", "#d1c4ff"), time: "10:39" },
-  { id: "m5q", kind: "document", from: "Carla", name: "fatura-2024.zip", size: "2.1 MB", quarantined: true, time: "10:39" },
+  { id: "m5q", kind: "document", from: "Carla", name: "invoice-2024.zip", size: "2.1 MB", quarantined: true, time: "10:39" },
   { id: "m5", kind: "voice", from: "Pedro", duration: 23, time: "10:39" },
   { id: "m5b", kind: "voice", from: "Pedro", duration: 41, time: "10:39", mediaState: "download" },
   { id: "m5c", kind: "voice", from: "Ana", duration: 95, time: "10:40", audio: true },
   { id: "m5d", kind: "link", from: "Carla", text: "https://fastwа.dev/login", url: "https://xn--fastw-6ve.dev/login", title: "fastwа.dev", description: "Link preview", time: "10:40" },
-  { id: "m5e", kind: "link", from: "Ana", text: "https://video.example.com/watch/demo", url: "https://video.example.com/watch/demo", title: "Demo do protótipo", description: "video.example.com", video: true, time: "10:40" },
+  { id: "m5e", kind: "link", from: "Ana", text: "https://video.example.com/watch/demo", url: "https://video.example.com/watch/demo", title: "Prototype demo", description: "video.example.com", video: true, time: "10:40" },
   {
-    id: "m6", kind: "poll", from: "me", question: "Qual espaçamento?", time: "10:40", status: "read", selected: ["b"],
+    id: "m6", kind: "poll", from: "me", question: "Which spacing?", time: "10:40", status: "read", selected: ["b"],
     options: [{ id: "a", label: "8px", votes: 1 }, { id: "b", label: "12px", votes: 3 }, { id: "c", label: "16px", votes: 0 }],
   },
-  { id: "m6b", kind: "event", from: "Ana", title: "Sprint review", date: "Fri, 15:00 – 16:00", location: "Sala 3 / Google Meet", time: "10:40" },
-  { id: "x6c", kind: "event", from: "me", title: "Retro do ciclo", date: "Mon, 10:00 – 10:30", call: "video", time: "10:40", status: "read" },
-  { id: "x6d", kind: "event", from: "Pedro", title: "Happy hour", date: "Thu, 18:00", location: "Bar do Zé", canceled: true, time: "10:40" },
+  { id: "m6b", kind: "event", from: "Ana", title: "Sprint review", date: "Fri, 15:00 – 16:00", location: "Room 3 / Google Meet", time: "10:40" },
+  { id: "x6c", kind: "event", from: "me", title: "Cycle retro", date: "Mon, 10:00 – 10:30", call: "video", time: "10:40", status: "read" },
+  { id: "x6d", kind: "event", from: "Pedro", title: "Happy hour", date: "Thu, 18:00", location: "Joe's Bar", canceled: true, time: "10:40" },
   { id: "x6e", kind: "invite", from: "Carla", group: "Design System", time: "10:41" },
   { id: "x6f", kind: "invite", from: "Carla", group: "Hackathon 2025", expired: true, time: "10:41" },
   { id: "x6g", kind: "contact", from: "Pedro", name: "Juliana Prado", time: "10:41" },
   { id: "x6h2", kind: "contact", from: "Pedro", name: "Juliana Prado and 2 other contacts", time: "10:41" },
-  { id: "x6h3", kind: "link", from: "Ana", text: "Bora? https://fastwa.dev/e/churrasco", url: "https://fastwa.dev/e/churrasco", title: "Churrasco de sábado", description: "Event", event: true, time: "10:41" },
+  { id: "x6h3", kind: "link", from: "Ana", text: "You in? https://fastwa.dev/e/barbecue", url: "https://fastwa.dev/e/barbecue", title: "Saturday barbecue", description: "Event", event: true, time: "10:41" },
   { id: "x6h", kind: "viewOnce", from: "Ana", media: "video", expired: true, time: "10:41" },
   { id: "x6i", kind: "liveLocation", from: "Pedro", time: "10:41" },
   { id: "x6j", kind: "unsupported", from: "Carla", time: "10:41" },
-  { id: "x6k", kind: "text", from: "me", text: "Esse eu guardei para não sumir 🙂", kept: true, disappearing: false, time: "10:41", status: "read" },
-  { id: "x6l", kind: "text", from: "me", text: "Mensagem que não foi enviada", time: "10:42", status: "error", edited: true, failReason: "edit" },
-  { id: "x6n", kind: "document", from: "Pedro", name: "Contrato-2023.pdf", size: "1,2 MB", issue: "missing", time: "10:42" },
-  { id: "x6o", kind: "document", from: "Carla", name: "instalador.exe", size: "3,4 MB", issue: "harmful", time: "10:42" },
+  { id: "x6k", kind: "text", from: "me", text: "I kept this one so it won't disappear 🙂", kept: true, disappearing: false, time: "10:41", status: "read" },
+  { id: "x6l", kind: "text", from: "me", text: "This message wasn't sent", time: "10:42", status: "error", edited: true, failReason: "edit" },
+  { id: "x6n", kind: "document", from: "Pedro", name: "Contract-2023.pdf", size: "1.2 MB", issue: "missing", time: "10:42" },
+  { id: "x6o", kind: "document", from: "Carla", name: "installer.exe", size: "3.4 MB", issue: "harmful", time: "10:42" },
   { id: "x6p", kind: "document", from: "Ana", name: "export.wabak", size: "220 kB", issue: "unsupported", time: "10:42" },
-  { id: "x6r", kind: "document", from: "Ana", name: "Briefing.pdf", size: "2,1 MB", pages: 12, issue: "pdf", time: "10:42" },
-  { id: "x6q", kind: "document", from: "me", name: "Planilha-final.xlsx", size: "96 kB", issue: "changed", status: "error", failReason: "media", time: "10:42" },
-  { id: "x6m", kind: "text", from: "Ana", text: "Essa some em 24 horas ⏳", disappearing: true, time: "10:42" },
+  { id: "x6r", kind: "document", from: "Ana", name: "Briefing.pdf", size: "2.1 MB", pages: 12, issue: "pdf", time: "10:42" },
+  { id: "x6q", kind: "document", from: "me", name: "Spreadsheet-final.xlsx", size: "96 kB", issue: "changed", status: "error", failReason: "media", time: "10:42" },
+  { id: "x6m", kind: "text", from: "Ana", text: "This one disappears in 24 hours ⏳", disappearing: true, time: "10:42" },
   { id: "m6c", kind: "album", from: "Pedro", time: "10:40", images: ["#1daa61", "#5e47de", "#d42a66", "#027eb5", "#c4532d", "#9d6c2c"].map((c, i) => ({ id: `al${i}`, src: svgData(`<rect width="100%" height="100%" fill="${c}"/><circle cx="80" cy="64" r="22" fill="white" opacity=".5"/><path d="M0 160 60 96l40 40 20-20 40 44Z" fill="white" opacity=".35"/>`) })) },
-  { id: "m7", kind: "text", from: "me", text: "Ajustado ✅", time: "10:41", status: "delivered" },
+  { id: "m7", kind: "text", from: "me", text: "Fixed ✅", time: "10:41", status: "delivered" },
 ]
 
 /** Group members: one WDS avatar colour drives both the photo placeholder and the author name. */
@@ -336,6 +331,9 @@ function svgData(body: string, w = 160, h = 160) {
   )}`
 }
 
+/** The composer's emoji/sticker toggle: the floating panel centers over it. */
+const expressionsAnchor = () => document.querySelector("[data-expressions-toggle]")
+
 function emojiSticker(emoji: string, bg: string) {
   return svgData(
     `<circle cx="80" cy="80" r="74" fill="${bg}" stroke="white" stroke-width="8"/><text x="80" y="104" font-size="72" text-anchor="middle" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji">${emoji}</text>`
@@ -345,15 +343,15 @@ function emojiSticker(emoji: string, bg: string) {
 const stickerPacks: StickerPack[] = [
   {
     id: "faces",
-    name: "Reações",
+    name: "Reactions",
     stickers: [
-      ["😂", "#ffd279", "rindo"], ["😍", "#ffabc7", "amor"], ["😎", "#93d7f5", "legal"], ["🥳", "#d1c4ff", "festa"],
-      ["😴", "#cbf2ee", "sono"], ["🤯", "#fdc1ad", "chocado"], ["👍", "#acfcac", "ok"], ["🙏", "#fff0d4", "obrigado"],
+      ["😂", "#ffd279", "laughing"], ["😍", "#ffabc7", "love"], ["😎", "#93d7f5", "cool"], ["🥳", "#d1c4ff", "party"],
+      ["😴", "#cbf2ee", "sleepy"], ["🤯", "#fdc1ad", "mind blown"], ["👍", "#acfcac", "ok"], ["🙏", "#fff0d4", "thanks"],
     ].map(([e, c, l], i) => ({ id: `f${i}`, src: emojiSticker(e, c), label: l, emojis: [e] })),
   },
   {
     id: "animals",
-    name: "Bichos",
+    name: "Animals",
     stickers: [
       ["🐶", "#f4ded1"], ["🐱", "#ffe4af"], ["🦊", "#fee2d8"], ["🐼", "#eeeeee"], ["🐸", "#d9fdd3"], ["🦄", "#e8e0ff"],
     ].map(([e, c], i) => ({ id: `a${i}`, src: emojiSticker(e, c), label: e, emojis: [e] })),
@@ -361,7 +359,7 @@ const stickerPacks: StickerPack[] = [
 ]
 
 const demoGifs: Gif[] = [
-  ["#1daa61", 200, 150, "Uhul"], ["#5e47de", 200, 260, "Wow"], ["#d42a66", 200, 200, "Love"],
+  ["#1daa61", 200, 150, "Yay"], ["#5e47de", 200, 260, "Wow"], ["#d42a66", 200, 200, "Love"],
   ["#0063cb", 200, 140, "Ok"], ["#c4532d", 200, 230, "Haha"], ["#027eb5", 200, 170, "Bye"],
 ].map(([c, w, h, t], i) => ({
   id: `g${i}`,
@@ -423,10 +421,6 @@ function previewOf(m: Message) {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                    Block                                   */
-/* -------------------------------------------------------------------------- */
-
 export function ChatApp() {
   const [chats, setChats] = React.useState(initialChats)
   const [activeId, setActiveId] = React.useState("1")
@@ -479,11 +473,11 @@ export function ChatApp() {
   /** WAWebCartDrawer opened from WAWebJumpToButtons. */
   const [cartOpen, setCartOpen] = React.useState(false)
   const [cart, setCart] = React.useState([
-    { id: "p1", name: "Camiseta Fastwa", price: 59.9, qty: 1 },
-    { id: "p2", name: "Caneca de cerâmica", price: 34.5, qty: 2 },
+    { id: "p1", name: "Fastwa T-shirt", price: 59.9, qty: 1 },
+    { id: "p2", name: "Ceramic mug", price: 34.5, qty: 2 },
   ])
   const [pip, setPip] = React.useState<null | { title: string; url: string }>(null)
-  const [recentSearches, setRecentSearches] = React.useState(["protótipo", "reunião"])
+  const [recentSearches, setRecentSearches] = React.useState(["prototype", "meeting"])
   /** Custom chat lists (WAWebLabelsDropdown / WAWebChatListFiltersNewListButton). */
   const [lists, setLists] = React.useState<{ id: string; name: string; chatIds: string[] }[]>([{ id: "work", name: "Trabalho", chatIds: ["1", "4"] }])
   const [listEdit, setListEdit] = React.useState<{ id: string; name: string } | null>(null)
@@ -583,7 +577,14 @@ export function ChatApp() {
   const [shortcutsOpen, setShortcutsOpen] = React.useState(false)
   const [media, setMedia] = React.useState<ComposerMedia[] | null>(null)
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [recording, setRecording] = React.useState<{ seconds: number; levels: number[]; paused: boolean } | null>(null)
+  const [recording, setRecording] = React.useState<{
+    seconds: number
+    levels: number[]
+    paused: boolean
+    viewOnce?: boolean
+    /** Paused draft preview: position 0..1 while it plays. */
+    preview?: number
+  } | null>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const active = chats.find((c) => c.id === activeId) ?? chats[0]
@@ -624,16 +625,30 @@ export function ChatApp() {
     scrollToEnd()
   }, [messages])
 
-  // Fake recorder levels.
+  const recordingLive = recording != null && !recording.paused
+  const previewPlaying = recording?.preview != null && recording.paused
+
   React.useEffect(() => {
-    if (!recording || recording.paused) return
+    if (!recordingLive) return
     const id = setInterval(() => {
       setRecording((r) =>
         r && { ...r, seconds: r.seconds + 0.1, levels: [...r.levels.slice(-60), 0.2 + Math.random() * 0.8] }
       )
     }, 100)
     return () => clearInterval(id)
-  }, [recording?.paused, recording != null]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [recordingLive])
+
+  React.useEffect(() => {
+    if (!previewPlaying) return
+    const id = setInterval(() => {
+      setRecording((r) => {
+        if (!r || r.preview == null) return r
+        const next = r.preview + 0.1 / Math.max(1, r.seconds)
+        return { ...r, preview: next >= 1 ? undefined : next }
+      })
+    }, 100)
+    return () => clearInterval(id)
+  }, [previewPlaying])
 
   const send = (m: NewMessage) => {
     const msg = {
@@ -643,7 +658,7 @@ export function ChatApp() {
       time: now(),
       status: "sent",
       sentAt: Date.now(),
-      quote: replyTo ? { author: replyTo.from === "me" ? "Você" : replyTo.from, text: previewOf(replyTo) } : undefined,
+      quote: replyTo ? { author: replyTo.from === "me" ? "You" : replyTo.from, text: previewOf(replyTo) } : undefined,
     } as Message
     setMessages((ms) => [...ms, msg])
     setChats((cs) => cs.map((c) => (c.id === activeId ? { ...c, preview: previewOf(msg), previewStatus: "sent", time: msg.time, typing: false } : c)))
@@ -731,7 +746,7 @@ export function ChatApp() {
             </NavRailItem>
             <NavRailSeparator />
             <Avatar size="sm">
-              <AvatarFallback color="green">EU</AvatarFallback>
+              <AvatarFallback color="green">ME</AvatarFallback>
             </Avatar>
           </NavRailGroup>
         </NavRail>
@@ -809,11 +824,20 @@ export function ChatApp() {
                   ),
                 }))}
                 header={
-                  <>
-                    <ContactPickerAction icon={<Users />} onClick={() => setNewGroup({ step: "pick", ids: [], name: "" })}>New group</ContactPickerAction>
-                    <ContactPickerAction icon={<UserPlus />} onClick={() => setNewContact({ first: "", last: "", country: "BR", phone: "", username: false })}>New contact</ContactPickerAction>
-                    <ContactPickerAction icon={<Send />} onClick={() => setConfirm({ kind: "smsInvite", count: 3 })}>Invite friends</ContactPickerAction>
-                  </>
+                    <List>
+                      <ListItem onClick={() => setNewGroup({ step: "pick", ids: [], name: "" })}>
+                        <ListItemIcon variant="primary"><Users /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>New group</ListItemTitle></ListItemContent>
+                      </ListItem>
+                      <ListItem onClick={() => setNewContact({ first: "", last: "", country: "BR", phone: "", username: false })}>
+                        <ListItemIcon variant="primary"><UserPlus /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>New contact</ListItemTitle></ListItemContent>
+                      </ListItem>
+                      <ListItem onClick={() => setConfirm({ kind: "smsInvite", count: 3 })}>
+                        <ListItemIcon variant="primary"><Send /></ListItemIcon>
+                        <ListItemContent><ListItemTitle>Invite friends</ListItemTitle></ListItemContent>
+                      </ListItem>
+                    </List>
                 }
                 renderEmpty={(q) =>
                   q.replace(/\D/g, "").length >= 8 ? (
@@ -952,7 +976,7 @@ export function ChatApp() {
                   <Button variant="ghost" size="icon" aria-label="Selection options" disabled={selecting.length === 0}><EllipsisVertical /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => { for (const id of selecting) updateChat(id, { archived: true }); setSelecting(null) }}><Archive /> Archive</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => { for (const id of selecting) updateChat(id, { archived: true }); setSelecting(null) }}><ArchiveGlyph /> Archive</DropdownMenuItem>
                   <DropdownMenuItem
                     onSelect={() => {
                       setLists((ls) => ls.map((l, i) => (i === 0 ? { ...l, chatIds: [...new Set([...l.chatIds, ...selecting])] } : l)))
@@ -997,7 +1021,7 @@ export function ChatApp() {
             ) : (
             <>
             <button onClick={() => setShowArchived(true)} className="mx-3 flex h-12 w-[calc(100%-1.5rem)] cursor-pointer items-center gap-6 rounded-xl px-6 text-base hover:bg-wa-highlight">
-              <Archive className="size-5 text-primary" />
+              <ArchiveGlyph className="size-5 text-primary" />
               <span className="flex-1 text-left">Archived</span>
               <span aria-label="@ message" className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-primary-foreground">@</span>
               <span className="text-xs font-medium text-primary">{chats.filter((c) => c.archived).length || 4}</span>
@@ -1017,29 +1041,29 @@ export function ChatApp() {
             {butter && !showLocked && <Butterbar kind={butter} onDismiss={() => setButter(null)} onChange={setButter} />}
             {notifBar && !butter && !showLocked && (
               /* WAWebNotificationsM1Butterbar */
-              <AlertBanner variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
+              <Alert variant="info" className="mx-3 my-2 w-auto" onDismiss={() => setNotifBar(false)}>
                 <BellOff />
-                <AlertBannerContent>
-                  <AlertBannerTitle className="text-sm">Get message notifications</AlertBannerTitle>
-                  <AlertBannerDescription className="text-xs">Make sure you know when you have new messages.</AlertBannerDescription>
+                <AlertContent>
+                  <AlertTitle className="text-sm">Get message notifications</AlertTitle>
+                  <AlertDescription className="text-xs">Make sure you know when you have new messages.</AlertDescription>
                   <button type="button" onClick={() => setNotifBar(false)} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
                     Turn on
                   </button>
-                </AlertBannerContent>
-              </AlertBanner>
+                </AlertContent>
+              </Alert>
             )}
             {!notifBar && callingBanner && (
               /* WAWebChatlistCallingActivationBanner */
-              <AlertBanner variant="accent" className="mx-3 my-2 w-auto" onDismiss={() => setCallingBanner(false)}>
+              <Alert variant="accent" className="mx-3 my-2 w-auto" onDismiss={() => setCallingBanner(false)}>
                 <Phone />
-                <AlertBannerContent>
-                  <AlertBannerTitle className="text-sm">Voice and video calling is now available</AlertBannerTitle>
-                  <AlertBannerDescription className="text-xs">Now you can make and join calls on WhatsApp Web.</AlertBannerDescription>
+                <AlertContent>
+                  <AlertTitle className="text-sm">Voice and video calling is now available</AlertTitle>
+                  <AlertDescription className="text-xs">Now you can make and join calls on WhatsApp Web.</AlertDescription>
                   <button type="button" onClick={() => toast("Open the Calls tab")} className="mt-1 self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
                     Go to Calls
                   </button>
-                </AlertBannerContent>
-              </AlertBanner>
+                </AlertContent>
+              </Alert>
             )}
             <ChatList>
               {listQuery.trim() && <OrgSearching key={listQuery} query={listQuery.trim()} onOpen={(n) => toast(`Starting chat with ${n}`)} />}
@@ -1093,7 +1117,7 @@ export function ChatApp() {
                             <Avatar size="md">
                               {chat.avatar && <AvatarImage src={chat.avatar} alt="" />}
                               <AvatarFallback color={getAvatarColor(chat.name)}>
-                                {chat.group ? <Users /> : initials(chat.name)}
+                                {chat.group ? <AvatarGroupIcon /> : initials(chat.name)}
                               </AvatarFallback>
                             </Avatar>
                           )
@@ -1186,7 +1210,7 @@ export function ChatApp() {
                         toast("Chat archived", { action: { label: "Undo", onClick: () => updateChat(chat.id, { archived: false }) } })
                       }}
                     >
-                      <Archive /> {chat.archived ? "Unarchive chat" : "Archive chat"}
+                      <ArchiveGlyph /> {chat.archived ? "Unarchive chat" : "Archive chat"}
                     </ContextMenuItem>
                     <ContextMenuItem onSelect={() => updateChat(chat.id, { muted: !chat.muted })}>
                       <BellOff /> {chat.muted ? "Unmute notifications" : "Mute notifications"}
@@ -1255,7 +1279,7 @@ export function ChatApp() {
           </ChatEmpty>
         ) : (
         <ChatPanel
-          pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles}
+          pattern={(themes[active.id] ?? DEFAULT_CHAT_THEME).doodles && !themes[active.id]?.image}
           style={chatThemeStyle(themes[active.id] ?? DEFAULT_CHAT_THEME)}
           onDragEnter={(e) => e.dataTransfer.types.includes("Files") && setDragging(true)}
           onDragOver={(e) => dragging && e.preventDefault()}
@@ -1279,7 +1303,7 @@ export function ChatApp() {
           <ChatHeader>
             <Avatar>
               <AvatarFallback color={getAvatarColor(active.name)}>
-                {active.group ? <Users /> : initials(active.name)}
+                {active.group ? <AvatarGroupIcon /> : initials(active.name)}
               </AvatarFallback>
             </Avatar>
             <ChatHeaderInfo onClick={() => setPanel("info")}>
@@ -1305,7 +1329,7 @@ export function ChatApp() {
                 {active.sendBlocked === "admins"
                   ? "Only admins can send messages"
                   : active.group
-                    ? "Ana, Pedro, Você"
+                    ? "Ana, Pedro, You"
                     : active.id === "4"
                       ? /* WAWebUserSubtitle */ "Official WhatsApp account"
                       : active.id === "6" || active.id === "7"
@@ -1317,10 +1341,10 @@ export function ChatApp() {
               <button
                 type="button"
                 aria-label="Quote text status"
-                onClick={() => setDraft("> Em reunião até às 15h\n")}
+                onClick={() => setDraft("> In a meeting until 3pm\n")}
                 className="hidden max-w-[180px] cursor-pointer truncate rounded-2xl rounded-bl-sm bg-wa-wash px-3 py-1 text-xs md:block"
               >
-                🗓️ Em reunião até às 15h
+                🗓️ In a meeting until 3pm
               </button>
             )}
             <ChatHeaderActions>
@@ -1429,7 +1453,7 @@ export function ChatApp() {
             <div className="flex h-12 shrink-0 items-center gap-3 border-b bg-background px-4 text-sm">
               <Info className="size-4 shrink-0 text-muted-foreground" />
               <button type="button" onClick={() => setPanel("info")} className="min-w-0 flex-1 cursor-pointer truncate text-left">
-                <span className="font-medium">Group description</span> <span className="text-muted-foreground">· Time de produto: roadmap, protótipos e releases.</span>
+                <span className="font-medium">Group description</span> <span className="text-muted-foreground">· Product team: roadmap, prototypes and releases.</span>
               </button>
               <button type="button" aria-label="Close" onClick={() => setDescBanner(false)} className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"><X className="size-4" /></button>
             </div>
@@ -1533,7 +1557,7 @@ export function ChatApp() {
             {active.group && (
               <GroupContextCard
                 className="my-2"
-                avatar={<Avatar><AvatarFallback color={getAvatarColor(active.name)}><Users /></AvatarFallback></Avatar>}
+                avatar={<Avatar><AvatarFallback color={getAvatarColor(active.name)}><AvatarGroupIcon /></AvatarFallback></Avatar>}
                 title="You created this group"
                 subtitle="Group · 3 members"
                 note={
@@ -1661,7 +1685,17 @@ export function ChatApp() {
                   </div>
                 )
               })}
-              <TypingIndicator className="mt-1.5" />
+              <TypingIndicator
+                className="mt-1.5"
+                avatar={
+                  active.group ? (
+                    // Group chats show who is typing, like the sender photo on messages.
+                    <Avatar size="xs">
+                      <AvatarFallback color={authorAvatar.Ana}>A</AvatarFallback>
+                    </Avatar>
+                  ) : undefined
+                }
+              />
             </MessageGroup>
           </ChatMessages>
           </ContextMenuTrigger>
@@ -1763,10 +1797,16 @@ export function ChatApp() {
               seconds={recording.seconds}
               levels={recording.levels}
               paused={recording.paused}
-              onPauseToggle={() => setRecording((r) => r && { ...r, paused: !r.paused })}
+              previewing={recording.preview != null}
+              progress={recording.preview ?? 0}
+              viewOnce={recording.viewOnce}
+              onViewOnceChange={(viewOnce) => setRecording((r) => r && { ...r, viewOnce })}
+              onPreviewToggle={() => setRecording((r) => r && { ...r, preview: r.preview == null ? 0 : undefined })}
+              onPauseToggle={() => setRecording((r) => r && { ...r, paused: !r.paused, preview: undefined })}
               onDiscard={() => setRecording(null)}
               onSend={() => {
-                send({ kind: "voice", duration: Math.max(1, Math.round(recording.seconds)) })
+                if (recording.viewOnce) send({ kind: "viewOnce", media: "voice" })
+                else send({ kind: "voice", duration: Math.max(1, Math.round(recording.seconds)) })
                 setRecording(null)
               }}
             />
@@ -1811,7 +1851,7 @@ export function ChatApp() {
                     } else if (opt === "contact") {
                       setContactsOpen(true)
                     } else if (opt === "document") {
-                      send({ kind: "document", name: "Relatorio.xlsx", size: "84 kB" })
+                      send({ kind: "document", name: "Report.xlsx", size: "84 kB" })
                     } else {
                       toast(`${opt[0].toUpperCase()}${opt.slice(1)} picker would open here`)
                     }
@@ -1823,7 +1863,7 @@ export function ChatApp() {
               above={
                 replyTo && (
                   <ReplyPreview
-                    author={replyTo.from === "me" ? "Você" : replyTo.from}
+                    author={replyTo.from === "me" ? "You" : replyTo.from}
                     authorClassName={replyTo.from === "me" ? "text-wa-action-emphasized" : authorColors[replyTo.from]}
                     onClose={() => setReplyTo(null)}
                   >
@@ -1840,9 +1880,10 @@ export function ChatApp() {
               <MediaComposer
                 items={media}
                 onItemsChange={setMedia}
-                recipient={active.name}
                 onClose={() => setMedia(null)}
                 onAdd={() => toast("File picker would open here")}
+                onTool={(t) => toast(`${t[0].toUpperCase()}${t.slice(1)} tool would open here`)}
+                onSchedule={() => toast("Schedule message would open here")}
                 onSend={(items) => {
                   // 4+ photos are grouped into an album, like the real client.
                   if (items.length >= 4) send({ kind: "album", images: items.map((it) => ({ id: it.id, src: it.src })) })
@@ -1857,7 +1898,8 @@ export function ChatApp() {
             <ExpressionPanel
               variant="floating"
               onClose={() => setTrayOpen(false)}
-              className="absolute bottom-[76px] left-4 z-30 h-[540px] max-h-[calc(100%-96px)] w-[min(560px,calc(100%-2rem))]"
+              anchor={expressionsAnchor}
+              className="absolute bottom-[76px] left-4 z-30 h-[540px] max-h-[calc(100%-96px)] w-[min(560px,calc(100vw-1rem))]"
               emoji={<EmojiPicker className="min-h-0 h-full" toneButton={false} onSelect={insertEmoji} />}
               gif={
                 <GifPicker
@@ -1929,27 +1971,34 @@ export function ChatApp() {
 
         {panel && typeof panel === "object" && (
           <div className="w-[clamp(300px,30%,420px)] shrink-0">
-            <SidePanel>
-              <SidePanelHeader title="Message info" onClose={() => setPanel(null)} />
-              <SidePanelBody>
-                <MessageInfo
-                  preview={
-                    <MessageBubble direction="outgoing" tail className="max-w-full">
-                      <MessageContent time={panel.message.time} status={panel.message.status}>{previewOf(panel.message)}</MessageContent>
-                    </MessageBubble>
-                  }
-                  read={active.group ? [{ id: "a", name: "Ana", time: `Today at ${panel.message.time}`, avatar: <Avatar><AvatarFallback color="pink">AN</AvatarFallback></Avatar> }] : []}
-                  delivered={active.group ? [{ id: "p", name: "Pedro", time: `Today at ${panel.message.time}`, avatar: <Avatar><AvatarFallback color="cobalt">PE</AvatarFallback></Avatar> }] : []}
-                  readAt={`Today at ${panel.message.time}`}
-                  deliveredAt={`Today at ${panel.message.time}`}
-                />
-              </SidePanelBody>
-            </SidePanel>
+            <MessageInfo onClose={() => setPanel(null)}>
+              <MessageInfoPreview>
+                <MessageBubble direction="outgoing" tail>
+                  <MessageContent time={panel.message.time} status={panel.message.status}>{previewOf(panel.message)}</MessageContent>
+                </MessageBubble>
+              </MessageInfoPreview>
+              {active.group ? (
+                <MessageInfoSection status="read" title="Read by">
+                  <MessageInfoItem avatar={<Avatar><AvatarFallback color="pink">AN</AvatarFallback></Avatar>} name="Ana" time={`Today at ${panel.message.time}`} />
+                  <MessageInfoItem avatar={<Avatar><AvatarFallback color="cobalt">PE</AvatarFallback></Avatar>} name="Pedro" time={`Today at ${panel.message.time}`} />
+                  <MessageInfoItem avatar={<Avatar><AvatarFallback color="teal" /></Avatar>} name="~ Rafa" time={`Today at ${panel.message.time}`} trailing="+55 11 90000-0000" />
+                </MessageInfoSection>
+              ) : (
+                <>
+                  <MessageInfoSection status="read" title="Read">
+                    <MessageInfoTime>Today at {panel.message.time}</MessageInfoTime>
+                  </MessageInfoSection>
+                  <MessageInfoSection status="delivered" title="Delivered">
+                    <MessageInfoTime>Today at {panel.message.time}</MessageInfoTime>
+                  </MessageInfoSection>
+                </>
+              )}
+            </MessageInfo>
           </div>
         )}
 
         {panel === "theme" && (
-          <div className="w-[clamp(300px,30%,420px)] shrink-0 border-l">
+          <div className="w-[clamp(300px,30%,420px)] shrink-0">
             <ChatThemeDrawer
               value={themes[active.id] ?? DEFAULT_CHAT_THEME}
               onValueChange={(v) => setThemes((t) => ({ ...t, [active.id]: v }))}
@@ -2076,7 +2125,7 @@ export function ChatApp() {
                   variant="destructive-tonal"
                   className="self-center"
                   onClick={() => {
-                    // Demo: Suporte Fastwa can't be deleted from here.
+                    // Demo: Fastwa Support can't be deleted from here.
                     if (active.id === "4") return toast.error("Couldn't delete contact. Try again later.")
                     setEditContact(null)
                     toast("Contact deleted")
@@ -2098,7 +2147,7 @@ export function ChatApp() {
                     avatar={
                       /* WAWebDetailImage */
                       <Avatar size="xl" className="relative size-[160px]" aria-label={active.id === "2" ? "Profile picture, text status emoji set" : "Profile picture"}>
-                        <AvatarFallback color={getAvatarColor(active.name)}>{active.group ? <Users /> : initials(active.name)}</AvatarFallback>
+                        <AvatarFallback color={getAvatarColor(active.name)}>{active.group ? <AvatarGroupIcon /> : initials(active.name)}</AvatarFallback>
                         {active.id === "2" && <span aria-hidden className="absolute right-1 bottom-1 flex size-10 items-center justify-center rounded-full bg-background text-xl shadow-wa-bubble">🗓️</span>}
                       </Avatar>
                     }
@@ -2142,10 +2191,10 @@ export function ChatApp() {
                       )
                     }
                   >
-                    <SidePanelAction icon={<Phone />}>Voice</SidePanelAction>
-                    <SidePanelAction icon={<Video />}>Video</SidePanelAction>
-                    <SidePanelAction icon={<Search />} onClick={() => setPanel("search")}>Search</SidePanelAction>
-                    {!active.group && <SidePanelAction icon={<Pencil />} onClick={() => setEditContact({ name: active.name, phone: "+55 11 90000-0000", sync: true })}>Edit</SidePanelAction>}
+                    <ActionTile variant="outline" icon={<Phone />} label="Voice" />
+                    <ActionTile variant="outline" icon={<Video />} label="Video" />
+                    <ActionTile variant="outline" icon={<Search />} label="Search" onClick={() => setPanel("search")} />
+                    {!active.group && <ActionTile variant="outline" icon={<Pencil />} label="Edit" onClick={() => setEditContact({ name: active.name, phone: "+55 11 90000-0000", sync: true })} />}
                   </SidePanelProfile>
                 </SidePanelSection>
                 {active.id === "2" && (
@@ -2222,7 +2271,7 @@ export function ChatApp() {
                       </ListItem>
                     )}
                     <ListItem onClick={() => setPanel("theme")}>
-                      <ListItemIcon><ChatThemeChip color={(themes[active.id] ?? DEFAULT_CHAT_THEME).bubble} className="size-6" /></ListItemIcon>
+                      <ListItemIcon><ChatThemeSwatch color={(themes[active.id] ?? DEFAULT_CHAT_THEME).bubble} className="size-6" /></ListItemIcon>
                       <ListItemContent><ListItemTitle>Chat theme</ListItemTitle></ListItemContent>
                       <ListItemTrailing chevron />
                     </ListItem>
@@ -2238,13 +2287,13 @@ export function ChatApp() {
                 </SidePanelSection>
                 <SidePanelSection>
                   <div className="px-4 pb-2">
-                    <AlertBanner variant="info" className="cursor-pointer" onClick={() => setE2eOpen(true)}>
+                    <Alert variant="info" className="cursor-pointer" onClick={() => setE2eOpen(true)}>
                       <Smile />
-                      <AlertBannerContent>
-                        <AlertBannerTitle>Encryption</AlertBannerTitle>
-                        <AlertBannerDescription>Messages are end-to-end encrypted. Click to verify.</AlertBannerDescription>
-                      </AlertBannerContent>
-                    </AlertBanner>
+                      <AlertContent>
+                        <AlertTitle>Encryption</AlertTitle>
+                        <AlertDescription>Messages are end-to-end encrypted. Click to verify.</AlertDescription>
+                      </AlertContent>
+                    </Alert>
                   </div>
                 </SidePanelSection>
                 <SidePanelSection>
@@ -3285,10 +3334,10 @@ export function ChatApp() {
           <div className="rounded-xl bg-wa-chat-wallpaper p-4">
             <div className="w-fit max-w-full rounded-lg rounded-tl-none bg-wa-bubble-incoming px-2.5 py-1.5 shadow-wa-bubble">
               <span className="block text-[13px] font-medium text-primary">
-                Você <span className="text-muted-foreground">(You)</span>
+                Me <span className="text-muted-foreground">(You)</span>
               </span>
               <span className="block text-xs text-muted-foreground">{tagDraft?.trim() || "Member tag appears here"}</span>
-              <span className="block text-sm">Oi, pessoal!</span>
+              <span className="block text-sm">Hi, everyone!</span>
             </div>
           </div>
           <Input aria-label="Member tag" maxLength={30} value={tagDraft ?? ""} onChange={(e) => setTagDraft(e.target.value)} />
@@ -3538,7 +3587,7 @@ export function ChatApp() {
               name: c.name,
               avatar: (
                 <Avatar size="md">
-                  <AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <Users className="size-5" /> : initials(c.name)}</AvatarFallback>
+                  <AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <AvatarGroupIcon /> : initials(c.name)}</AvatarFallback>
                 </Avatar>
               ),
             }))}
@@ -3649,8 +3698,8 @@ export function ChatApp() {
                   <h3 className="px-4 pt-3 pb-1 text-sm text-wa-action-emphasized">{title}</h3>
                   {title === "Recent chats" && (
                     <button type="button" onClick={() => { toast("Forwarded to yourself"); setForwarding(null) }} className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left hover:bg-wa-highlight">
-                      <Avatar size="md"><AvatarFallback color="green">EU</AvatarFallback></Avatar>
-                      <span className="flex flex-col"><span>Você</span><span className="text-xs text-muted-foreground">Message yourself</span></span>
+                      <Avatar size="md"><AvatarFallback color="green">ME</AvatarFallback></Avatar>
+                      <span className="flex flex-col"><span>Me</span><span className="text-xs text-muted-foreground">Message yourself</span></span>
                     </button>
                   )}
                   {list.map((c) => {
@@ -3671,7 +3720,7 @@ export function ChatApp() {
                             })
                           }
                         />
-                        <Avatar size="md"><AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <Users className="size-5" /> : initials(c.name)}</AvatarFallback></Avatar>
+                        <Avatar size="md"><AvatarFallback color={getAvatarColor(c.name)}>{c.group ? <AvatarGroupIcon /> : initials(c.name)}</AvatarFallback></Avatar>
                         <span className="truncate">{c.name}</span>
                       </label>
                     )
@@ -3814,10 +3863,6 @@ export function ChatApp() {
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                  Helpers                                   */
-/* -------------------------------------------------------------------------- */
-
 function MessageBody({
   message: m,
   onVote,
@@ -3843,7 +3888,12 @@ function MessageBody({
 }) {
   switch (m.kind) {
     case "text":
-      if (m.revoked) return <RevokedMessage mine={m.from === "me"} time={m.time} />
+      if (m.revoked)
+        return (
+          <MessageContent time={m.time}>
+            <DeletedMessage mine={m.from === "me"} />
+          </MessageContent>
+        )
       return (
         <MessageContent time={m.time} status={m.status} failReason={m.failReason} edited={m.edited} kept={m.kept} disappearing={m.disappearing}>
           <ReadMore lines={6}>
@@ -3884,7 +3934,7 @@ function MessageBody({
           onMediaAction={() => toast("Downloading voice message")}
           avatar={
             <Avatar size="md">
-              <AvatarFallback color={getAvatarColor(m.from)}>{initials(m.from === "me" ? "Eu" : m.from)}</AvatarFallback>
+              <AvatarFallback color={getAvatarColor(m.from)}>{initials(m.from === "me" ? "Me" : m.from)}</AvatarFallback>
             </Avatar>
           }
           time={m.time}
@@ -4030,10 +4080,6 @@ function GifPlayOverlay() {
     </button>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                 Butterbars                                 */
-/* -------------------------------------------------------------------------- */
 
 type ButterKind =
   | "offline"
@@ -4187,14 +4233,14 @@ function Butterbar({ kind, onDismiss, onChange }: { kind: ButterKind; onDismiss:
   }
   const b = body[kind]
   return (
-    <AlertBanner role="status" variant={b.variant} className="mx-3 my-2 w-auto" onDismiss={onDismiss}>
+    <Alert role="status" variant={b.variant} className="mx-3 my-2 w-auto" onDismiss={onDismiss}>
       {b.icon}
-      <AlertBannerContent>
-        <AlertBannerTitle className="text-sm">{b.title}</AlertBannerTitle>
-        {b.text && <AlertBannerDescription className="text-xs">{b.text}</AlertBannerDescription>}
+      <AlertContent>
+        <AlertTitle className="text-sm">{b.title}</AlertTitle>
+        {b.text && <AlertDescription className="text-xs">{b.text}</AlertDescription>}
         {b.action}
-      </AlertBannerContent>
-    </AlertBanner>
+      </AlertContent>
+    </Alert>
   )
 }
 
@@ -4383,5 +4429,14 @@ function ReactButton({ onPick, onReply }: { onPick: (emoji: string) => void; onR
         </>
       )}
     </div>
+  )
+}
+
+/** ic-archive */
+function ArchiveGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M5 21c-.55 0-1.02-.2-1.41-.59-.4-.39-.59-.86-.59-1.41V6.5c0-.25.04-.47.13-.67.08-.2.19-.4.32-.58l1.4-1.7c.13-.18.3-.32.5-.41.2-.1.42-.14.65-.14h12c.23 0 .45.05.65.14.2.09.37.23.5.41l1.4 1.7c.13.18.24.38.32.58.09.2.13.42.13.67V19c0 .55-.2 1.02-.59 1.41-.39.4-.86.59-1.41.59H5Zm.4-15h13.2l-.85-1H6.25L5.4 6ZM5 19h14V8H5v11Zm7-1.43c.13 0 .26-.02.38-.06a.88.88 0 0 0 .32-.21l2.6-2.6a.95.95 0 0 0 .27-.7.96.96 0 0 0-.27-.7.95.95 0 0 0-.7-.28c-.28 0-.52.1-.7.28l-.9.9V11c0-.28-.1-.52-.29-.71A.97.97 0 0 0 12 10c-.28 0-.52.1-.71.29A.94.94 0 0 0 11 11v3.2l-.9-.9a.95.95 0 0 0-.7-.28.95.95 0 0 0-.97.97c0 .3.09.53.27.71l2.6 2.6c.1.1.2.17.32.21.12.04.25.06.38.06Z" />
+    </svg>
   )
 }

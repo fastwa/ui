@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Slot } from "radix-ui"
 import { ChevronRight } from "lucide-react"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
@@ -78,14 +79,30 @@ function ListItem({
   )
 }
 
-function ListItemIcon({ className, ...props }: React.ComponentProps<"span">) {
+const listItemIconVariants = cva(
+  "flex shrink-0 items-center justify-center [&_svg]:size-6",
+  {
+    variants: {
+      variant: {
+        default: "size-6 text-muted-foreground group-data-[destructive]/list-item:text-wa-negative-emphasized",
+        primary: "size-12 rounded-full bg-primary text-primary-foreground",
+        muted: "size-12 rounded-full bg-wa-wash text-muted-foreground",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  }
+)
+
+function ListItemIcon({
+  className,
+  variant,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof listItemIconVariants>) {
   return (
     <span
       data-slot="list-item-icon"
-      className={cn(
-        "flex size-6 shrink-0 items-center justify-center text-muted-foreground group-data-[destructive]/list-item:text-wa-negative-emphasized [&_svg]:size-6",
-        className
-      )}
+      data-variant={variant ?? "default"}
+      className={cn(listItemIconVariants({ variant }), className)}
       {...props}
     />
   )
@@ -157,4 +174,5 @@ export {
   ListItemTitle,
   ListItemDescription,
   ListItemTrailing,
+  listItemIconVariants,
 }

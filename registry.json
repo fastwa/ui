@@ -69,6 +69,7 @@
           "wa-badge-muted": "rgba(0, 0, 0, 0.05)",
           "wa-badge-muted-dot": "rgba(0, 0, 0, 0.1)",
           "wa-nav-bar": "#f7f5f3",
+          "wa-surface-emphasized": "#f7f5f3",
           "wa-negative-deemphasized": "#fde8eb",
           "wa-negative-emphasized": "#b80531",
           "wa-positive": "#1daa61",
@@ -165,6 +166,7 @@
           "wa-badge-muted": "rgba(255, 255, 255, 0.1)",
           "wa-badge-muted-dot": "rgba(255, 255, 255, 0.1)",
           "wa-nav-bar": "#1d1f1f",
+          "wa-surface-emphasized": "#1d1f1f",
           "wa-negative-deemphasized": "#321622",
           "wa-negative-emphasized": "#fa99a4",
           "wa-positive": "#71eb85",
@@ -217,8 +219,34 @@
       "css": {
         "@import \"tw-animate-css\"": {},
         "@layer base": {
+          ":root": {
+            "color-scheme": "light"
+          },
+          ".dark": {
+            "color-scheme": "dark"
+          },
           "body": {
             "-webkit-font-smoothing": "antialiased"
+          },
+          "*": {
+            "scrollbar-width": "thin",
+            "scrollbar-color": "rgb(0 0 0 / 0.2) transparent"
+          },
+          ".dark *": {
+            "scrollbar-color": "rgb(255 255 255 / 0.16) transparent"
+          },
+          "*::-webkit-scrollbar": {
+            "width": "6px",
+            "height": "6px"
+          },
+          "*::-webkit-scrollbar-thumb": {
+            "background-color": "rgb(0 0 0 / 0.2)"
+          },
+          ".dark *::-webkit-scrollbar-thumb": {
+            "background-color": "rgb(255 255 255 / 0.16)"
+          },
+          "*::-webkit-scrollbar-track": {
+            "background-color": "transparent"
           }
         },
         "@keyframes wa-spinner-rotate": {
@@ -292,13 +320,14 @@
       "name": "action-tile",
       "type": "registry:ui",
       "title": "Action Tile",
-      "description": "WDS action tiles (Add members, Add groups, Invite…) with pill icon, pressed scale and loading state.",
+      "description": "WDS action tiles: icon over a label as a pill (Add members, Invite…), a circle (Calls empty state) or an outlined tile (contact info), with pressed scale and loading state.",
       "dependencies": [
         "class-variance-authority"
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/spinner"
       ],
       "files": [
         {
@@ -318,7 +347,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/spinner"
       ],
       "files": [
         {
@@ -599,13 +629,14 @@
       "name": "chat-list",
       "type": "registry:ui",
       "title": "Chat List",
-      "description": "72px chat rows with title, time, preview and trailing actions. Row call shortcuts (Join / Call back / Accept) and ongoing-call preview.",
+      "description": "72px chat rows with title, time, preview and trailing actions. Row call shortcuts (Join / Call back / Accept), ongoing-call preview and a loading row skeleton.",
       "dependencies": [
         "radix-ui"
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "skeleton"
       ],
       "files": [
         {
@@ -838,10 +869,10 @@
       ]
     },
     {
-      "name": "skeleton",
+      "name": "card",
       "type": "registry:ui",
-      "title": "Skeleton",
-      "description": "Glimmer placeholders, including a chat row skeleton.",
+      "title": "Card",
+      "description": "Surface with header, title, description, action, content and footer slots.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
@@ -849,7 +880,7 @@
       ],
       "files": [
         {
-          "path": "src/registry/fastwa/ui/skeleton.tsx",
+          "path": "src/registry/fastwa/ui/card.tsx",
           "type": "registry:ui"
         }
       ]
@@ -896,10 +927,11 @@
       "name": "list",
       "type": "registry:ui",
       "title": "List",
-      "description": "Settings / contact-info list cells.",
+      "description": "Settings / contact-info list cells, with plain or round (primary / muted) leading icons.",
       "dependencies": [
         "radix-ui",
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "registryDependencies": [
         "utils",
@@ -916,7 +948,7 @@
       "name": "side-panel",
       "type": "registry:ui",
       "title": "Side Panel",
-      "description": "Drawer panel with header, profile hero, sections and tile actions.",
+      "description": "Drawer panel with header, profile hero and sections.",
       "dependencies": [
         "lucide-react"
       ],
@@ -1116,14 +1148,17 @@
       "name": "chat-theme",
       "type": "registry:ui",
       "title": "Chat Theme",
-      "description": "Per-chat theme drawer: themes, bubble colour, wallpaper, doodles.",
+      "description": "Per-chat theme side panel: two-row theme grid with miniature tiles, doodles toggle, bubble colour and wallpaper steps; colours are light-dark() pairs.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "utils",
         "@fastwa/theme",
-        "@fastwa/switch"
+        "@fastwa/switch",
+        "@fastwa/side-panel",
+        "@fastwa/chat-panel",
+        "@fastwa/list"
       ],
       "files": [
         {
@@ -1200,7 +1235,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/empty-state"
       ],
       "files": [
         {
@@ -1268,9 +1304,9 @@
       ]
     },
     {
-      "name": "alert-banner",
+      "name": "alert",
       "type": "registry:ui",
-      "title": "Alert Banner",
+      "title": "Alert",
       "description": "Inline info / warning / negative banners.",
       "dependencies": [
         "lucide-react",
@@ -1282,7 +1318,7 @@
       ],
       "files": [
         {
-          "path": "src/registry/fastwa/ui/alert-banner.tsx",
+          "path": "src/registry/fastwa/ui/alert.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1291,13 +1327,14 @@
       "name": "call",
       "type": "registry:ui",
       "title": "Call",
-      "description": "Call log rows, call info panel, dialpad, new-call actions, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
+      "description": "Call log rows, call info panel, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/avatar"
       ],
       "files": [
         {
@@ -1326,6 +1363,28 @@
       ]
     },
     {
+      "name": "dialpad",
+      "type": "registry:ui",
+      "title": "Dialpad",
+      "description": "Call a number side panel: back header, outlined number field, 3×4 keypad with letters and backspace, and a match row with voice / video buttons.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@fastwa/theme",
+        "@fastwa/side-panel",
+        "@fastwa/avatar",
+        "@fastwa/button"
+      ],
+      "files": [
+        {
+          "path": "src/registry/fastwa/ui/dialpad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "contact-picker",
       "type": "registry:ui",
       "title": "Contact Picker",
@@ -1335,7 +1394,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@fastwa/theme"
+        "@fastwa/theme",
+        "@fastwa/list"
       ],
       "files": [
         {
@@ -1428,11 +1488,13 @@
       "name": "message-info",
       "type": "registry:ui",
       "title": "Message Info",
-      "description": "Message info drawer body: read by / delivered to receipts.",
+      "description": "Message info side panel: message preview on the wallpaper, read by / delivered to sections and participant rows.",
       "dependencies": [],
       "registryDependencies": [
         "utils",
         "@fastwa/theme",
+        "@fastwa/side-panel",
+        "@fastwa/chat-panel",
         "@fastwa/message-status"
       ],
       "files": [
@@ -1545,10 +1607,11 @@
         "@fastwa/chat-extras",
         "@fastwa/call",
         "@fastwa/toast",
-        "@fastwa/alert-banner",
+        "@fastwa/alert",
         "@fastwa/emoji",
         "@fastwa/chat-search",
         "@fastwa/contact-picker",
+        "@fastwa/action-tile",
         "@fastwa/media-composer",
         "@fastwa/message-info",
         "@fastwa/message-media",
@@ -1607,8 +1670,11 @@
         "@fastwa/toast",
         "@fastwa/tooltip",
         "@fastwa/action-tile",
-        "@fastwa/alert-banner",
-        "@fastwa/spinner"
+        "@fastwa/alert",
+        "@fastwa/spinner",
+        "@fastwa/list",
+        "@fastwa/nav-rail",
+        "@fastwa/dialpad"
       ],
       "files": [
         {
@@ -1678,7 +1744,7 @@
         "@fastwa/toast",
         "@fastwa/checkbox",
         "@fastwa/progress",
-        "@fastwa/alert-banner",
+        "@fastwa/alert",
         "@fastwa/dropdown-menu",
         "@fastwa/empty-state",
         "@fastwa/input",

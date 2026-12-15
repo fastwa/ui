@@ -5,8 +5,6 @@ import { CalendarDays, Download, Play, Video } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/* --------------------------------- Album --------------------------------- */
-
 /**
  * 2×2 album grid; the 4th tile shows "+N" over the
  * components-message-bubble-album-more-scrim colour.
@@ -55,8 +53,6 @@ function AlbumMessage({
     </div>
   )
 }
-
-/* ------------------------------- View once ------------------------------- */
 
 function ViewOnceMessage({
   className,
@@ -130,8 +126,6 @@ function ViewOnceMessage({
   )
 }
 
-/* ------------------------------ Video note ------------------------------- */
-
 /** Round video message (PTV), no bubble. */
 function VideoNoteMessage({
   className,
@@ -179,8 +173,6 @@ function VideoNoteMessage({
     </div>
   )
 }
-
-/* --------------------------------- Event --------------------------------- */
 
 function EventMessage({
   className,
@@ -280,8 +272,6 @@ function EventMessage({
   )
 }
 
-/* ---------------------------- Pending download --------------------------- */
-
 /** Blurred thumbnail with a download / progress button (auto-download off). */
 function MediaDownloadOverlay({
   className,
@@ -291,7 +281,7 @@ function MediaDownloadOverlay({
   ...props
 }: React.ComponentProps<"div"> & { size?: string; progress?: number; onDownload?: () => void }) {
   return (
-    <div className={cn("absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-md", className)} {...props}>
+    <div data-slot="media-download-overlay" className={cn("absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-md", className)} {...props}>
       <button
         type="button"
         onClick={onDownload}

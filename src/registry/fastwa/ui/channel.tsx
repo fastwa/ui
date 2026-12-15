@@ -10,6 +10,7 @@ import { EmojiText } from "@/registry/fastwa/ui/emoji"
 function VerifiedBadge({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <BadgeCheck
+      data-slot="verified-badge"
       aria-label="Verified"
       className={cn("inline size-4 shrink-0 fill-wa-verified text-white", className)}
       {...props}
@@ -162,7 +163,7 @@ function ChannelInfo({
   ...props
 }: React.ComponentProps<"div"> & { followers: React.ReactNode; onShare?: () => void }) {
   return (
-    <div className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)} {...props}>
+    <div data-slot="channel-info" className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)} {...props}>
       <span>Channel · {followers} followers</span>
       {onShare && (
         <button type="button" aria-label="Share channel" onClick={onShare} className="cursor-pointer hover:text-foreground">

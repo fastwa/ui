@@ -24,7 +24,7 @@ const alertBannerVariants = cva(
   }
 )
 
-function AlertBanner({
+function Alert({
   className,
   variant,
   onDismiss,
@@ -35,7 +35,7 @@ function AlertBanner({
   return (
     <div
       role="status"
-      data-slot="alert-banner"
+      data-slot="alert"
       className={cn(alertBannerVariants({ variant }), className)}
       {...props}
     >
@@ -54,17 +54,18 @@ function AlertBanner({
   )
 }
 
-function AlertBannerContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", className)} {...props} />
+function AlertContent({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-content" className={cn("flex min-w-0 flex-1 flex-col gap-0.5", className)} {...props} />
 }
 
-function AlertBannerTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("text-base leading-[21px]", className)} {...props} />
+function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-title" className={cn("text-base leading-[21px]", className)} {...props} />
 }
 
-function AlertBannerDescription({ className, ...props }: React.ComponentProps<"div">) {
+function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
+      data-slot="alert-description"
       className={cn("text-sm text-muted-foreground [&_a]:text-wa-link [&_a]:underline-offset-2 [&_a:hover]:underline", className)}
       {...props}
     />
@@ -72,9 +73,9 @@ function AlertBannerDescription({ className, ...props }: React.ComponentProps<"d
 }
 
 export {
-  AlertBanner,
-  AlertBannerContent,
-  AlertBannerTitle,
-  AlertBannerDescription,
+  Alert,
+  AlertContent,
+  AlertTitle,
+  AlertDescription,
   alertBannerVariants,
 }

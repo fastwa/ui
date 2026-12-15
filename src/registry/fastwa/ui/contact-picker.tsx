@@ -4,6 +4,7 @@ import * as React from "react"
 import { ArrowRight, Check, Search, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle } from "@/registry/fastwa/ui/list"
 
 export type PickerContact = {
   id: string
@@ -130,7 +131,7 @@ function ContactPicker({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-24 [scrollbar-width:thin]">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-24">
         {!query && header}
         {title && filtered.length > 0 && <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">{title}</h3>}
         {groups.map(([letter, items]) => (
@@ -192,30 +193,6 @@ function ContactPicker({
         </div>
       )}
     </div>
-  )
-}
-
-/** Header row action ("New group", "New contact"...) with a green icon circle. */
-function ContactPickerAction({
-  className,
-  icon,
-  children,
-  ...props
-}: React.ComponentProps<"button"> & { icon: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        "mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-base transition-colors hover:bg-wa-highlight",
-        className
-      )}
-      {...props}
-    >
-      <span className="flex size-[49px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-6">
-        {icon}
-      </span>
-      {children}
-    </button>
   )
 }
 
@@ -313,30 +290,22 @@ function PhoneNumberField({
 
 /** Picker row for a typed number that matches no contact (WAWebUnknownContactSection). */
 function UnknownContactRow({
-  className,
   number,
   blocked,
   ...props
-}: React.ComponentProps<"button"> & { number: string; blocked?: boolean }) {
+}: React.ComponentProps<typeof ListItem> & { number: string; blocked?: boolean }) {
   return (
     <section data-slot="unknown-contact">
       <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">Matches this number</h3>
-      <button
-        type="button"
-        className={cn(
-          "mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left transition-colors hover:bg-wa-highlight",
-          className
-        )}
-        {...props}
-      >
-        <span className="flex size-[49px] shrink-0 items-center justify-center rounded-full bg-wa-wash text-muted-foreground">#</span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-base">{number}</span>
-          <span className="truncate text-sm text-muted-foreground">{blocked ? "Contact is blocked" : "Unknown contact"}</span>
-        </span>
-      </button>
+      <ListItem role={undefined} {...props}>
+        <ListItemIcon variant="muted">#</ListItemIcon>
+        <ListItemContent>
+          <ListItemTitle>{number}</ListItemTitle>
+          <ListItemDescription className="truncate">{blocked ? "Contact is blocked" : "Unknown contact"}</ListItemDescription>
+        </ListItemContent>
+      </ListItem>
     </section>
   )
 }
 
-export { ContactPicker, ContactPickerAction, PhoneNumberField, UnknownContactRow }
+export { ContactPicker, PhoneNumberField, UnknownContactRow }

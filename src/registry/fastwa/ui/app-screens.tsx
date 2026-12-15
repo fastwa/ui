@@ -8,8 +8,6 @@ import { Button } from "@/registry/fastwa/ui/button"
 import { PhoneNumberField } from "@/registry/fastwa/ui/contact-picker"
 import { Progress } from "@/registry/fastwa/ui/progress"
 
-/* ------------------------------ Shared frame ----------------------------- */
-
 function ScreenFrame({ className, children, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -30,8 +28,6 @@ function EncryptedFooter() {
   )
 }
 
-/* ------------------------------ Loading ---------------------------------- */
-
 /**
  * Startup screen while history syncs (WAWebLoadingScreen): progress bar
  * with "Loading your chats" → "Organizing messages".
@@ -47,7 +43,7 @@ function LoadingScreen({
   stage?: "downloading" | "organizing"
 }) {
   return (
-    <ScreenFrame role="status" aria-busy className={className} {...props}>
+    <ScreenFrame data-slot="loading-screen" role="status" aria-busy className={className} {...props}>
       <MonitorSmartphone className="size-16 text-muted-foreground" strokeWidth={1.2} />
       <div className="flex w-full max-w-[320px] flex-col gap-3">
         <span className="text-lg">{stage === "organizing" ? "Organizing messages" : `Loading your chats [${Math.round(progress)}%]`}</span>
@@ -62,15 +58,13 @@ function LoadingScreen({
 /** WAWebLogoutLoadingScreen. */
 function LogoutScreen({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <ScreenFrame role="status" aria-busy className={className} {...props}>
+    <ScreenFrame data-slot="logout-screen" role="status" aria-busy className={className} {...props}>
       <span className="size-10 animate-spin rounded-full border-[3px] border-primary/25 border-t-primary" />
       <span className="text-lg">Logging out</span>
       <span className="text-sm text-muted-foreground">Don&apos;t close this window</span>
     </ScreenFrame>
   )
 }
-
-/* -------------------------- Inactive tab conflict ------------------------ */
 
 /** WAWebInactiveTabConflict: another tab took the session. */
 function InactiveTabScreen({
@@ -80,7 +74,7 @@ function InactiveTabScreen({
   ...props
 }: React.ComponentProps<"div"> & { onUseHere?: () => void; onClose?: () => void }) {
   return (
-    <ScreenFrame role="alertdialog" aria-label="WhatsApp is open in another window" className={className} {...props}>
+    <ScreenFrame data-slot="inactive-tab-screen" role="alertdialog" aria-label="WhatsApp is open in another window" className={className} {...props}>
       <MonitorSmartphone className="size-16 text-muted-foreground" strokeWidth={1.2} />
       <p className="max-w-[440px] text-base">
         WhatsApp is open in another window. Click &quot;Use here&quot; to use WhatsApp in this window.
@@ -92,8 +86,6 @@ function InactiveTabScreen({
     </ScreenFrame>
   )
 }
-
-/* ------------------------------ SMS registration ------------------------- */
 
 /**
  * Register a new account from the web (WAWebSmsRegistrationPhoneNumberInput,
@@ -156,8 +148,6 @@ function SmsRegistration({
   )
 }
 
-/* ------------------------------ Terms update ----------------------------- */
-
 /** WAWebTosGatedModal: blocks usage until the new terms are reviewed. */
 function TermsUpdateNotice({
   className,
@@ -178,12 +168,10 @@ function TermsUpdateNotice({
   )
 }
 
-/* ------------------------------ Get the app ------------------------------ */
-
 /** WAWebNativeAppDownloadButton. */
 function GetAppButton({ className, ...props }: React.ComponentProps<typeof Button>) {
   return (
-    <Button variant="outline" className={cn("gap-2", className)} {...props}>
+    <Button data-slot="get-app-button" variant="outline" className={cn("gap-2", className)} {...props}>
       <Download /> Get the app
     </Button>
   )

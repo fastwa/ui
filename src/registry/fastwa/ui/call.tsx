@@ -2,9 +2,6 @@
 
 import * as React from "react"
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Delete,
   Link2,
   Lock,
   Mic,
@@ -12,7 +9,10 @@ import {
   MonitorUp,
   MoreVertical,
   Phone,
+  PhoneIncoming,
+  PhoneMissed,
   PhoneOff,
+  PhoneOutgoing,
   UserPlus,
   Video,
   VideoOff,
@@ -22,39 +22,36 @@ import {
 import { cn } from "@/lib/utils"
 import { FacePile } from "@/registry/fastwa/ui/avatar"
 
-/* -------------------------------------------------------------------------- */
-/*                                  Call log                                  */
-/* -------------------------------------------------------------------------- */
-
 export type CallDirection = "incoming" | "outgoing" | "missed"
 export type CallType = "voice" | "video"
 
-/** Arrow glyph: green for incoming/outgoing, red for missed. */
+/** Phone glyph with direction arrow: muted for incoming/outgoing, red for missed. */
 function CallDirectionIcon({
   direction,
   className,
-}: {
+  ...props
+}: React.ComponentProps<"svg"> & {
   direction: CallDirection
-  className?: string
 }) {
-  const Icon = direction === "outgoing" ? ArrowUpRight : ArrowDownLeft
+  const Icon = direction === "outgoing" ? PhoneOutgoing : direction === "missed" ? PhoneMissed : PhoneIncoming
   return (
     <Icon
       aria-label={direction}
       className={cn(
-        "size-4 shrink-0 stroke-[2.5]",
-        // WAWebCallLogIcon: --WDS-secondary-negative / --WDS-accent
-        direction === "missed" ? "text-destructive" : "text-primary",
+        "size-3.5 shrink-0 stroke-[2.25]",
+        direction === "missed" ? "text-destructive" : "text-muted-foreground",
         className
       )}
+      data-slot="call-direction-icon"
+      {...props}
     />
   )
 }
 
 /**
- * Calls tab row (WAWebCallLogEntryCell → WAWebChatCell, 72px): avatar,
- * name (red when missed), direction icon + "Voice call" / "Video call" /
- * "Missed (silenced)", timestamp on the right. The call button shows on
+ * Calls tab row (WAWebCallLogEntryCell → WAWebChatCell, 76px): avatar,
+ * name, direction icon + "Incoming" / "Outgoing (4)" / "Missed (2)" (red),
+ * timestamp on the right. The call button shows on
  * hover when `onCall` is given.
  */
 function CallLogItem({
@@ -83,13 +80,14 @@ function CallLogItem({
   description?: React.ReactNode
   onCall?: () => void
 }) {
-  const label = silenced && direction === "missed" ? "Missed (silenced)" : type === "video" ? "Video call" : "Voice call"
+  const verb = direction === "missed" ? "Missed" : direction === "outgoing" ? "Outgoing" : "Incoming"
+  const label = silenced && direction === "missed" ? "Missed (silenced)" : count != null && count > 1 ? `${verb} (${count})` : verb
   return (
     <div
       role="listitem"
       data-slot="call-log-item"
       className={cn(
-        "group/call mx-3 flex min-h-[72px] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-wa-highlight active:opacity-60",
+        "group/call mx-3 flex min-h-[76px] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-wa-highlight active:opacity-60",
         className
       )}
       {...props}
@@ -97,18 +95,10 @@ function CallLogItem({
       <div className="shrink-0">{avatar}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-baseline gap-2">
-          <span
-            className={cn(
-              "min-w-0 flex-1 truncate text-base leading-[21px]",
-              direction === "missed" && "text-destructive"
-            )}
-          >
-            {name}
-            {count != null && count > 1 && <span className="ml-1">({count})</span>}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-base leading-[21px]">{name}</span>
           <span className="shrink-0 text-xs text-muted-foreground">{time}</span>
         </div>
-        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+        <div className={cn("flex items-center gap-1 text-sm text-muted-foreground", description == null && direction === "missed" && "text-destructive")}>
           {description == null && <CallDirectionIcon direction={direction} />}
           <span className="min-w-0 flex-1 truncate">{description ?? label}</span>
           {onCall && (
@@ -131,45 +121,15 @@ function CallLogItem({
 }
 
 /**
- * New-call drawer action (WAWebVoipCallsTabNewCallActions → CellV2 with a
- * medium ShapeIcon): green circle icon, Body1 title, Body2 description.
- */
-function CallActionItem({
-  className,
-  icon,
-  title,
-  description,
-  ...props
-}: React.ComponentProps<"button"> & { icon: React.ReactNode; title: React.ReactNode; description?: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      data-slot="call-action-item"
-      className={cn(
-        "mx-3 flex w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-wa-highlight",
-        className
-      )}
-      {...props}
-    >
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-6">
-        {icon}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-base">{title}</span>
-        {description && <span className="text-sm whitespace-normal text-muted-foreground">{description}</span>}
-      </span>
-    </button>
-  )
-}
-
-/**
  * Calls tab right-hand empty state (WAWebVoipCallsTabRefreshedEmptyState):
- * illustration, action tiles and the end-to-end encryption footer.
+ * a card with illustration, title and description, `ActionTile variant="circle"`
+ * children below it and the end-to-end encryption footer.
  */
 function CallsEmptyState({
   className,
   illustration,
   title = "Voice and video calling",
+  description = "Share your screen, react with emoji and more, with up to 32 people.",
   children,
   /** WAWebPrivacyNarrativeE2EMessage copy. */
   footer = "Your personal calls are end-to-end encrypted",
@@ -177,17 +137,21 @@ function CallsEmptyState({
 }: Omit<React.ComponentProps<"div">, "title"> & {
   illustration?: React.ReactNode
   title?: React.ReactNode
+  description?: React.ReactNode
   footer?: React.ReactNode
 }) {
   return (
     <div
       data-slot="calls-empty-state"
-      className={cn("relative flex min-h-0 flex-1 flex-col items-center justify-center gap-8 bg-wa-wash p-8 text-center", className)}
+      className={cn("relative flex min-h-0 flex-1 flex-col items-center justify-center gap-8 bg-wa-surface-emphasized p-8 pb-20 text-center", className)}
       {...props}
     >
-      {illustration}
-      {title && <h2 className="text-[32px] leading-10 font-light">{title}</h2>}
-      <div className="flex flex-wrap justify-center gap-4">{children}</div>
+      <div data-slot="calls-empty-state-card" className="flex w-full max-w-[352px] flex-col items-center rounded-3xl bg-background p-6 dark:bg-secondary">
+        {illustration === undefined ? <CallsIllustration /> : illustration}
+        {title && <h2 className="mt-4 text-[22px] leading-7">{title}</h2>}
+        {description && <p className="mt-1.5 text-sm text-balance text-muted-foreground">{description}</p>}
+      </div>
+      <div data-slot="calls-empty-state-actions" className="flex flex-wrap justify-center gap-2">{children}</div>
       {footer && (
         <p className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
           <Lock className="size-3.5" />
@@ -198,28 +162,36 @@ function CallsEmptyState({
   )
 }
 
-/** Square tile used in CallsEmptyState ("Start call", "New call link"…). */
-function CallsEmptyTile({
-  className,
-  icon,
-  children,
-  ...props
-}: React.ComponentProps<"button"> & { icon: React.ReactNode }) {
+/**
+ * Laptop with a call card (wds-ill-laptop-calling): the Calls tab
+ * empty-state illustration, 132x88 with the web client's fixed colours.
+ */
+function CallsIllustration({ className, ...props }: React.ComponentProps<"svg">) {
+  const clip = React.useId()
   return (
-    <button
-      type="button"
-      data-slot="calls-empty-tile"
-      className={cn(
-        "flex w-[120px] cursor-pointer flex-col items-center gap-3 rounded-2xl bg-background px-3 py-5 text-sm shadow-wa-bubble transition-colors hover:bg-wa-highlight disabled:cursor-default disabled:opacity-40",
-        className
-      )}
+    <svg
+      viewBox="0 0 132 88"
+      fill="none"
+      aria-hidden="true"
+      data-slot="calls-illustration"
+      className={cn("h-[88px] w-[132px]", className)}
       {...props}
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized [&_svg]:size-6">
-        {icon}
-      </span>
-      {children}
-    </button>
+      <g stroke="#111b21" strokeLinejoin="round" strokeWidth="1.5" clipPath={`url(#${clip})`}>
+        <path fill="#e6ffda" d="M109.06 82.84h-91.2c-3.6 0-6.5-2.76-6.5-6.16v-58.9c0-3.4 2.9-6.17 6.5-6.17h91.2c3.6 0 6.5 2.76 6.5 6.16v58.86c0 3.4-2.9 6.21-6.5 6.21Z" />
+        <path fill="#e6ffda" d="M1.5 77.52c0 4.44 3.6 8.04 8.04 8.04h107.95c4.44 0 8.04-3.6 8.04-8.04z" />
+        <path d="M77.51 77.52c0 2.05-1.88 4.42-3.8 4.42H54.34c-2.9 0-4.78-1.94-4.78-4.42" />
+        <path fill="#fcf5eb" strokeLinecap="round" d="M55.2 2.45h70.19a6.1 6.1 0 0 1 6.11 6.1v54.34a5.76 5.76 0 0 1-5.74 5.74H55.2z" />
+        <path fill="#25d366" strokeLinecap="round" d="M59.67 38.78v29.84H31.73a5.75 5.75 0 0 1-5.74-5.74V8.18a5.75 5.75 0 0 1 5.74-5.73h27.94z" />
+        <path strokeLinecap="round" d="M33.88 33.02H53.6m-19.72-7.79H53.6M33.88 40.72H53.6M31.9 7.05l3.4 3.39m-3.4-.14 3.25-3.25" />
+        <path fill="#25d366" strokeLinecap="round" d="M88.52 32.6c-.94-1.89 3.34-4.13 3.6-5.16l-.02-.02c.06-.22 0-.45-.07-.67a15 15 0 0 0-3.22-5.79c-.37-.4-.79-.81-1.32-.97-.35-.1-.73-.07-1.08-.02-3.05.48-5.16 3.35-5.54 6.29s.64 5.9 1.86 8.65c2.64 5.9 6.59 11.65 12.52 14.68 2.11 1.09 4.55 1.8 6.86 1.34 1.56-.31 3.13-1.43 3.05-2.95a4.5 4.5 0 0 0-.83-2l-2.64-4.2c-.45-.7-.98-1.46-1.82-1.63-1.74-.34-2.92 2.19-4.68 1.96-.7-.1-6.1-8.22-6.67-9.5" />
+      </g>
+      <defs>
+        <clipPath id={clip}>
+          <path fill="#fff" d="M0 0h132v88H0z" />
+        </clipPath>
+      </defs>
+    </svg>
   )
 }
 
@@ -300,80 +272,6 @@ function CallLinkCard({
         </span>
       </div>
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
-    </div>
-  )
-}
-
-const DIAL_KEYS: [string, string][] = [
-  ["1", ""], ["2", "ABC"], ["3", "DEF"],
-  ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
-  ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
-  ["*", ""], ["0", "+"], ["#", ""],
-]
-
-/**
- * Phone keypad for "Call a number". The capture only ships the dialer's
- * entry points (WDSIconIcDialpad, WAWebCallsTabDialerContext); the pad itself
- * loads on demand, so this is rebuilt from WDS tokens: 64px round keys on
- * surface-highlight, digit + letters, long-press 0 for "+", backspace.
- */
-function Dialpad({
-  className,
-  value,
-  onValueChange,
-  ...props
-}: Omit<React.ComponentProps<"div">, "onChange"> & {
-  value: string
-  onValueChange: (value: string) => void
-}) {
-  const hold = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const held = React.useRef(false)
-  const press = (k: string) => onValueChange(value + k)
-  return (
-    <div data-slot="dialpad" className={cn("flex flex-col items-center gap-4", className)} {...props}>
-      <div className="flex h-12 w-full items-center justify-center gap-2">
-        <input
-          aria-label="Phone number"
-          inputMode="tel"
-          value={value}
-          onChange={(e) => onValueChange(e.target.value.replace(/[^0-9+*#\s()-]/g, ""))}
-          className="w-0 min-w-0 flex-1 bg-transparent text-center text-[28px] font-light tracking-wide outline-none"
-        />
-        {value && (
-          <button
-            type="button"
-            aria-label="Delete digit"
-            onClick={() => onValueChange(value.slice(0, -1))}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
-          >
-            <Delete className="size-6" />
-          </button>
-        )}
-      </div>
-      <div className="grid grid-cols-3 gap-x-6 gap-y-3">
-        {DIAL_KEYS.map(([digit, letters]) => (
-          <button
-            key={digit}
-            type="button"
-            aria-label={digit}
-            onPointerDown={() => {
-              held.current = false
-              if (digit === "0")
-                hold.current = setTimeout(() => {
-                  held.current = true
-                  press("+")
-                }, 500)
-            }}
-            onPointerUp={() => hold.current && clearTimeout(hold.current)}
-            onPointerLeave={() => hold.current && clearTimeout(hold.current)}
-            onClick={() => !held.current && press(digit)}
-            className="flex size-16 cursor-pointer flex-col items-center justify-center rounded-full bg-wa-highlight transition-[background-color,transform] select-none hover:bg-wa-pressed active:scale-95"
-          >
-            <span className="text-[26px] leading-7">{digit}</span>
-            <span className="h-3 text-[10px] leading-3 tracking-widest text-muted-foreground">{letters}</span>
-          </button>
-        ))}
-      </div>
     </div>
   )
 }
@@ -481,10 +379,6 @@ function CallLinkItem({
     </button>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                               Active call UI                               */
-/* -------------------------------------------------------------------------- */
 
 /**
  * Dark call surface (always dark regardless of theme), used for the call
@@ -622,10 +516,6 @@ function SelfView({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                  Controls                                  */
-/* -------------------------------------------------------------------------- */
-
 function CallControls({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -686,8 +576,8 @@ function DefaultCallControls({
   onAddParticipant,
   onMore,
   onEnd,
-  className,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
   muted: boolean
   cameraOff: boolean
   sharing?: boolean
@@ -697,10 +587,9 @@ function DefaultCallControls({
   onAddParticipant?: () => void
   onMore?: () => void
   onEnd: () => void
-  className?: string
 }) {
   return (
-    <CallControls className={className}>
+    <CallControls data-slot="default-call-controls" {...props}>
       {onMore && (
         <CallControlButton label="More" onClick={onMore}>
           <MoreVertical />
@@ -728,10 +617,6 @@ function DefaultCallControls({
     </CallControls>
   )
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                Incoming call                               */
-/* -------------------------------------------------------------------------- */
 
 /**
  * Incoming call card (top-right toast style): pulsing avatar, caller,
@@ -938,14 +823,12 @@ function OngoingCallItem({
 }
 
 export {
-  CallActionItem,
   CallLinkThumbnail,
   OngoingCallItem,
   CallInfo,
-  Dialpad,
   CallLinkCard,
   CallsEmptyState,
-  CallsEmptyTile,
+  CallsIllustration,
   CompactCallBar,
   CallDirectionIcon,
   CallLogItem,

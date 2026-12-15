@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Ban, Bookmark, Timer } from "lucide-react"
+import { Bookmark, Timer } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Emoji, EmojiText } from "@/registry/fastwa/ui/emoji"
@@ -426,23 +426,7 @@ function ReadMore({ className, children, lines = 12, ...props }: React.Component
   )
 }
 
-/**
- * Placeholder left after "Delete for everyone" (WAWebMessageRevoked):
- * ban icon, italic copy, time only (no ticks).
- */
-function RevokedMessage({ mine = false, time }: { mine?: boolean; time?: React.ReactNode }) {
-  return (
-    <MessageContent time={time}>
-      <span data-slot="revoked-message" className="inline-flex items-center gap-1.5 text-wa-bubble-meta italic">
-        <Ban className="size-4 shrink-0 not-italic" />
-        {mine ? "You deleted this message" : "This message was deleted"}
-      </span>
-    </MessageContent>
-  )
-}
-
 export {
-  RevokedMessage,
   ReadMore,
   Spoiler,
   EmojiMessage,

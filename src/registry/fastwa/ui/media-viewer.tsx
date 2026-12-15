@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { EmptyState } from "@/registry/fastwa/ui/empty-state"
 
 export type MediaItem = {
   id: string
@@ -40,7 +41,9 @@ function MediaViewer({
   onIndexChange,
   sender,
   actions,
-}: {
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Content>, "children"> & {
   open: boolean
   onOpenChange: (open: boolean) => void
   items: MediaItem[]
@@ -82,7 +85,11 @@ function MediaViewer({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Content
           data-slot="media-viewer"
-          className="fixed inset-0 z-50 flex flex-col bg-background/[0.97] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
+          className={cn(
+            "fixed inset-0 z-50 flex flex-col bg-background/[0.97] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+            className
+          )}
+          {...props}
         >
           <DialogPrimitive.Title className="sr-only">Media viewer</DialogPrimitive.Title>
           <header className="flex h-16 shrink-0 items-center gap-2 px-4">
@@ -253,18 +260,24 @@ function MediaGalleryEmpty({
   tab,
   onViewAll,
   ...props
-}: React.ComponentProps<"div"> & { tab: keyof typeof GALLERY_EMPTY; onViewAll?: () => void }) {
+}: Omit<React.ComponentProps<typeof EmptyState>, "title"> & { tab: keyof typeof GALLERY_EMPTY; onViewAll?: () => void }) {
   const e = GALLERY_EMPTY[tab]
   return (
-    <div data-slot="media-gallery-empty" className={cn("flex flex-col items-center gap-2 px-8 py-12 text-center", className)} {...props}>
-      <span className="text-base">{e.title}</span>
-      <span className="text-sm text-muted-foreground">{e.body}</span>
-      {onViewAll && (
-        <button type="button" onClick={onViewAll} className="mt-2 cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
-          {e.all}
-        </button>
-      )}
-    </div>
+    <EmptyState
+      data-slot="media-gallery-empty"
+      compact
+      title={e.title}
+      description={e.body}
+      action={
+        onViewAll && (
+          <button type="button" onClick={onViewAll} className="cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+            {e.all}
+          </button>
+        )
+      }
+      className={cn("px-8 py-12", className)}
+      {...props}
+    />
   )
 }
 

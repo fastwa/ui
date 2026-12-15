@@ -1,23 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { CalendarClock, CheckSquare, Copy, ExternalLink, PhoneOff, GripVertical, Grid3x3, Link2, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, Users, Video, VideoOff, X } from "lucide-react"
+import { BellOff, CalendarClock, CheckSquare, CircleDashed, Copy, ExternalLink, PhoneOff, GripVertical, Grid3x3, Images, Link2, MessageCircle, MessagesSquare, MinusCircle, MoreVertical, Phone, PhoneCall, Plus, RefreshCw, Send, Trash2, UserPlus, Users, Video, VideoOff, X } from "lucide-react"
 
-import { Avatar, AvatarFallback, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
+import { Avatar, AvatarFallback, AvatarGroupIcon, AvatarSplit, getAvatarColor } from "@/registry/fastwa/ui/avatar"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
-import { AlertBanner, AlertBannerContent, AlertBannerDescription, AlertBannerTitle } from "@/registry/fastwa/ui/alert-banner"
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/registry/fastwa/ui/alert"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
-  CallActionItem,
   CallGrid,
   CallInfo,
   OngoingCallItem,
   CallHeader,
   CallsEmptyState,
-  CallsEmptyTile,
-  Dialpad,
   CallLinkCard,
-  CallLinkItem,
   CallLogItem,
   CallScreen,
   DefaultCallControls,
@@ -28,6 +24,8 @@ import {
 } from "@/registry/fastwa/ui/call"
 import { SelectionAction, SelectionToolbar } from "@/registry/fastwa/ui/chat-extras"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
+import { Dialpad, DialpadMatch } from "@/registry/fastwa/ui/dialpad"
+import { List, ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle } from "@/registry/fastwa/ui/list"
 import { Checkbox } from "@/registry/fastwa/ui/checkbox"
 import {
   ContextMenu,
@@ -52,6 +50,7 @@ import {
   DialogTitle,
 } from "@/registry/fastwa/ui/dialog"
 import { Input } from "@/registry/fastwa/ui/input"
+import { NavRail, NavRailGroup, NavRailItem, NavRailSeparator } from "@/registry/fastwa/ui/nav-rail"
 import { RadioGroup, VisibilityOption } from "@/registry/fastwa/ui/radio-group"
 import { Spinner } from "@/registry/fastwa/ui/spinner"
 import { SearchInput } from "@/registry/fastwa/ui/search-input"
@@ -72,13 +71,20 @@ type LogEntry = {
 }
 
 const log: LogEntry[] = [
-  { id: "1", name: "Marina Costa", direction: "incoming", type: "video", time: "10:12" },
-  { id: "2", name: "Lucas Almeida", direction: "missed", type: "voice", time: "09:40", count: 2 },
-  { id: "3", name: "Equipe Produto", direction: "outgoing", type: "video", time: "Yesterday", group: true },
-  { id: "4", name: "Rafael Souza", direction: "outgoing", type: "voice", time: "Tuesday" },
-  { id: "5", name: "Beatriz Lima", direction: "missed", type: "video", time: "Monday" },
-  { id: "6", name: "+55 11 90000-1234", direction: "missed", type: "voice", time: "Sunday", silenced: true },
+  { id: "1", name: "Lucas Almeida", direction: "missed", type: "voice", time: "13:24", count: 2 },
+  { id: "2", name: "Marina Costa", direction: "incoming", type: "video", time: "01:53" },
+  { id: "3", name: "Marina Costa", direction: "outgoing", type: "voice", time: "01:08" },
+  { id: "4", name: "Marina Costa", direction: "incoming", type: "voice", time: "00:56", count: 2 },
+  { id: "5", name: "Rafael Souza", direction: "outgoing", type: "voice", time: "Yesterday", count: 4 },
+  { id: "6", name: "Product Team", direction: "outgoing", type: "video", time: "Yesterday", group: true },
+  { id: "7", name: "Beatriz Lima", direction: "outgoing", type: "video", time: "Thursday" },
+  { id: "8", name: "Rafael Souza", direction: "outgoing", type: "voice", time: "Thursday", count: 4 },
+  { id: "9", name: "Beatriz Lima", direction: "incoming", type: "voice", time: "Wednesday" },
+  { id: "10", name: "Beatriz Lima", direction: "missed", type: "voice", time: "Wednesday" },
+  { id: "11", name: "+55 11 90000-1234", direction: "missed", type: "voice", time: "Tuesday", silenced: true },
 ]
+
+const FAVORITE_CANDIDATES = ["Marina Costa", "Rafael Souza", "Product Team"]
 
 function initials(name: string) {
   return name.split(" ").map((p) => p[0]).slice(0, 2).join("")
@@ -98,7 +104,7 @@ function ContactAvatar({ name, group, size = "md" }: { name: string; group?: boo
     )
   return (
     <Avatar size={size}>
-      <AvatarFallback color={getAvatarColor(name)}>{group ? <Users /> : initials(name)}</AvatarFallback>
+      <AvatarFallback color={getAvatarColor(name)}>{group ? <AvatarGroupIcon /> : initials(name)}</AvatarFallback>
     </Avatar>
   )
 }
@@ -133,7 +139,7 @@ export function CallsApp() {
   const [promo, setPromo] = React.useState(true)
   const [schedule, setSchedule] = React.useState<null | { name: string; date: string; time: string; type: CallType }>(null)
   const [scheduled, setScheduled] = React.useState<{ name: string; when: string; type: CallType }[]>([])
-  const [favorites, setFavorites] = React.useState(["Marina Costa", "Rafael Souza", "Equipe Produto"])
+  const [favorites, setFavorites] = React.useState<string[]>([])
   /** Draft order while "Edit favorites" is open (WAWebVoipCallsTabDrawerFavorites). */
   const [favDraft, setFavDraft] = React.useState<string[] | null>(null)
   const [discardOpen, setDiscardOpen] = React.useState(false)
@@ -156,6 +162,12 @@ export function CallsApp() {
     dragFrom.current = to
     setFavDraft(next)
   }
+  const addFavorite = () => {
+    const next = FAVORITE_CANDIDATES.find((n) => !favorites.includes(n))
+    if (!next) return toast("All your contacts are in Favorites")
+    setFavorites([...favorites, next])
+    toast(`${next} added to Favorites`)
+  }
   const openDialer = () => setDialer("")
   const openSchedule = () => setSchedule({ name: "", date: new Date().toISOString().slice(0, 10), time: "15:00", type: "video" })
   const [incoming, setIncoming] = React.useState(false)
@@ -169,8 +181,8 @@ export function CallsApp() {
   const [phase, setPhase] = React.useState<"calling" | "connected" | "reconnecting">("calling")
   /** WAWebVoipPopoutOpeningPlaceholder: the call moved to its own window. */
   const [poppedOut, setPoppedOut] = React.useState(false)
-  /** Ongoing group call in Família: on another device ("elsewhere") or joined here. */
-  const [ongoing, setOngoing] = React.useState<null | "elsewhere" | "here">("elsewhere")
+  /** Ongoing group call in Family: on another device ("elsewhere") or joined here. */
+  const [ongoing, setOngoing] = React.useState<null | "elsewhere" | "here">(null)
   /** WAWebVoipCameraAutoOffModal / WAWebVoipCameraPermissionDeniedGuide demo triggers. */
   const [cameraNotice, setCameraNotice] = React.useState<null | "auto-off" | "unavailable">(null)
   /** WAWebVoipScreenShareUpdateAppModal, shown before the first share. */
@@ -199,11 +211,55 @@ export function CallsApp() {
     setCameraOff(entry.type === "voice")
   }
 
+  const dial = (type: "voice" | "video") => {
+    if (!dialer) return
+    start({ id: `dial-${dialer}`, name: dialer, direction: "outgoing", type, time: "" })
+    setDialer(null)
+  }
+
   return (
     <TooltipProvider>
       <div className="relative flex h-full min-h-[640px] w-full overflow-hidden bg-background">
+        <NavRail>
+          <NavRailGroup>
+            <NavRailItem label="Chats" badge={12}>
+              <MessageCircle />
+            </NavRailItem>
+            <NavRailItem label="Calls" active>
+              <Phone />
+            </NavRailItem>
+            <NavRailItem label="Status" badge>
+              <CircleDashed />
+            </NavRailItem>
+            <NavRailItem label="Channels" badge>
+              <MessagesSquare />
+            </NavRailItem>
+            <NavRailItem label="Communities">
+              <Users />
+            </NavRailItem>
+          </NavRailGroup>
+          <NavRailGroup>
+            <NavRailItem label="Media">
+              <Images />
+            </NavRailItem>
+            <NavRailSeparator />
+            <Avatar size="sm">
+              <AvatarFallback color="green">ME</AvatarFallback>
+            </Avatar>
+          </NavRailGroup>
+        </NavRail>
         <aside className="flex w-[clamp(300px,32%,420px)] shrink-0 flex-col border-r">
-          {favDraft ? (
+          {dialer !== null ? (
+            <Dialpad side="left" className="border-r-0" value={dialer} onValueChange={setDialer} onBack={() => setDialer(null)}>
+              {dialer.replace(/\D/g, "").length >= 6 ? (
+                <DialpadMatch
+                  number={dialer}
+                  onVoiceCall={() => dial("voice")}
+                  onVideoCall={() => dial("video")}
+                />
+              ) : undefined}
+            </Dialpad>
+          ) : favDraft ? (
             <SidePanel side="left" className="border-r-0">
               <SidePanelHeader
                 title="Edit favorites"
@@ -238,7 +294,7 @@ export function CallsApp() {
                     >
                       <MinusCircle className="size-5" />
                     </button>
-                    <ContactAvatar name={name} group={name.startsWith("Equipe")} />
+                    <ContactAvatar name={name} group={name === "Product Team"} />
                     <span className="min-w-0 flex-1 truncate text-base">{name}</span>
                     <button
                       type="button"
@@ -288,10 +344,28 @@ export function CallsApp() {
                 <SearchInput placeholder="Search name or number" />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <CallActionItem icon={<Link2 />} title="New call link" description="Invite anyone to a call, even if they don't have the app" onClick={() => setLinkOpen(true)} />
-                <CallActionItem icon={<Grid3x3 />} title="Call a number" onClick={openDialer} />
-                <CallActionItem icon={<CalendarClock />} title="Schedule call" onClick={openSchedule} />
-                <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Contacts</h3>
+                <List>
+                  <ListItem onClick={() => setLinkOpen(true)}>
+                    <ListItemIcon variant="primary"><Link2 /></ListItemIcon>
+                    <ListItemContent>
+                      <ListItemTitle>New call link</ListItemTitle>
+                      <ListItemDescription>Invite anyone to a call, even if they don&apos;t have the app</ListItemDescription>
+                    </ListItemContent>
+                  </ListItem>
+                  <ListItem onClick={openDialer}>
+                    <ListItemIcon variant="primary"><Grid3x3 /></ListItemIcon>
+                    <ListItemContent>
+                      <ListItemTitle>Call a number</ListItemTitle>
+                    </ListItemContent>
+                  </ListItem>
+                  <ListItem onClick={openSchedule}>
+                    <ListItemIcon variant="primary"><CalendarClock /></ListItemIcon>
+                    <ListItemContent>
+                      <ListItemTitle>Schedule call</ListItemTitle>
+                    </ListItemContent>
+                  </ListItem>
+                </List>
+                <h3 className="px-6 pt-5 pb-2 text-base font-medium">Contacts</h3>
                 {entries.filter((e) => !e.group && !e.name.startsWith("+")).map((e) => (
                   <CallLogItem
                     key={e.id}
@@ -313,9 +387,6 @@ export function CallsApp() {
             <>
               <div className="flex h-16 shrink-0 items-center gap-1 px-5">
                 <PanelTitle>Calls</PanelTitle>
-                <Button variant="ghost" size="icon" aria-label="New call" onClick={() => setNewCall(true)}>
-                  <PhoneCall />
-                </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" aria-label="Menu"><MoreVertical /></Button>
@@ -337,67 +408,87 @@ export function CallsApp() {
                     <DropdownMenuItem disabled={!active || poppedOut} onSelect={() => setPoppedOut(true)}>
                       <ExternalLink /> Open call in new window
                     </DropdownMenuItem>
+                    <DropdownMenuItem disabled={!!ongoing} onSelect={() => setOngoing("elsewhere")}><Users /> Simulate ongoing group call</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={openSchedule}><CalendarClock /> Schedule call</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setSelected(new Set())}><CheckSquare /> Select calls</DropdownMenuItem>
                     <DropdownMenuItem variant="destructive" onSelect={() => setConfirm("clear")}><Trash2 /> Clear call log</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button size="icon" aria-label="New call" className="ml-1" onClick={() => setNewCall(true)}>
+                  <span className="relative">
+                    <Phone className="size-5" />
+                    <Plus className="absolute -top-1.5 -right-2 size-3 stroke-[3]" />
+                  </span>
+                </Button>
               </div>
               <div className="px-4 pb-3">
-                <SearchInput placeholder="Search name or number" />
+                <SearchInput placeholder="Search name, number or @username" />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {notificationsOff && (
                   /* WAWebVoipCallsTabNotificationsOffBanner */
-                  <AlertBanner variant="warning" className="mx-3 my-2 w-auto shrink-0">
-                    <AlertBannerContent>
-                      <AlertBannerTitle className="text-sm">Call notifications are off.</AlertBannerTitle>
-                    </AlertBannerContent>
-                    <Button size="sm" variant="borderless" onClick={() => setNotificationsOff(false)}>Turn on</Button>
-                  </AlertBanner>
+                  <Alert variant="accent" className="mx-3 my-2 w-auto shrink-0 text-foreground [&>svg]:text-wa-accent-emphasized" onDismiss={() => setNotificationsOff(false)}>
+                    <BellOff />
+                    <p className="min-w-0 flex-1">
+                      Notifications are off.{" "}
+                      <button type="button" onClick={() => setNotificationsOff(false)} className="cursor-pointer font-medium text-wa-action-emphasized hover:underline">
+                        Turn on
+                      </button>
+                    </p>
+                  </Alert>
                 )}
                 {!notificationsOff && permissionsOff && (
                   /* WAWebVoipCallsTabPermissionsOffBanner */
-                  <AlertBanner variant="warning" className="mx-3 my-2 w-auto shrink-0">
-                    <AlertBannerContent>
-                      <AlertBannerTitle className="text-sm">Camera and mic permissions are off</AlertBannerTitle>
-                      <AlertBannerDescription className="text-xs">You won&apos;t be able to place a call without them.</AlertBannerDescription>
-                    </AlertBannerContent>
+                  <Alert variant="warning" className="mx-3 my-2 w-auto shrink-0">
+                    <AlertContent>
+                      <AlertTitle className="text-sm">Camera and mic permissions are off</AlertTitle>
+                      <AlertDescription className="text-xs">You won&apos;t be able to place a call without them.</AlertDescription>
+                    </AlertContent>
                     <Button size="sm" variant="borderless" onClick={() => setPermissionsOff(false)}>Turn on</Button>
-                  </AlertBanner>
+                  </Alert>
                 )}
                 {!notificationsOff && !permissionsOff && promo && (
                   /* WAWebVoipCallsTabAwarenessPromo */
-                  <AlertBanner variant="accent" className="mx-3 my-2 w-auto shrink-0" onDismiss={() => setPromo(false)}>
+                  <Alert variant="accent" className="mx-3 my-2 w-auto shrink-0" onDismiss={() => setPromo(false)}>
                     <Link2 />
-                    <AlertBannerContent>
-                      <AlertBannerTitle className="text-sm">New: Call anyone with call links</AlertBannerTitle>
+                    <AlertContent>
+                      <AlertTitle className="text-sm">New: Call anyone with call links</AlertTitle>
                       <button type="button" onClick={() => setLinkOpen(true)} className="self-start cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
                         Create call link
                       </button>
-                    </AlertBannerContent>
-                  </AlertBanner>
+                    </AlertContent>
+                  </Alert>
                 )}
-                <div className="flex items-center justify-between px-6 pt-2 pb-1">
-                  <h3 className="text-sm text-muted-foreground">Favorites</h3>
-                  <button type="button" onClick={() => setFavDraft(favorites)} className="cursor-pointer text-sm text-wa-action-emphasized hover:underline">
-                    Edit
-                  </button>
+                <div className="flex items-center justify-between px-6 pt-5 pb-2">
+                  <h3 className="text-base font-medium">Favorites</h3>
+                  {favorites.length > 0 && (
+                    <button type="button" onClick={() => setFavDraft(favorites)} className="cursor-pointer text-sm text-wa-action-emphasized hover:underline">
+                      Edit
+                    </button>
+                  )}
                 </div>
-                <CallLinkItem onClick={() => setLinkOpen(true)} />
+                <List>
+                  <ListItem className="py-2" onClick={addFavorite}>
+                    <ListItemIcon variant="primary" className="size-10 [&_svg]:size-5"><UserPlus /></ListItemIcon>
+                    <ListItemContent>
+                      <ListItemTitle>Add favorite</ListItemTitle>
+                    </ListItemContent>
+                  </ListItem>
+                </List>
                 {favorites.map((name) => (
                   <CallLogItem
                     key={name}
-                    avatar={<ContactAvatar name={name} group={name.startsWith("Equipe")} />}
+                    avatar={<ContactAvatar name={name} group={name === "Product Team"} />}
                     name={name}
                     direction="outgoing"
                     time=""
                     description="Favorite"
-                    onCall={() => start({ id: `fav-${name}`, name, direction: "outgoing", type: "voice", time: "", group: name.startsWith("Equipe") })}
+                    onCall={() => start({ id: `fav-${name}`, name, direction: "outgoing", type: "voice", time: "", group: name === "Product Team" })}
                   />
                 ))}
                 {scheduled.length > 0 && (
                   <>
-                    <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Upcoming</h3>
+                    <h3 className="px-6 pt-5 pb-2 text-base font-medium">Upcoming</h3>
                     {scheduled.map((c, i) => (
                       <CallLogItem
                         key={i}
@@ -417,21 +508,21 @@ export function CallsApp() {
                 )}
                 {ongoing && (
                   <>
-                    <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Ongoing</h3>
+                    <h3 className="px-6 pt-5 pb-2 text-base font-medium">Ongoing</h3>
                     <OngoingCallItem
-                      avatar={<ContactAvatar name="Família" group />}
-                      name="Família"
-                      participants={["Pai", "Mãe"].map((n) => <ContactAvatar key={n} name={n} />)}
+                      avatar={<ContactAvatar name="Family" group />}
+                      name="Family"
+                      participants={["Dad", "Mom"].map((n) => <ContactAvatar key={n} name={n} />)}
                       state={active?.id === "ongoing" ? "return" : ongoing === "elsewhere" ? "join-here" : "join"}
                       onAction={() => {
                         if (active?.id === "ongoing") return setPoppedOut(false)
                         setOngoing("here")
-                        start({ id: "ongoing", name: "Família", direction: "incoming", type: "voice", time: "", group: true })
+                        start({ id: "ongoing", name: "Family", direction: "incoming", type: "voice", time: "", group: true })
                       }}
                     />
                   </>
                 )}
-                <h3 className="px-6 pt-4 pb-1 text-sm text-muted-foreground">Recent</h3>
+                <h3 className="px-6 pt-5 pb-2 text-base font-medium">Recent</h3>
                 <div role="list">
                   {entries.map((e) => (
                     <ContextMenu key={e.id}>
@@ -519,7 +610,7 @@ export function CallsApp() {
                     <ParticipantTile name="Ana" speaking avatar={<ContactAvatar name="Ana" size="lg" />} />
                     <ParticipantTile name="Pedro" muted avatar={<ContactAvatar name="Pedro" size="lg" />} />
                     <ParticipantTile name="Carla" status="Ringing…" avatar={<ContactAvatar name="Carla" size="lg" />} />
-                    <ParticipantTile name="You" muted={muted} self avatar={<ContactAvatar name="Você" size="lg" />} />
+                    <ParticipantTile name="You" muted={muted} self avatar={<ContactAvatar name="Me" size="lg" />} />
                   </>
                 ) : (
                   <ParticipantTile
@@ -587,17 +678,10 @@ export function CallsApp() {
               </div>
             </div>
           ) : (
-            <CallsEmptyState
-              illustration={
-                <span className="flex size-24 items-center justify-center rounded-full bg-wa-highlight text-muted-foreground">
-                  <Phone className="size-10" />
-                </span>
-              }
-            >
-              <CallsEmptyTile icon={<Phone />} onClick={() => setNewCall(true)}>Start call</CallsEmptyTile>
-              <CallsEmptyTile icon={<Link2 />} onClick={() => setLinkOpen(true)}>New call link</CallsEmptyTile>
-              <CallsEmptyTile icon={<Grid3x3 />} onClick={openDialer}>Call a number</CallsEmptyTile>
-              <CallsEmptyTile icon={<CalendarClock />} onClick={openSchedule}>Schedule call</CallsEmptyTile>
+            <CallsEmptyState>
+              <ActionTile variant="circle" tone="primary" icon={<Video />} label="Start call" onClick={() => setNewCall(true)} />
+              <ActionTile variant="circle" icon={<Link2 />} label="New call link" onClick={() => setLinkOpen(true)} />
+              <ActionTile variant="circle" icon={<Grid3x3 />} label="Call a number" onClick={openDialer} />
             </CallsEmptyState>
           )}
         </main>
@@ -660,8 +744,8 @@ export function CallsApp() {
             </DialogHeader>
             <CallLinkCard
               url="https://call.example.com/video/k3Fq9xLm2Pa"
-              host="Você"
-              hostAvatar={<ContactAvatar name="Você" />}
+              host="Me"
+              hostAvatar={<ContactAvatar name="Me" />}
             />
             <label className="flex cursor-pointer items-center justify-between gap-4 py-1">
               <span className="text-base">Require approval to join</span>
@@ -681,40 +765,6 @@ export function CallsApp() {
                 Join call
               </Button>
             </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Call a number (dialer pad loads on demand in the web client; rebuilt) */}
-        <Dialog open={dialer !== null} onOpenChange={(o) => !o && setDialer(null)}>
-          <DialogContent className="sm:max-w-[360px]">
-            <DialogHeader>
-              <DialogTitle>Call a number</DialogTitle>
-            </DialogHeader>
-            <Dialpad value={dialer ?? ""} onValueChange={setDialer} />
-            {dialer && dialer.replace(/\D/g, "").length >= 6 && (
-              /* WAWebDialerUnknownContactWithCallButtons: unknown number + call buttons */
-              <div className="flex items-center gap-3 rounded-xl bg-wa-wash px-3 py-2">
-                <Avatar><AvatarFallback color="gray"><Users className="size-5" /></AvatarFallback></Avatar>
-                <span className="min-w-0 flex-1 truncate text-base tabular-nums">{dialer}</span>
-              </div>
-            )}
-            <div className="flex justify-center gap-6 pt-2">
-              {(["voice", "video"] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-label={t === "video" ? "Video call" : "Voice call"}
-                  disabled={!dialer || dialer.replace(/\D/g, "").length < 6}
-                  onClick={() => {
-                    start({ id: `dial-${dialer}`, name: dialer!, direction: "outgoing", type: t, time: "" })
-                    setDialer(null)
-                  }}
-                  className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:cursor-default disabled:opacity-40"
-                >
-                  {t === "video" ? <Video className="size-6" /> : <Phone className="size-6" />}
-                </button>
-              ))}
-            </div>
           </DialogContent>
         </Dialog>
 
