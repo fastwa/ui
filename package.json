@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "registry:build": "node scripts/build-registry.mts",
+    "emoji:build": "node scripts/build-emoji-map.mts",
     "docs:check": "node scripts/docs/check-examples.mjs && node scripts/docs/check-sources.mjs"
   },
   "dependencies": {
