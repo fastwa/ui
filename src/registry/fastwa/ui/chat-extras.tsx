@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Slot } from "radix-ui"
 import {
   IcClose,
   IcContentCopy,
@@ -372,12 +373,14 @@ function MultiSelectBar({
 function MultiSelectBarAction({
   className,
   label,
+  asChild = false,
   ...props
-}: React.ComponentProps<"button"> & { label: string }) {
+}: React.ComponentProps<"button"> & { label: string; asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
+    <Comp
       data-slot="multi-select-bar-action"
-      type="button"
+      type={asChild ? undefined : "button"}
       aria-label={label}
       title={label}
       className={cn(
@@ -453,11 +456,14 @@ function PinnedMessagesBanner({
  */
 function MessageMenuTrigger({
   className,
+  asChild = false,
+  children,
   ...props
-}: React.ComponentProps<"button">) {
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       aria-label="Open message options"
       data-slot="message-menu-trigger"
       className={cn(
@@ -467,8 +473,9 @@ function MessageMenuTrigger({
       )}
       {...props}
     >
-      <IcExpandMore className="size-5" />
-    </button>
+      <Slot.Slottable>{children}</Slot.Slottable>
+      {(asChild || !children) && <IcExpandMore className="size-5" />}
+    </Comp>
   )
 }
 

@@ -32,6 +32,8 @@ const dialKey =
  * "Call a number" side panel: back header,
  * outlined number field, a hint that `children` replace once there is
  * something to call (usually a `DialpadMatch`), and the keypad.
+ *
+ * To arrange it yourself, use `DialpadInput` and `DialpadKeypad` with the same value.
  */
 function Dialpad({
   className,
@@ -55,15 +57,10 @@ function Dialpad({
     <SidePanel data-slot="dialpad" className={className} {...props}>
       <SidePanelHeader title={title} variant="back" onClose={onBack} />
       <SidePanelBody className="flex flex-col gap-4 px-5 pb-4">
-        <input
-          aria-label={placeholder}
+        <DialpadInput
           placeholder={placeholder}
-          inputMode="tel"
           value={value}
-          onChange={(e) =>
-            onValueChange(e.target.value.replace(/[^0-9+*#\s()-]/g, ""))
-          }
-          className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm tabular-nums outline-none placeholder:text-muted-foreground focus:border-primary"
+          onValueChange={onValueChange}
         />
         <div
           data-slot="dialpad-hint"
@@ -77,6 +74,38 @@ function Dialpad({
         />
       </SidePanelBody>
     </SidePanel>
+  )
+}
+
+/** Number field. Keeps digits, +, *, # and the marks used to group them. */
+function DialpadInput({
+  className,
+  placeholder = "Phone number",
+  value,
+  onValueChange,
+  onChange,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue"> & {
+  value: string
+  onValueChange: (value: string) => void
+}) {
+  return (
+    <input
+      data-slot="dialpad-input"
+      aria-label={placeholder}
+      placeholder={placeholder}
+      inputMode="tel"
+      className={cn(
+        "h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm tabular-nums outline-none placeholder:text-muted-foreground focus:border-primary",
+        className
+      )}
+      {...props}
+      value={value}
+      onChange={(e) => {
+        onChange?.(e)
+        onValueChange(e.target.value.replace(/[^0-9+*#\s()-]/g, ""))
+      }}
+    />
   )
 }
 
@@ -189,4 +218,4 @@ function DialpadMatch({
   )
 }
 
-export { Dialpad, DialpadKeypad, DialpadMatch }
+export { Dialpad, DialpadInput, DialpadKeypad, DialpadMatch }

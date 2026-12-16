@@ -25,6 +25,23 @@ const [number, setNumber] = React.useState("")
 </Dialpad>
 ```
 
+### Your own layout
+
+`DialpadInput` and `DialpadKeypad` work on their own, with the same value:
+
+```tsx
+import * as React from "react"
+
+import { DialpadInput, DialpadKeypad } from "@/components/ui/dialpad"
+```
+
+```tsx
+const [number, setNumber] = React.useState("")
+
+<DialpadInput autoFocus value={number} onValueChange={setNumber} />
+<DialpadKeypad onPress={(key) => setNumber(number + key)} onDelete={() => setNumber(number.slice(0, -1))} />
+```
+
 ## Dependencies
 
 <Dependencies name="dialpad" />

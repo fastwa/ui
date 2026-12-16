@@ -23,6 +23,24 @@ const picker = useStickerPicker({ packs: stickerPacks })
 
 `picker.favorites` and `picker.recent` start empty. Pass `favorites` and `recent` to the hook to restore saved ones.
 
+### Your own layout
+
+```tsx
+import { StickerPicker, StickerPickerContent, StickerPickerSearch, StickerPickerTabs, useStickerPicker } from "@/components/ui/sticker-picker"
+```
+
+```tsx
+const picker = useStickerPicker({ packs: stickerPacks })
+
+<StickerPicker state={picker} packs={stickerPacks} onSelect={sendSticker}>
+  <StickerPickerSearch className="m-3 flex-none" />
+  <StickerPickerContent />
+  <StickerPickerTabs />
+</StickerPicker>
+```
+
+`StickerPickerCategories` has the "Love", "Sad"… filters.
+
 ## Dependencies
 
 <Dependencies name="sticker-picker" />

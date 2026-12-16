@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
+import { ToggleGroup as ToggleGroupPrimitive, Slot } from "radix-ui"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -25,11 +25,13 @@ const chipVariants = cva([
 function Chip({
   className,
   selected,
+  asChild = false,
   ...props
-}: React.ComponentProps<"button"> & { selected?: boolean }) {
+}: React.ComponentProps<"button"> & { selected?: boolean; asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="chip"
       aria-pressed={selected}
       className={cn(chipVariants(), className)}

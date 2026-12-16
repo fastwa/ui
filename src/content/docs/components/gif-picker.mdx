@@ -25,6 +25,29 @@ const [query, setQuery] = React.useState("")
 
 `onSearch` gets the trimmed query 300ms after the last change, ready for a request.
 
+### Your own layout
+
+```tsx
+import * as React from "react"
+
+import { GifPicker, GifPickerContent, GifPickerList, GifPickerSearch } from "@/components/ui/gif-picker"
+```
+
+```tsx
+const [query, setQuery] = React.useState("")
+
+<GifPicker gifs={gifs} query={query} onQueryChange={setQuery} onSelect={sendGif}>
+  <GifPickerContent className="pt-3">
+    <GifPickerList empty="Nothing here. Try another word." />
+  </GifPickerContent>
+  <div className="p-3">
+    <GifPickerSearch autoFocus maxLength={50} />
+  </div>
+</GifPicker>
+```
+
+The other parts are `GifPickerHeader`, `GifPickerSuggestions`, `GifPickerItem` and `GifPickerAttribution`.
+
 ## Dependencies
 
 <Dependencies name="gif-picker" />

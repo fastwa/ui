@@ -8,21 +8,22 @@ import { cn } from "@/lib/utils"
 /**
  * Pill search field used on top of the chat list. The search glyph turns into
  * a back arrow while focused, and a clear button shows up once there is text.
+ * `className` goes to the pill, everything else to the input.
  */
 function SearchInput({
   className,
   value,
   onValueChange,
   placeholder = "Search or start a new chat",
+  ref,
+  onChange,
   ...props
-}: Omit<
-  React.ComponentProps<"input">,
-  "type" | "value" | "defaultValue" | "onChange"
-> & {
+}: Omit<React.ComponentProps<"input">, "type" | "value" | "defaultValue"> & {
   value: string
   onValueChange: (value: string) => void
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null)
+  React.useImperativeHandle(ref, () => inputRef.current!, [])
 
   return (
     <div
@@ -44,13 +45,16 @@ function SearchInput({
         <IcArrowBack className="hidden size-5 group-focus-within/search:block" />
       </button>
       <input
-        ref={inputRef}
         type="search"
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
         placeholder={placeholder}
         className="h-full min-w-0 flex-1 bg-transparent pr-2 text-sm text-foreground caret-primary outline-none selection:bg-primary/40 placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         {...props}
+        ref={inputRef}
+        value={value}
+        onChange={(e) => {
+          onChange?.(e)
+          onValueChange(e.target.value)
+        }}
       />
       {value.length > 0 && (
         <button

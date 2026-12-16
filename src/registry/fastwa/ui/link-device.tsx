@@ -217,7 +217,38 @@ function LinkDeviceLink({
 
 type Country = { code: string; name: string; dial: string; flag?: string }
 
-/** Country select + national number, with the client's validation copy. */
+type LinkDevicePhoneContextValue = {
+  id: string
+  countries: Country[]
+  country?: Country
+  code: string
+  onCountryChange: (code: string) => void
+  number: string
+  onNumberChange: (number: string) => void
+  error?: React.ReactNode
+}
+
+const LinkDevicePhoneContext =
+  React.createContext<LinkDevicePhoneContextValue | null>(null)
+
+function useLinkDevicePhone() {
+  const context = React.useContext(LinkDevicePhoneContext)
+  if (!context)
+    throw new Error(
+      "LinkDevice phone fields must be used in a <LinkDevicePhoneNumberEntryScreen>"
+    )
+  return context
+}
+
+const linkDeviceField =
+  "h-12 w-full rounded-xl border border-[#959393] bg-white px-4 text-base text-[#0a0a0a] outline-none focus:border-2 focus:border-[#1daa61] focus:px-[15px]"
+
+/**
+ * Country select + national number, with the client's validation copy.
+ *
+ * Pass `LinkDeviceCountrySelect`, `LinkDevicePhoneInput`,
+ * `LinkDevicePhoneError` and a submit button as children to arrange it yourself.
+ */
 function LinkDevicePhoneNumberEntryScreen({
   className,
   countries,
@@ -230,6 +261,7 @@ function LinkDevicePhoneNumberEntryScreen({
   error,
   loading = false,
   validate = (digits) => digits.length >= 6 && digits.length <= 15,
+  children,
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
   countries: Country[]
@@ -248,74 +280,144 @@ function LinkDevicePhoneNumberEntryScreen({
 }) {
   const country = countries.find((c) => c.code === code) ?? countries[0]
   const id = React.useId()
-  const field =
-    "h-12 w-full rounded-xl border border-[#959393] bg-white px-4 text-base text-[#0a0a0a] outline-none focus:border-2 focus:border-[#1daa61] focus:px-[15px]"
   return (
-    <form
-      noValidate
-      data-slot="link-device-phone-number-entry-screen"
-      className={cn("flex w-full max-w-80 flex-col gap-4", className)}
-      onSubmit={(e) => {
-        e.preventDefault()
-        const digits = number.replace(/\D/g, "")
-        if (!country || !validate(digits, country)) return onInvalidNumber?.()
-        onSubmit({ country, number: digits, e164: `+${country.dial}${digits}` })
+    <LinkDevicePhoneContext
+      value={{
+        id,
+        countries,
+        country,
+        code,
+        onCountryChange,
+        number,
+        onNumberChange,
+        error,
       }}
+    >
+      <form
+        noValidate
+        data-slot="link-device-phone-number-entry-screen"
+        className={cn("flex w-full max-w-80 flex-col gap-4", className)}
+        onSubmit={(e) => {
+          e.preventDefault()
+          const digits = number.replace(/\D/g, "")
+          if (!country || !validate(digits, country)) return onInvalidNumber?.()
+          onSubmit({
+            country,
+            number: digits,
+            e164: `+${country.dial}${digits}`,
+          })
+        }}
+        {...props}
+      >
+        {children ?? (
+          <>
+            <LinkDeviceCountrySelect />
+            <LinkDevicePhoneInput />
+            <LinkDevicePhoneError />
+            <Button
+              type="submit"
+              loading={loading}
+              className="self-center bg-[#1daa61] text-white disabled:bg-black/5 disabled:text-[#bdbdbd]"
+            >
+              Next
+            </Button>
+          </>
+        )}
+      </form>
+    </LinkDevicePhoneContext>
+  )
+}
+
+function LinkDeviceCountrySelect({
+  className,
+  onChange,
+  ...props
+}: Omit<
+  React.ComponentProps<"select">,
+  "value" | "defaultValue" | "children"
+>) {
+  const { countries, code, onCountryChange } = useLinkDevicePhone()
+  return (
+    <select
+      data-slot="link-device-country-select"
+      aria-label="Country"
+      className={cn(linkDeviceField, "cursor-pointer", className)}
+      {...props}
+      value={code}
+      onChange={(e) => {
+        onChange?.(e)
+        onCountryChange(e.target.value)
+      }}
+    >
+      {countries.map((c) => (
+        <option key={c.code} value={c.code}>
+          {c.flag ? `${c.flag} ` : ""}
+          {c.name} (+{c.dial})
+        </option>
+      ))}
+    </select>
+  )
+}
+
+/** National number after the dial code of the country. */
+function LinkDevicePhoneInput({
+  className,
+  style,
+  onChange,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue">) {
+  const { id, country, number, onNumberChange, error } = useLinkDevicePhone()
+  return (
+    <div className="relative">
+      <span
+        aria-hidden
+        className="absolute inset-y-0 start-4 flex items-center text-base text-black/60"
+      >
+        +{country?.dial}
+      </span>
+      <input
+        data-slot="link-device-phone-input"
+        type="tel"
+        autoComplete="tel-national"
+        aria-label="Phone number"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id : undefined}
+        className={cn(linkDeviceField, error && "border-[#ea0038]", className)}
+        style={{
+          paddingInlineStart: `${2.2 + (country?.dial.length ?? 1) * 0.6}rem`,
+          ...style,
+        }}
+        {...props}
+        value={number}
+        onChange={(e) => {
+          onChange?.(e)
+          onNumberChange(e.target.value.replace(/[^\d\s()-]/g, ""))
+        }}
+      />
+    </div>
+  )
+}
+
+/** Shows the form's `error`. */
+function LinkDevicePhoneError({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"p">, "children" | "id">) {
+  const { id, error } = useLinkDevicePhone()
+  if (!error) return null
+  return (
+    <p
+      data-slot="link-device-phone-error"
+      id={id}
+      role="alert"
+      className={cn(
+        "rounded-lg bg-[#fde8eb] px-4 py-3 text-sm text-[#b80531]",
+        className
+      )}
       {...props}
     >
-      <select
-        aria-label="Country"
-        value={code}
-        onChange={(e) => onCountryChange(e.target.value)}
-        className={cn(field, "cursor-pointer")}
-      >
-        {countries.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.flag ? `${c.flag} ` : ""}
-            {c.name} (+{c.dial})
-          </option>
-        ))}
-      </select>
-      <div className="relative">
-        <span
-          aria-hidden
-          className="absolute inset-y-0 start-4 flex items-center text-base text-black/60"
-        >
-          +{country?.dial}
-        </span>
-        <input
-          type="tel"
-          autoComplete="tel-national"
-          aria-label="Phone number"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? id : undefined}
-          value={number}
-          onChange={(e) => {
-            onNumberChange(e.target.value.replace(/[^\d\s()-]/g, ""))
-          }}
-          className={cn(field, error && "border-[#ea0038]")}
-          style={{
-            paddingInlineStart: `${2.2 + (country?.dial.length ?? 1) * 0.6}rem`,
-          }}
-        />
-      </div>
-      {error && (
-        <p
-          id={id}
-          role="alert"
-          className="rounded-lg bg-[#fde8eb] px-4 py-3 text-sm text-[#b80531]"
-        >
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        loading={loading}
-        className="self-center bg-[#1daa61] text-white disabled:bg-black/5 disabled:text-[#bdbdbd]"
-      >
-        Next
-      </Button>
-    </form>
+      {error}
+    </p>
   )
 }
 
@@ -456,4 +558,8 @@ export {
   LinkDevicePhoneNumberCodeCells,
   CodeMatching,
   type Country,
+  useLinkDevicePhone,
+  LinkDeviceCountrySelect,
+  LinkDevicePhoneInput,
+  LinkDevicePhoneError,
 }

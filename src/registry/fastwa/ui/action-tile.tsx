@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -53,23 +54,28 @@ function ActionTile({
   icon,
   label,
   loading = false,
+  asChild = false,
+  children,
   ...props
-}: Omit<React.ComponentProps<"button">, "children"> &
+}: React.ComponentProps<"button"> &
   VariantProps<typeof actionTileVariants> &
   VariantProps<typeof actionTileIconVariants> & {
     icon: React.ReactNode
     label: React.ReactNode
     loading?: boolean
+    asChild?: boolean
   }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="action-tile"
       data-variant={variant}
       aria-busy={loading || undefined}
       className={cn(actionTileVariants({ variant }), className)}
       {...props}
     >
+      <Slot.Slottable>{children}</Slot.Slottable>
       <span
         data-slot="action-tile-icon"
         className={cn(actionTileIconVariants({ variant, tone }))}
@@ -105,7 +111,7 @@ function ActionTile({
       >
         {label}
       </span>
-    </button>
+    </Comp>
   )
 }
 

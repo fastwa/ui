@@ -25,6 +25,7 @@ Same model as shadcn/ui: components render, parents decide.
 - **No internal state.** A component never calls `useState`. Simple state is a controlled pair named like Radix (`value`/`onValueChange`, `open`/`onOpenChange`, `tab`/`onTabChange`). When there is a lot of it, export a `use*` hook next to the component and take its result in one `state` prop: `const picker = useEmojiPicker()` and `<EmojiPicker state={picker} />`. ESLint enforces this.
 - **Layout measurements are not state.** Write styles or `data-*` attributes through a ref and style them with CSS.
 - **Icons** come from `@/registry/fastwa/lib/icons`. An icon that a component uses must also be in `lucide/lib/icons.tsx`, with the same name; the registry build fails without it.
+- **Parts.** Never hide a text field inside a bigger component. Export it as a part that reads the root's context, spreads its props, takes `ref` and calls the caller's handlers before its own. The root renders `children ?? <default layout>`. `npm run docs:check` looks for hidden fields and missing `asChild`.
 - **`asChild`** (Radix `Slot`) on every component whose root is a single button or link, so a router link can take its place. Wrap `children` in `Slot.Slottable` when the component also renders an icon.
 - The parent in a block or demo owns the state. If it belongs to one item of a list, or should start over each time something opens, put the hook in a small component that mounts with it (`blocks/chat-app/pickers.tsx`).
 - Render conditionally with `cond && <X />`, never `cond ? <X /> : null`.

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 import {
   IcBookmarkFilled,
@@ -391,11 +392,13 @@ function ReactionsBubble({
   className,
   children,
   count,
+  asChild = false,
   ...props
-}: React.ComponentProps<"button"> & { count?: number }) {
+}: React.ComponentProps<"button"> & { count?: number; asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="reactions-bubble"
       className={cn(
         "absolute -bottom-[22px] left-2 flex h-[26px] cursor-pointer items-center gap-0.5 rounded-full bg-wa-bubble-incoming px-1.5 text-sm shadow-[0_1px_3px_rgba(11,20,26,0.16)] ring-2 ring-wa-chat-wallpaper in-data-[direction=outgoing]:right-2 in-data-[direction=outgoing]:left-auto",
@@ -406,12 +409,12 @@ function ReactionsBubble({
       {typeof children === "string" ? (
         <EmojiText size={16}>{children}</EmojiText>
       ) : (
-        children
+        <Slot.Slottable>{children}</Slot.Slottable>
       )}
       {count != null && count > 1 && (
         <span className="ml-0.5 text-xs text-muted-foreground">{count}</span>
       )}
-    </button>
+    </Comp>
   )
 }
 

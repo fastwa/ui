@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Slot } from "radix-ui"
 import { MicOff, MonitorUp, VideoOff } from "lucide-react"
 import {
   IcCall,
@@ -487,14 +488,18 @@ function CallLinkItem({
   className,
   title = "Create call link",
   description = "Share a link for your call",
+  asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"button"> & {
   title?: React.ReactNode
   description?: React.ReactNode
+  asChild?: boolean
 }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="call-link-item"
       className={cn(
         "mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left transition-colors hover:bg-wa-highlight",
@@ -502,6 +507,7 @@ function CallLinkItem({
       )}
       {...props}
     >
+      <Slot.Slottable>{children}</Slot.Slottable>
       <span className="flex size-[49px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <IcLink className="size-6 -rotate-45" />
       </span>
@@ -511,7 +517,7 @@ function CallLinkItem({
           {description}
         </span>
       </span>
-    </button>
+    </Comp>
   )
 }
 
@@ -679,15 +685,18 @@ function CallControlButton({
   label,
   active = false,
   variant = "default",
+  asChild = false,
   ...props
 }: React.ComponentProps<"button"> & {
   label: string
   active?: boolean
   variant?: "default" | "end" | "accept"
+  asChild?: boolean
 }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       aria-label={label}
       aria-pressed={variant === "default" ? active : undefined}
       title={label}

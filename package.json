@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "registry:build": "node scripts/build-registry.mts",
     "emoji:build": "node scripts/build-emoji-map.mts",
-    "docs:check": "node scripts/docs/check-examples.mjs && node scripts/docs/check-sources.mjs"
+    "docs:check": "node scripts/docs/check-examples.mjs && node scripts/docs/check-sources.mjs && node scripts/docs/check-components.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

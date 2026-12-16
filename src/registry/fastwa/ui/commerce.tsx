@@ -386,7 +386,33 @@ function OrderSummary({
   )
 }
 
-/** "Update order status" form. */
+type OrderStatusContextValue = {
+  current?: string
+  status: string
+  onStatusChange: (status: string) => void
+  note: string
+  onNoteChange: (note: string) => void
+  statuses: string[]
+}
+
+const OrderStatusContext = React.createContext<OrderStatusContextValue | null>(
+  null
+)
+
+function useOrderStatus() {
+  const context = React.useContext(OrderStatusContext)
+  if (!context)
+    throw new Error(
+      "OrderStatus parts must be used in an <OrderStatusUpdateDrawer>"
+    )
+  return context
+}
+
+/**
+ * "Update order status" form.
+ *
+ * Pass the parts as children to arrange it yourself.
+ */
 function OrderStatusUpdateDrawer({
   className,
   current,
@@ -403,6 +429,7 @@ function OrderStatusUpdateDrawer({
     "Canceled",
   ],
   onSubmit,
+  children,
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
   /** Status the order has now. */
@@ -415,55 +442,102 @@ function OrderStatusUpdateDrawer({
   statuses?: string[]
   onSubmit: (update: { status: string; note: string }) => void
 }) {
+  return (
+    <OrderStatusContext
+      value={{ current, status, onStatusChange, note, onNoteChange, statuses }}
+    >
+      <form
+        data-slot="order-status-update-drawer"
+        className={cn("flex flex-col gap-4", className)}
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit({ status, note })
+        }}
+        {...props}
+      >
+        {children ?? (
+          <>
+            <OrderStatusOptions />
+            <label className="flex flex-col gap-2 border-t pt-4 text-sm">
+              Note
+              <OrderStatusNote />
+            </label>
+            {status === current && !note && (
+              <p role="status" className="text-sm text-muted-foreground">
+                This order is already marked as {current}.
+              </p>
+            )}
+            <OrderStatusSubmit className="self-end" />
+          </>
+        )}
+      </form>
+    </OrderStatusContext>
+  )
+}
+
+function OrderStatusOptions(
+  props: Omit<React.ComponentProps<typeof RadioGroup>, "value" | "children">
+) {
+  const { status, onStatusChange, statuses } = useOrderStatus()
   const id = React.useId()
   return (
-    <form
-      data-slot="order-status-update-drawer"
-      className={cn("flex flex-col gap-4", className)}
-      onSubmit={(e) => {
-        e.preventDefault()
-        onSubmit({ status, note })
-      }}
+    <RadioGroup
+      aria-label="Order status"
       {...props}
+      value={status}
+      onValueChange={(next) => {
+        props.onValueChange?.(next)
+        onStatusChange(next)
+      }}
     >
-      <RadioGroup
-        value={status}
-        onValueChange={onStatusChange}
-        aria-label="Order status"
-      >
-        {statuses.map((s) => (
-          <label
-            key={s}
-            htmlFor={`${id}-${s}`}
-            className="flex cursor-pointer items-center gap-4 text-base"
-          >
-            <RadioGroupItem id={`${id}-${s}`} value={s} />
-            {s}
-          </label>
-        ))}
-      </RadioGroup>
-      <label className="flex flex-col gap-2 border-t pt-4 text-sm">
-        Note
-        <textarea
-          value={note}
-          onChange={(e) => onNoteChange(e.target.value)}
-          rows={3}
-          className="resize-none rounded-xl bg-transparent px-3 py-2.5 caret-primary ring-1 ring-wa-outline outline-none ring-inset focus:ring-2 focus:ring-ring"
-        />
-      </label>
-      {status === current && !note && (
-        <p role="status" className="text-sm text-muted-foreground">
-          This order is already marked as {current}.
-        </p>
+      {statuses.map((s) => (
+        <label
+          key={s}
+          htmlFor={`${id}-${s}`}
+          className="flex cursor-pointer items-center gap-4 text-base"
+        >
+          <RadioGroupItem id={`${id}-${s}`} value={s} />
+          {s}
+        </label>
+      ))}
+    </RadioGroup>
+  )
+}
+
+function OrderStatusNote({
+  className,
+  onChange,
+  ...props
+}: Omit<React.ComponentProps<"textarea">, "value" | "defaultValue">) {
+  const { note, onNoteChange } = useOrderStatus()
+  return (
+    <textarea
+      data-slot="order-status-note"
+      rows={3}
+      className={cn(
+        "resize-none rounded-xl bg-transparent px-3 py-2.5 caret-primary ring-1 ring-wa-outline outline-none ring-inset focus:ring-2 focus:ring-ring",
+        className
       )}
-      <Button
-        type="submit"
-        disabled={status === current && !note}
-        className="self-end"
-      >
-        Send update
-      </Button>
-    </form>
+      {...props}
+      value={note}
+      onChange={(e) => {
+        onChange?.(e)
+        onNoteChange(e.target.value)
+      }}
+    />
+  )
+}
+
+/** Disabled while there is nothing to update. */
+function OrderStatusSubmit({
+  children = "Send update",
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { status, current, note } = useOrderStatus()
+  return (
+    <Button type="submit" disabled={status === current && !note} {...props}>
+      {children}
+    </Button>
   )
 }
 
@@ -477,4 +551,8 @@ export {
   OrderStatusUpdateDrawer,
   PaymentStatus,
   type PaymentStatusValue,
+  useOrderStatus,
+  OrderStatusOptions,
+  OrderStatusNote,
+  OrderStatusSubmit,
 }

@@ -24,6 +24,40 @@ const [poll, setPoll] = React.useState(EMPTY_POLL)
 <PollComposer open={open} onOpenChange={setOpen} value={poll} onValueChange={setPoll} onSubmit={sendPoll} />
 ```
 
+### Your own layout
+
+```tsx
+import * as React from "react"
+
+import { DialogFooter, DialogTitle } from "@/components/ui/dialog"
+import {
+  EMPTY_POLL,
+  PollComposer,
+  PollComposerFields,
+  PollComposerOptions,
+  PollComposerQuestion,
+  PollComposerSubmit,
+} from "@/components/ui/poll-composer"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+const [poll, setPoll] = React.useState(EMPTY_POLL)
+
+<PollComposer open={open} onOpenChange={setOpen} value={poll} onValueChange={setPoll} onSubmit={sendPoll}>
+  <DialogTitle>Ask the team</DialogTitle>
+  <PollComposerFields>
+    <PollComposerQuestion placeholder="What do you want to know?" maxLength={100} />
+    <PollComposerOptions />
+  </PollComposerFields>
+  <DialogFooter>
+    <PollComposerSubmit>Ask</PollComposerSubmit>
+  </DialogFooter>
+</PollComposer>
+```
+
+`PollComposerOption` is the row of one option, by `index`, and `PollComposerMultiple` the "Allow multiple answers" switch.
+
 ## Dependencies
 
 <Dependencies name="poll-composer" />

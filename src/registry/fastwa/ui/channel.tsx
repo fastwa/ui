@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Slot } from "radix-ui"
 import {
   IcFastForward,
   IcShare,
@@ -34,6 +35,8 @@ function ChannelListItem({
   preview,
   time,
   unread,
+  asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"button"> & {
   avatar: React.ReactNode
@@ -42,10 +45,12 @@ function ChannelListItem({
   preview?: React.ReactNode
   time?: React.ReactNode
   unread?: number
+  asChild?: boolean
 }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="channel-list-item"
       className={cn(
         "mx-3 flex h-[72px] w-[calc(100%-1.5rem)] cursor-pointer items-center gap-3 rounded-xl px-3 text-left transition-colors hover:bg-wa-highlight",
@@ -53,6 +58,7 @@ function ChannelListItem({
       )}
       {...props}
     >
+      <Slot.Slottable>{children}</Slot.Slottable>
       <span className="shrink-0">{avatar}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
@@ -78,7 +84,7 @@ function ChannelListItem({
           )}
         </span>
       </span>
-    </button>
+    </Comp>
   )
 }
 

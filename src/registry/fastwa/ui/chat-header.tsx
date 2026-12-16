@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
@@ -18,11 +19,13 @@ function ChatHeader({ className, ...props }: React.ComponentProps<"header">) {
 
 function ChatHeaderInfo({
   className,
+  asChild = false,
   ...props
-}: React.ComponentProps<"button">) {
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       data-slot="chat-header-info"
       className={cn(
         "flex min-w-0 flex-1 cursor-pointer flex-col items-start justify-center text-left outline-none",

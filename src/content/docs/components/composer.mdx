@@ -42,6 +42,45 @@ const [text, setText] = React.useState("")
 <Composer value={text} onValueChange={setText} onSend={send} above={<ReplyPreview author="Ana" onClose={cancelReply}>See you at 3pm</ReplyPreview>} />
 ```
 
+### Your own layout
+
+Pass the parts as children to choose what is in the pill, and in which order. Each part takes the props of its element, so the field has `ref`, `autoFocus`, `onKeyDown` and the rest:
+
+```tsx
+import * as React from "react"
+
+import { Composer, ComposerAttach, ComposerContent, ComposerInput, ComposerSend } from "@/components/ui/composer"
+```
+
+```tsx
+const [text, setText] = React.useState("")
+
+<Composer value={text} onValueChange={setText} onSend={send}>
+  <ComposerContent>
+    <ComposerInput
+      autoFocus
+      placeholder="Write to support"
+      className="max-h-60"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setText("")
+      }}
+    />
+    <ComposerAttach onClick={openFiles} />
+    <ComposerSend />
+  </ComposerContent>
+</Composer>
+```
+
+Your handlers run first. Call `preventDefault()` on Enter to keep it from sending.
+
+| Part | What it is |
+| --- | --- |
+| `ComposerContent` | The pill |
+| `ComposerInput` | The text field. It grows up to its `max-height` |
+| `ComposerAttach`, `ComposerEmoji`, `ComposerVoice`, `ComposerSchedule` | Round buttons with their icon and label |
+| `ComposerSend` | Green submit button |
+| `ComposerCount` | "Characters remaining", near `maxLength` |
+
 ## Dependencies
 
 <Dependencies name="composer" />

@@ -253,46 +253,22 @@ function useEmojiPicker({
   }
 }
 
-/**
- * Emoji picker: category tabs that scroll to their section, search, recents
- * and 44px cells in the web client's order. Hold or right click an emoji to
- * choose its skin tone; the choice is remembered for that emoji.
- * Renders sprite sheets inside an `EmojiSpriteProvider`, native glyphs otherwise.
- */
-function EmojiPicker({
-  className,
-  onSelect,
+/** What the parts of an EmojiPicker share. */
+function useEmojiPickerParts({
   state,
-  columns,
-  searchPlaceholder,
-  showSearch = true,
-  imageUrl,
-  ...props
-}: Omit<React.ComponentProps<"div">, "onSelect"> & {
-  /** From `useEmojiPicker()`. */
+  onSelect,
+}: {
   state: ReturnType<typeof useEmojiPicker>
   onSelect?: (emoji: string, data: EmojiData) => void
-  /** Fixed column count. Defaults to as many 44px cells as fit. */
-  columns?: number
-  searchPlaceholder?: string
-  showSearch?: boolean
-  /**
-   * Render emoji as images (e.g. Twemoji / Noto sprites) instead of the
-   * OS font. Receives the hexcode of the emoji (with skin tone applied).
-   */
-  imageUrl?: (hexcode: string) => string
 }) {
-  const sprites = useEmojiSprite()?.data != null
   const {
     emojis,
-    error,
     query,
     setQuery,
     category: scrolledCat,
     setCategory: setActiveCat,
     recent,
     tones,
-    picking,
     setPicking,
   } = state
   const reaction = state.variant === "reaction"
@@ -342,6 +318,231 @@ function EmojiPicker({
     state.addRecent(e.hexcode)
     onSelect?.(glyph.unicode, e)
   }
+
+  const jump = (id: string) => {
+    setQuery("")
+    setPicking(null)
+    const root = scrollRef.current
+    const el = sectionRefs.current[id]
+    if (root && el) root.scrollTo({ top: el.offsetTop, behavior: "smooth" })
+    setActiveCat(id)
+    // Ignore scroll-spy while the smooth scroll runs.
+    if (jumping.current != null) window.clearTimeout(jumping.current)
+    jumping.current = window.setTimeout(() => {
+      jumping.current = null
+    }, 600)
+  }
+
+  return {
+    ...state,
+    reaction,
+    scrollRef,
+    sectionRefs,
+    jumping,
+    sections,
+    tabs,
+    activeCat,
+    activeIndex,
+    results,
+    glyphOf,
+    pick,
+    jump,
+  }
+}
+
+const EmojiPickerContext = React.createContext<ReturnType<
+  typeof useEmojiPickerParts
+> | null>(null)
+
+function useEmojiPickerContext() {
+  const context = React.useContext(EmojiPickerContext)
+  if (!context)
+    throw new Error("EmojiPicker parts must be used in an <EmojiPicker>")
+  return context
+}
+
+/**
+ * Emoji picker: category tabs that scroll to their section, search, recents
+ * and 44px cells in the web client's order. Hold or right click an emoji to
+ * choose its skin tone; the choice is remembered for that emoji.
+ * Renders sprite sheets inside an `EmojiSpriteProvider`, native glyphs otherwise.
+ *
+ * Pass the parts as children to arrange it yourself.
+ */
+function EmojiPicker({
+  className,
+  onSelect,
+  state,
+  columns,
+  searchPlaceholder,
+  showSearch = true,
+  imageUrl,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"div">, "onSelect"> & {
+  /** From `useEmojiPicker()`. */
+  state: ReturnType<typeof useEmojiPicker>
+  onSelect?: (emoji: string, data: EmojiData) => void
+  /** Fixed column count. Defaults to as many 44px cells as fit. */
+  columns?: number
+  searchPlaceholder?: string
+  showSearch?: boolean
+  /**
+   * Render emoji as images (e.g. Twemoji / Noto sprites) instead of the
+   * OS font. Receives the hexcode of the emoji (with skin tone applied).
+   */
+  imageUrl?: (hexcode: string) => string
+}) {
+  const parts = useEmojiPickerParts({ state, onSelect })
+  return (
+    <EmojiPickerContext value={parts}>
+      <div
+        data-slot="emoji-picker"
+        className={cn(
+          "flex h-[360px] w-full min-w-0 flex-col bg-popover text-foreground in-data-[variant=tray]:bg-wa-tray",
+          className
+        )}
+        {...props}
+      >
+        {children ?? (
+          <>
+            <EmojiPickerTabs />
+            {showSearch && (
+              <EmojiPickerSearch placeholder={searchPlaceholder} />
+            )}
+            <EmojiPickerContent columns={columns} imageUrl={imageUrl} />
+          </>
+        )}
+      </div>
+    </EmojiPickerContext>
+  )
+}
+
+/** Category tabs. They scroll the content to their section. */
+function EmojiPickerTabs({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children">) {
+  const { tabs, activeCat, activeIndex, reaction, jump } =
+    useEmojiPickerContext()
+  return (
+    <div
+      role="tablist"
+      data-slot="emoji-picker-tabs"
+      className={cn("relative flex h-11 shrink-0 items-center", className)}
+      {...props}
+    >
+      {tabs.map((c) => {
+        const Icon = c.icon
+        const active = activeCat === c.id
+        const label =
+          c.id === "recent" && reaction ? "Recent reactions" : c.label
+        return (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-label={label}
+            title={label}
+            onClick={() => jump(c.id)}
+            className={cn(
+              "flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              active && "text-foreground"
+            )}
+          >
+            <Icon className="size-5" />
+          </button>
+        )
+      })}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 transition-transform duration-300 ease-[cubic-bezier(.1,.82,.25,1)]"
+        style={{
+          width: `${100 / tabs.length}%`,
+          transform: `translateX(${activeIndex * 100}%)`,
+        }}
+      >
+        <div className="mx-auto h-1 w-[65%] max-w-6 rounded-full bg-primary" />
+      </div>
+    </div>
+  )
+}
+
+/** Search field. `className` goes to the pill, everything else to the input. */
+function EmojiPickerSearch({
+  className,
+  onChange,
+  placeholder,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue">) {
+  const { query, setQuery, setPicking, reaction } = useEmojiPickerContext()
+  const label = placeholder ?? (reaction ? "Search reaction" : "Search emoji")
+  return (
+    <div className="shrink-0 px-4 py-2">
+      <div
+        data-slot="emoji-picker-search"
+        className={cn(
+          "flex h-10 items-center rounded-full bg-wa-highlight pr-2 pl-4 ring-primary focus-within:bg-background focus-within:ring-2",
+          className
+        )}
+      >
+        <IcSearch className="mr-3 size-5 shrink-0 text-muted-foreground" />
+        <input
+          placeholder={label}
+          aria-label={label}
+          className="min-w-0 flex-1 bg-transparent text-sm caret-primary outline-none placeholder:text-muted-foreground"
+          {...props}
+          value={query}
+          onChange={(e) => {
+            onChange?.(e)
+            setQuery(e.target.value)
+            setPicking(null)
+          }}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear"
+            onClick={() => setQuery("")}
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
+          >
+            <IcClose className="size-5" />
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Sections, search results and the skin tone popup, in the part that scrolls. */
+function EmojiPickerContent({
+  className,
+  columns,
+  imageUrl,
+  ...props
+}: Omit<React.ComponentProps<"div">, "children" | "ref"> & {
+  /** Fixed column count. Defaults to as many 44px cells as fit. */
+  columns?: number
+  /** Same as in `EmojiPicker`. */
+  imageUrl?: (hexcode: string) => string
+}) {
+  const sprites = useEmojiSprite()?.data != null
+  const {
+    emojis,
+    error,
+    picking,
+    setPicking,
+    setCategory: setActiveCat,
+    setTone,
+    scrollRef,
+    sectionRefs,
+    jumping,
+    sections,
+    results,
+    glyphOf,
+    pick,
+  } = useEmojiPickerContext()
 
   const holdTimer = React.useRef<number | undefined>(undefined)
   /** The click that ends a hold must not insert the emoji. */
@@ -415,7 +616,7 @@ function EmojiPicker({
 
   const chooseTone = (glyph: EmojiGlyph) => {
     if (!picking) return
-    state.setTone(picking.emoji.hexcode, glyph.hexcode)
+    setTone(picking.emoji.hexcode, glyph.hexcode)
     pick(picking.emoji, glyph)
     setPicking(null)
     picking.anchor.focus({ preventScroll: true })
@@ -432,20 +633,6 @@ function EmojiPicker({
       if (el && el.offsetTop <= top) current = s.id
     }
     if (current) setActiveCat(current)
-  }
-
-  const jump = (id: string) => {
-    setQuery("")
-    setPicking(null)
-    const root = scrollRef.current
-    const el = sectionRefs.current[id]
-    if (root && el) root.scrollTo({ top: el.offsetTop, behavior: "smooth" })
-    setActiveCat(id)
-    // Ignore scroll-spy while the smooth scroll runs.
-    if (jumping.current != null) window.clearTimeout(jumping.current)
-    jumping.current = window.setTimeout(() => {
-      jumping.current = null
-    }, 600)
   }
 
   const draw = (glyph: EmojiGlyph) =>
@@ -516,167 +703,92 @@ function EmojiPicker({
 
   return (
     <div
-      data-slot="emoji-picker"
+      ref={scrollRef}
+      data-slot="emoji-picker-content"
       className={cn(
-        "flex h-[360px] w-full min-w-0 flex-col bg-popover text-foreground in-data-[variant=tray]:bg-wa-tray",
+        "relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
         className
       )}
       {...props}
+      onScroll={(e) => {
+        props.onScroll?.(e)
+        onScroll()
+      }}
     >
-      {/* Category tabs */}
-      <div role="tablist" className="relative flex h-11 shrink-0 items-center">
-        {tabs.map((c) => {
-          const Icon = c.icon
-          const active = activeCat === c.id
-          const label =
-            c.id === "recent" && reaction ? "Recent reactions" : c.label
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={label}
-              title={label}
-              onClick={() => jump(c.id)}
-              className={cn(
-                "flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                active && "text-foreground"
-              )}
-            >
-              <Icon className="size-5" />
-            </button>
-          )
-        })}
+      {picking && (
         <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 transition-transform duration-300 ease-[cubic-bezier(.1,.82,.25,1)]"
+          ref={tonePopup}
+          data-slot="emoji-tones"
+          role="listbox"
+          aria-label="Skin tones"
           style={{
-            width: `${100 / tabs.length}%`,
-            transform: `translateX(${activeIndex * 100}%)`,
+            top: picking.top,
+            left: picking.left,
+            gridTemplateColumns: `repeat(${picking.options.length > 6 ? 5 : picking.options.length}, 40px)`,
           }}
+          className="absolute z-10 grid rounded-xl bg-popover p-1 shadow-wa-menu duration-150 animate-in fade-in-0 zoom-in-95"
         >
-          <div className="mx-auto h-1 w-[65%] max-w-6 rounded-full bg-primary" />
-        </div>
-      </div>
-
-      {showSearch && (
-        <div className="shrink-0 px-4 py-2">
-          <div className="flex h-10 items-center rounded-full bg-wa-highlight pr-2 pl-4 ring-primary focus-within:bg-background focus-within:ring-2">
-            <IcSearch className="mr-3 size-5 shrink-0 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setPicking(null)
-              }}
-              placeholder={
-                searchPlaceholder ??
-                (reaction ? "Search reaction" : "Search emoji")
-              }
-              aria-label={
-                searchPlaceholder ??
-                (reaction ? "Search reaction" : "Search emoji")
-              }
-              className="min-w-0 flex-1 bg-transparent text-sm caret-primary outline-none placeholder:text-muted-foreground"
-            />
-            {query && (
+          {picking.options.map((glyph, i) => {
+            const current = glyphOf(picking.emoji).hexcode
+            const selected = picking.options.some((o) => o.hexcode === current)
+              ? glyph.hexcode === current
+              : i === 0
+            return (
               <button
+                key={glyph.hexcode}
                 type="button"
-                aria-label="Clear"
-                onClick={() => setQuery("")}
-                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
+                role="option"
+                aria-selected={selected}
+                aria-label={glyph.label}
+                onClick={() => chooseTone(glyph)}
+                onContextMenu={(ev) => ev.preventDefault()}
+                className="flex size-10 cursor-pointer items-center justify-center rounded-lg text-[28px] leading-none outline-none select-none hover:bg-wa-highlight focus-visible:bg-wa-highlight"
+                style={EMOJI_FONT}
               >
-                <IcClose className="size-5" />
+                {draw(glyph)}
               </button>
-            )}
-          </div>
+            )
+          })}
         </div>
       )}
-
-      {/* Grid */}
-      <div
-        ref={scrollRef}
-        onScroll={onScroll}
-        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
-      >
-        {picking && (
-          <div
-            ref={tonePopup}
-            data-slot="emoji-tones"
-            role="listbox"
-            aria-label="Skin tones"
-            style={{
-              top: picking.top,
-              left: picking.left,
-              gridTemplateColumns: `repeat(${picking.options.length > 6 ? 5 : picking.options.length}, 40px)`,
-            }}
-            className="absolute z-10 grid rounded-xl bg-popover p-1 shadow-wa-menu duration-150 animate-in fade-in-0 zoom-in-95"
-          >
-            {picking.options.map((glyph, i) => {
-              const current = glyphOf(picking.emoji).hexcode
-              const selected = picking.options.some(
-                (o) => o.hexcode === current
-              )
-                ? glyph.hexcode === current
-                : i === 0
-              return (
-                <button
-                  key={glyph.hexcode}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  aria-label={glyph.label}
-                  onClick={() => chooseTone(glyph)}
-                  onContextMenu={(ev) => ev.preventDefault()}
-                  className="flex size-10 cursor-pointer items-center justify-center rounded-lg text-[28px] leading-none outline-none select-none hover:bg-wa-highlight focus-visible:bg-wa-highlight"
-                  style={EMOJI_FONT}
-                >
-                  {draw(glyph)}
-                </button>
-              )
-            })}
-          </div>
-        )}
-        {!emojis && !error && (
-          <div className="grid grid-cols-[repeat(auto-fill,44px)] justify-between px-3 pt-2">
-            {Array.from({ length: 45 }, (_, i) => (
-              <div
-                key={i}
-                className="m-1.5 size-8 animate-pulse rounded-full bg-wa-badge-muted"
-              />
-            ))}
-          </div>
-        )}
-        {error && (
+      {!emojis && !error && (
+        <div className="grid grid-cols-[repeat(auto-fill,44px)] justify-between px-3 pt-2">
+          {Array.from({ length: 45 }, (_, i) => (
+            <div
+              key={i}
+              className="m-1.5 size-8 animate-pulse rounded-full bg-wa-badge-muted"
+            />
+          ))}
+        </div>
+      )}
+      {error && (
+        <p className="p-6 text-center text-sm text-muted-foreground">
+          Couldn&apos;t load emoji.
+        </p>
+      )}
+      {results &&
+        (results.length ? (
+          <>
+            <SectionTitle>Search results</SectionTitle>
+            {grid(results)}
+          </>
+        ) : (
           <p className="p-6 text-center text-sm text-muted-foreground">
-            Couldn&apos;t load emoji.
+            No emoji found
           </p>
-        )}
-        {results &&
-          (results.length ? (
-            <>
-              <SectionTitle>Search results</SectionTitle>
-              {grid(results)}
-            </>
-          ) : (
-            <p className="p-6 text-center text-sm text-muted-foreground">
-              No emoji found
-            </p>
-          ))}
-        {!results &&
-          sections.map((s) => (
-            <section
-              key={s.id}
-              ref={(el) => {
-                sectionRefs.current[s.id] = el
-              }}
-            >
-              <SectionTitle>{s.label}</SectionTitle>
-              {grid(s.items)}
-            </section>
-          ))}
-      </div>
+        ))}
+      {!results &&
+        sections.map((s) => (
+          <section
+            key={s.id}
+            ref={(el) => {
+              sectionRefs.current[s.id] = el
+            }}
+          >
+            <SectionTitle>{s.label}</SectionTitle>
+            {grid(s.items)}
+          </section>
+        ))}
     </div>
   )
 }
@@ -689,4 +801,12 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
-export { EmojiPicker, useEmojiPicker, CATEGORIES as EMOJI_CATEGORIES }
+export {
+  EmojiPicker,
+  EmojiPickerTabs,
+  EmojiPickerSearch,
+  EmojiPickerContent,
+  useEmojiPicker,
+  useEmojiPickerContext,
+  CATEGORIES as EMOJI_CATEGORIES,
+}

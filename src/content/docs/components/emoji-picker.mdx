@@ -39,6 +39,22 @@ const picker = useEmojiPicker({ variant: "reaction" })
 <EmojiPicker state={picker} onSelect={react} />
 ```
 
+### Your own layout
+
+```tsx
+import { EmojiPicker, EmojiPickerContent, EmojiPickerSearch, EmojiPickerTabs, useEmojiPicker } from "@/components/ui/emoji-picker"
+```
+
+```tsx
+const picker = useEmojiPicker()
+
+<EmojiPicker state={picker} onSelect={insert}>
+  <EmojiPickerSearch autoFocus placeholder="Find an emoji" />
+  <EmojiPickerContent columns={8} />
+  <EmojiPickerTabs />
+</EmojiPicker>
+```
+
 ## Dependencies
 
 <Dependencies name="emoji-picker" />

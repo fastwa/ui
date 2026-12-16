@@ -41,6 +41,25 @@ const calendar = useDatePickerCalendar(day)
 <DatePickerCalendar {...calendar} value={day} onValueChange={setDay} />
 ```
 
+### Your own layout
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { DatePicker, DatePickerError, DatePickerField, DatePickerInput, DatePickerTrigger } from "@/components/ui/date-picker"
+```
+
+```tsx
+<DatePicker state={picker}>
+  <DatePickerField>
+    <DatePickerInput id="birthday" required />
+    <DatePickerTrigger>
+      <Button size="sm" variant="ghost">Pick</Button>
+    </DatePickerTrigger>
+  </DatePickerField>
+  <DatePickerError>Use day/month/year</DatePickerError>
+</DatePicker>
+```
+
 ## Dependencies
 
 <Dependencies name="date-picker" />

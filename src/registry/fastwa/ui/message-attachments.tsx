@@ -103,6 +103,8 @@ function MediaLinkPreview({
   description,
   image,
   layout = "compact",
+  asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"a"> & {
   url: string
@@ -111,13 +113,15 @@ function MediaLinkPreview({
   image?: string
   /** "large" puts the image on top (videos, articles with og:image). */
   layout?: "compact" | "large"
+  asChild?: boolean
 }) {
+  const Comp = asChild ? Slot.Root : "a"
   let host = url
   try {
     host = new URL(url).hostname.replace(/^www\./, "")
   } catch {}
   return (
-    <a
+    <Comp
       href={url}
       target="_blank"
       rel="noreferrer noopener"
@@ -129,6 +133,7 @@ function MediaLinkPreview({
       )}
       {...props}
     >
+      <Slot.Slottable>{children}</Slot.Slottable>
       {image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -151,7 +156,7 @@ function MediaLinkPreview({
         )}
         <div className="mt-1 truncate text-xs text-wa-bubble-meta">{host}</div>
       </div>
-    </a>
+    </Comp>
   )
 }
 
@@ -160,13 +165,16 @@ function MessageLink({
   className,
   onOpenRequest,
   onClick,
+  asChild = false,
   ...props
 }: React.ComponentProps<"a"> & {
   /** Intercept the click to confirm first (see LinkSafetyDialog). */
   onOpenRequest?: (href: string) => void
+  asChild?: boolean
 }) {
+  const Comp = asChild ? Slot.Root : "a"
   return (
-    <a
+    <Comp
       data-slot="message-link"
       target="_blank"
       rel="noreferrer noopener"

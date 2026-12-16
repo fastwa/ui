@@ -33,6 +33,27 @@ const [confirming, setConfirming] = React.useState(false)
 />
 ```
 
+### Your own layout
+
+```tsx
+import * as React from "react"
+
+import { ChatSearchContent, ChatSearchDrawer, ChatSearchInput, ChatSearchResults } from "@/components/ui/chat-search-drawer"
+```
+
+```tsx
+const [query, setQuery] = React.useState("")
+
+<ChatSearchDrawer query={query} onQueryChange={setQuery} results={results} onSelect={openMessage}>
+  <ChatSearchInput placeholder="Find in this chat" className="m-3 flex-none" />
+  <ChatSearchContent>
+    <ChatSearchResults empty="Nothing with those words." />
+  </ChatSearchContent>
+</ChatSearchDrawer>
+```
+
+The other parts are `ChatSearchDateButton`, `ChatSearchHint` and `ChatSearchResult`.
+
 ## Dependencies
 
 <Dependencies name="chat-search-drawer" />

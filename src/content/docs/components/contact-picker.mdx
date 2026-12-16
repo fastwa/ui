@@ -25,6 +25,38 @@ const picker = useContactPicker()
 
 For a list where one click chooses someone, pass `multiple={false}` and `onPick`.
 
+### Your own layout
+
+```tsx
+import {
+  ContactPicker,
+  ContactPickerConfirm,
+  ContactPickerContent,
+  ContactPickerItem,
+  ContactPickerSearch,
+  useContactPicker,
+} from "@/components/ui/contact-picker"
+```
+
+```tsx
+const picker = useContactPicker()
+const contacts = [{ id: "1", name: "Ana Ribeiro" }, { id: "2", name: "Pedro Lima" }]
+
+<ContactPicker {...picker} contacts={contacts}>
+  <ContactPickerSearch autoFocus />
+  <ContactPickerContent>
+    {contacts.map((contact) => (
+      <ContactPickerItem key={contact.id} contact={contact}>
+        {contact.name}
+      </ContactPickerItem>
+    ))}
+  </ContactPickerContent>
+  <ContactPickerConfirm onClick={() => addMembers(picker.selected)} />
+</ContactPicker>
+```
+
+The other parts are `ContactPickerSelected`, `ContactPickerTitle`, `ContactPickerList` and `ContactPickerEmpty`. `ContactPhoneNumberFields` splits the same way into `ContactCountrySelect`, `ContactPhoneInput` and `ContactPhoneStatus`.
+
 ## Dependencies
 
 <Dependencies name="contact-picker" />

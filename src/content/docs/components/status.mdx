@@ -42,6 +42,36 @@ const viewer = useStatusViewer()
 <StatusViewer state={viewer} index={index} onIndexChange={setIndex} updates={updates} author="Marina Costa" onEnd={close} onClose={close} />
 ```
 
+### Your own layout
+
+```tsx
+import * as React from "react"
+
+import {
+  StatusViewer,
+  StatusViewerHeader,
+  StatusViewerMedia,
+  StatusViewerProgress,
+  StatusViewerReply,
+  StatusViewerReplyInput,
+  useStatusViewer,
+} from "@/components/ui/status"
+```
+
+```tsx
+const [index, setIndex] = React.useState(0)
+const viewer = useStatusViewer()
+
+<StatusViewer state={viewer} index={index} onIndexChange={setIndex} updates={updates} author="Ana" onReply={sendReply}>
+  <StatusViewerProgress />
+  <StatusViewerMedia />
+  <StatusViewerHeader>Ana</StatusViewerHeader>
+  <StatusViewerReply>
+    <StatusViewerReplyInput placeholder="Reply to Ana" />
+  </StatusViewerReply>
+</StatusViewer>
+```
+
 ## Dependencies
 
 <Dependencies name="status" />

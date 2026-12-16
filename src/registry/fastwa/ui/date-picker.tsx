@@ -160,15 +160,35 @@ function useDatePicker({
   }
 }
 
+type DatePickerContextValue = ReturnType<typeof useDatePicker> & {
+  invalid: boolean
+  min?: Date
+  disablePast?: boolean
+}
+
+const DatePickerContext = React.createContext<DatePickerContextValue | null>(
+  null
+)
+
+function useDatePickerContext() {
+  const context = React.useContext(DatePickerContext)
+  if (!context)
+    throw new Error("DatePicker parts must be used in a <DatePicker>")
+  return context
+}
+
 /**
  * Text field with a calendar popover: typed dates are validated and show "Invalid date".
+ *
+ * Pass the parts as children to arrange it yourself.
  */
 function DatePicker({
   className,
-  state: { value, onValueChange, text, setText, open, setOpen, calendar },
+  state,
   min,
   disablePast,
   label = "Date",
+  children,
   ...props
 }: Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
   /** From `useDatePicker({ value, onValueChange })`. */
@@ -177,61 +197,141 @@ function DatePicker({
   disablePast?: boolean
   label?: string
 }) {
-  const invalid = text !== "" && !parseDate(text)
+  const invalid = state.text !== "" && !parseDate(state.text)
   return (
-    <div
-      data-slot="date-picker"
-      className={cn("flex flex-col gap-1", className)}
-      {...props}
-    >
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <DatePickerContext value={{ ...state, invalid, min, disablePast }}>
       <div
-        className="flex items-center gap-1 border-b-2 border-wa-outline focus-within:border-primary aria-invalid:border-destructive"
-        aria-invalid={invalid || undefined}
+        data-slot="date-picker"
+        className={cn("flex flex-col gap-1", className)}
+        {...props}
       >
-        <input
-          aria-label={label}
-          placeholder="dd/mm/yyyy"
-          value={text}
-          aria-invalid={invalid || undefined}
-          onChange={(e) => {
-            setText(e.target.value)
-            onValueChange(parseDate(e.target.value))
-          }}
-          className="h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none"
-        />
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label="Open calendar"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
-            >
-              <IcCalendarMonth className="size-5" />
-            </button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-auto p-0">
-            <DatePickerCalendar
-              {...calendar}
-              value={value}
-              min={min}
-              disablePast={disablePast}
-              onValueChange={(d) => {
-                setText(formatDate(d))
-                onValueChange(d)
-                setOpen(false)
-              }}
-            />
-          </PopoverContent>
-        </Popover>
+        {children ?? (
+          <>
+            <span className="text-xs text-muted-foreground">{label}</span>
+            <DatePickerField>
+              <DatePickerInput aria-label={label} />
+              <DatePickerTrigger />
+            </DatePickerField>
+            <DatePickerError />
+          </>
+        )}
       </div>
-      {invalid && (
-        <span role="alert" className="text-[13px] text-destructive">
-          Invalid date
-        </span>
-      )}
-    </div>
+    </DatePickerContext>
   )
 }
 
-export { DatePickerCalendar, DatePicker, useDatePickerCalendar, useDatePicker }
+/** The underlined row with the input and the calendar button. */
+function DatePickerField({ className, ...props }: React.ComponentProps<"div">) {
+  const { invalid } = useDatePickerContext()
+  return (
+    <div
+      data-slot="date-picker-field"
+      className={cn(
+        "flex items-center gap-1 border-b-2 border-wa-outline focus-within:border-primary aria-invalid:border-destructive",
+        className
+      )}
+      aria-invalid={invalid || undefined}
+      {...props}
+    />
+  )
+}
+
+function DatePickerInput({
+  className,
+  onChange,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue">) {
+  const { text, setText, onValueChange, invalid } = useDatePickerContext()
+  return (
+    <input
+      data-slot="date-picker-input"
+      placeholder="dd/mm/yyyy"
+      aria-invalid={invalid || undefined}
+      className={cn(
+        "h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none",
+        className
+      )}
+      {...props}
+      value={text}
+      onChange={(e) => {
+        onChange?.(e)
+        setText(e.target.value)
+        onValueChange(parseDate(e.target.value))
+      }}
+    />
+  )
+}
+
+/** Button that opens the calendar. `children` replace it with your own. */
+function DatePickerTrigger({ children }: { children?: React.ReactElement }) {
+  const {
+    open,
+    setOpen,
+    calendar,
+    value,
+    onValueChange,
+    setText,
+    min,
+    disablePast,
+  } = useDatePickerContext()
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {children ?? (
+          <button
+            type="button"
+            aria-label="Open calendar"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
+          >
+            <IcCalendarMonth className="size-5" />
+          </button>
+        )}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-auto p-0">
+        <DatePickerCalendar
+          {...calendar}
+          value={value}
+          min={min}
+          disablePast={disablePast}
+          onValueChange={(d) => {
+            setText(formatDate(d))
+            onValueChange(d)
+            setOpen(false)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+/** Shown while the typed date doesn't exist. */
+function DatePickerError({
+  className,
+  children = "Invalid date",
+  ...props
+}: React.ComponentProps<"span">) {
+  const { invalid } = useDatePickerContext()
+  if (!invalid) return null
+  return (
+    <span
+      data-slot="date-picker-error"
+      role="alert"
+      className={cn("text-[13px] text-destructive", className)}
+      {...props}
+    >
+      {children}
+    </span>
+  )
+}
+
+export {
+  DatePickerCalendar,
+  DatePicker,
+  useDatePickerCalendar,
+  useDatePicker,
+  useDatePickerContext,
+  DatePickerField,
+  DatePickerInput,
+  DatePickerTrigger,
+  DatePickerError,
+}

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Slot } from "radix-ui"
 import { IcAdd, IcMoodAdd } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
@@ -71,11 +72,14 @@ function ReactionPicker({
 /** Small round button that appears next to a hovered bubble. */
 function ReactionTrigger({
   className,
+  asChild = false,
+  children,
   ...props
-}: React.ComponentProps<"button">) {
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <button
-      type="button"
+    <Comp
+      type={asChild ? undefined : "button"}
       aria-label="React"
       data-slot="reaction-trigger"
       className={cn(
@@ -84,8 +88,9 @@ function ReactionTrigger({
       )}
       {...props}
     >
-      <IcMoodAdd className="size-5" />
-    </button>
+      <Slot.Slottable>{children}</Slot.Slottable>
+      {(asChild || !children) && <IcMoodAdd className="size-5" />}
+    </Comp>
   )
 }
 

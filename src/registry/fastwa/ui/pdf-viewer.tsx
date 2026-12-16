@@ -263,21 +263,10 @@ function PdfPager({
       )}
       {...props}
     >
-      {/* The browser holds the text being typed; a new page brings a new field. */}
-      <input
-        key={page}
-        inputMode="numeric"
-        aria-label="Current page"
-        defaultValue={page}
-        onFocus={(e) => e.target.select()}
-        onBlur={(e) => (e.target.value = String(page))}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter") return
-          const n = parseInt(e.currentTarget.value, 10)
-          if (n >= 1 && n <= pageCount) onPageChange(n)
-          e.currentTarget.blur()
-        }}
-        className="size-10 rounded-lg bg-transparent text-center text-sm font-medium ring-1 ring-input outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring"
+      <PdfPageInput
+        page={page}
+        pageCount={pageCount}
+        onPageChange={onPageChange}
       />
       <ToolButton
         label="Go to last page"
@@ -308,6 +297,53 @@ function PdfPager({
         <IcZoomOut />
       </ToolButton>
     </div>
+  )
+}
+
+/** Page number. Enter goes to the typed page; leaving the field brings the current one back. */
+function PdfPageInput({
+  className,
+  page,
+  pageCount,
+  onPageChange,
+  onFocus,
+  onBlur,
+  onKeyDown,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue"> & {
+  page: number
+  pageCount: number
+  onPageChange: (page: number) => void
+}) {
+  return (
+    // The browser holds the text being typed; a new page brings a new field.
+    <input
+      key={page}
+      data-slot="pdf-page-input"
+      inputMode="numeric"
+      aria-label="Current page"
+      defaultValue={page}
+      onFocus={(e) => {
+        onFocus?.(e)
+        e.target.select()
+      }}
+      onBlur={(e) => {
+        onBlur?.(e)
+        e.target.value = String(page)
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e)
+        if (e.defaultPrevented || e.key !== "Enter") return
+        const n = parseInt(e.currentTarget.value, 10)
+        if (n >= 1 && n <= pageCount) onPageChange(n)
+        e.currentTarget.blur()
+      }}
+      className={cn(
+        "size-10 rounded-lg bg-transparent text-center text-sm font-medium ring-1 ring-input outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring",
+        className
+      )}
+      {...props}
+    />
   )
 }
 
@@ -346,23 +382,12 @@ function PdfSearch({
           aria-hidden
           className="size-5 shrink-0 text-muted-foreground"
         />
-        <input
+        <PdfSearchInput
           autoFocus
           value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault()
-              onMove(e.shiftKey ? -1 : 1)
-            } else if (e.key === "Escape") {
-              e.preventDefault()
-              e.stopPropagation()
-              onClose()
-            }
-          }}
-          placeholder="Search text in document"
-          aria-label="Search text in document"
-          className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm caret-primary outline-none placeholder:text-muted-foreground"
+          onValueChange={onQueryChange}
+          onMove={onMove}
+          onClose={onClose}
         />
         <span
           role="status"
@@ -401,6 +426,53 @@ function PdfSearch({
         </Button>
       </div>
     </div>
+  )
+}
+
+/** Text to find: Enter moves on, Shift + Enter goes back, Escape closes. */
+function PdfSearchInput({
+  className,
+  value,
+  onValueChange,
+  onMove,
+  onClose,
+  onChange,
+  onKeyDown,
+  ...props
+}: Omit<React.ComponentProps<"input">, "value" | "defaultValue"> & {
+  value: string
+  onValueChange: (value: string) => void
+  onMove: (direction: 1 | -1) => void
+  onClose: () => void
+}) {
+  return (
+    <input
+      data-slot="pdf-search-input"
+      placeholder="Search text in document"
+      aria-label="Search text in document"
+      className={cn(
+        "h-full min-w-0 flex-1 bg-transparent px-2 text-sm caret-primary outline-none placeholder:text-muted-foreground",
+        className
+      )}
+      {...props}
+      value={value}
+      onChange={(e) => {
+        onChange?.(e)
+        onValueChange(e.target.value)
+      }}
+      onKeyDown={(e) => {
+        onKeyDown?.(e)
+        if (e.defaultPrevented) return
+        if (e.key === "Enter") {
+          e.preventDefault()
+          onMove(e.shiftKey ? -1 : 1)
+        } else if (e.key === "Escape") {
+          e.preventDefault()
+          e.stopPropagation()
+          onClose()
+        }
+      }}
+    />
   )
 }
 
@@ -502,6 +574,8 @@ export {
   usePdfViewer,
   PdfPager,
   PdfSearch,
+  PdfSearchInput,
+  PdfPageInput,
   PdfSelectionMenu,
   type PdfAnnotation,
   type PdfMatch,

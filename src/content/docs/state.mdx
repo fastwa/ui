@@ -57,6 +57,29 @@ function VoiceNote({ duration }: { duration: number }) {
 }
 ```
 
+## Parts
+
+A component with fields or several areas is made of parts, as in shadcn/ui. Without children it shows its usual layout. With children, you choose the parts and their order, and the state you passed to the root reaches all of them:
+
+```tsx
+import * as React from "react"
+
+import { Composer, ComposerContent, ComposerInput, ComposerSend } from "@/components/ui/composer"
+```
+
+```tsx
+const [text, setText] = React.useState("")
+
+<Composer value={text} onValueChange={setText} onSend={send}>
+  <ComposerContent>
+    <ComposerInput autoFocus onKeyDown={onShortcut} />
+    <ComposerSend />
+  </ComposerContent>
+</Composer>
+```
+
+Parts take every prop of their element, `ref` included. Your handlers run before the ones of the component, and `preventDefault()` stops them. In search fields, `className` goes to the pill and everything else to the input.
+
 ## Your own element
 
 Buttons and links take `asChild`, so a router link can take their place and keep the styles:
