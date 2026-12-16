@@ -1,4 +1,4 @@
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
+import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
 
 import {
   Avatar,
@@ -35,9 +35,9 @@ export default function AvatarDemo() {
         <AvatarFallback color="cobalt">ON</AvatarFallback>
         <AvatarIndicator />
       </Avatar>
-      <Avatar size="md" shape="square">
+      <Avatar size="md">
         <AvatarFallback color="green">
-          <IcGroup />
+          <IcGroupFilled />
         </AvatarFallback>
       </Avatar>
     </div>

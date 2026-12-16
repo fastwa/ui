@@ -5,7 +5,7 @@ import { IcAdd } from "@/registry/fastwa/icons/ic-add"
 import { IcCampaignMegaphone } from "@/registry/fastwa/icons/ic-campaign-megaphone"
 import { IcCheck } from "@/registry/fastwa/icons/ic-check"
 import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
+import { IcCommunitiesFilled } from "@/registry/fastwa/icons/ic-communities-filled"
 import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
 import { IcPhotoCamera } from "@/registry/fastwa/icons/ic-photo-camera"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
@@ -254,7 +254,7 @@ export function Sidebar() {
                 <span className="relative">
                   <Avatar size="md" shape="square">
                     <AvatarFallback color="gray">
-                      <IcGroup className="size-6" />
+                      <IcCommunitiesFilled className="size-6" />
                     </AvatarFallback>
                   </Avatar>
                   <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground">

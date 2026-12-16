@@ -1,5 +1,5 @@
 import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
+import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
 import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
 
 import { cn } from "@/lib/utils"
@@ -82,7 +82,7 @@ export function Chats() {
                 <Avatar size="md">
                   <AvatarFallback color={chat.color}>
                     {"group" in chat ? (
-                      <IcGroup />
+                      <IcGroupFilled />
                     ) : (
                       chat.name
                         .split(" ")
