@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   // Files read from disk when an unknown address is looked up in production.
   // Without them in the function it answers 500, not 404.
   outputFileTracingIncludes: {
-    "/*": ["./src/content/docs/**/*.mdx", "./src/app/icon.png"],
+    "/*": [
+      "./src/content/docs/**/*.mdx",
+      "./src/app/icon.png",
+      "./src/assets/fonts/*.ttf",
+    ],
   },
   turbopack: {
     rules: {

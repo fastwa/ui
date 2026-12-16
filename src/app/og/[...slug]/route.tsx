@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises"
+import fs from "node:fs"
 import path from "node:path"
 import { ImageResponse } from "next/og"
 
@@ -16,8 +16,9 @@ export function generateStaticParams() {
   }))
 }
 
+/** Read synchronously: waiting for a file would make Next.js render the images on request instead of in the build. */
 const font = (file: string) =>
-  readFile(
+  fs.readFileSync(
     path.join(/*turbopackIgnore: true*/ process.cwd(), "src/assets/fonts", file)
   )
 
@@ -119,10 +120,6 @@ export async function GET(
   const page = byImage.get(`/og/${(await params).slug.join("/")}`)
   if (!page) return new Response("Not found", { status: 404 })
   const home = page.path === "/"
-  const [geist, geistMono] = await Promise.all([
-    font("Geist-Regular.ttf"),
-    font("GeistMono-Regular.ttf"),
-  ])
 
   return new ImageResponse(
     <div
@@ -218,8 +215,8 @@ export async function GET(
       width: OG.width,
       height: OG.height,
       fonts: [
-        { name: "Geist", data: geist },
-        { name: "Geist Mono", data: geistMono },
+        { name: "Geist", data: font("Geist-Regular.ttf") },
+        { name: "Geist Mono", data: font("GeistMono-Regular.ttf") },
       ],
     }
   )
