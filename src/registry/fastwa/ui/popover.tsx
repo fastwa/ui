@@ -33,14 +33,25 @@ function PopoverClose(
  */
 function Caret({ className, ...props }: React.ComponentProps<"svg">) {
   return (
-    <svg viewBox="0 0 21 8" width={21} height={8} aria-hidden className={className} {...props}>
-      <path fillRule="evenodd" clipRule="evenodd" d="M0 0C4 0 7.819 8 10.5 8C13.1815 8 17.0005 0 21 0H0Z" />
+    <svg
+      viewBox="0 0 21 8"
+      width={21}
+      height={8}
+      aria-hidden
+      className={className}
+      {...props}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M0 0C4 0 7.819 8 10.5 8C13.1815 8 17.0005 0 21 0H0Z"
+      />
     </svg>
   )
 }
 
 /**
- * WAWebPopover: elevated surface, 8px buffer from the target and an
+ * Elevated surface, 8px buffer from the target and an
  * optional caret (the BaseTooltip carat shape).
  */
 function PopoverContent({
@@ -50,7 +61,9 @@ function PopoverContent({
   arrow = false,
   children,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content> & { arrow?: boolean }) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+  arrow?: boolean
+}) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -75,10 +88,4 @@ function PopoverContent({
   )
 }
 
-export {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverAnchor,
-  PopoverClose,
-}
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose }

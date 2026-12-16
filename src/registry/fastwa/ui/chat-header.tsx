@@ -40,7 +40,10 @@ function ChatHeaderTitle({
   return (
     <span
       data-slot="chat-header-title"
-      className={cn("max-w-full truncate text-base leading-[21px] font-medium text-foreground", className)}
+      className={cn(
+        "max-w-full truncate text-base leading-[21px] font-medium text-foreground",
+        className
+      )}
       {...props}
     />
   )
@@ -53,7 +56,10 @@ function ChatHeaderSubtitle({
   return (
     <span
       data-slot="chat-header-subtitle"
-      className={cn("max-w-full truncate text-xs leading-5 text-muted-foreground", className)}
+      className={cn(
+        "max-w-full truncate text-xs leading-5 text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )
@@ -77,7 +83,10 @@ function PanelTitle({ className, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
       data-slot="panel-title"
-      className={cn("flex-1 text-[22px] leading-7 font-bold text-foreground", className)}
+      className={cn(
+        "flex-1 text-[22px] leading-7 font-bold text-foreground",
+        className
+      )}
       {...props}
     />
   )

@@ -71,7 +71,8 @@ function Spinner({
             ? {
                 strokeDasharray: `${circumference} ${circumference}`,
                 strokeDashoffset:
-                  circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference,
+                  circumference -
+                  (Math.min(100, Math.max(0, progress)) / 100) * circumference,
               }
             : { strokeDasharray: "1, 150" }
         }

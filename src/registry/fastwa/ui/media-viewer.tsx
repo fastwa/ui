@@ -2,21 +2,19 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Forward,
-  Smile,
-  Star,
-  X,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  Minimize2,
-  RotateCcw,
-  VolumeX,
-} from "lucide-react"
+import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
+import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcDownload } from "@/registry/fastwa/icons/ic-download"
+import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
+import { IcFullscreen } from "@/registry/fastwa/icons/ic-fullscreen"
+import { IcFullscreenExit } from "@/registry/fastwa/icons/ic-fullscreen-exit"
+import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
+import { IcMood } from "@/registry/fastwa/icons/ic-mood"
+import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
+import { IcVolumeOff } from "@/registry/fastwa/icons/ic-volume-off"
+import { IcZoomIn } from "@/registry/fastwa/icons/ic-zoom-in"
+import { IcZoomOut } from "@/registry/fastwa/icons/ic-zoom-out"
 
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/registry/fastwa/ui/empty-state"
@@ -30,8 +28,8 @@ export type MediaItem = {
 }
 
 /**
- * Full-screen media viewer: header with sender + actions, zoom
- * (WDSIconIcZoomIn/Out), prev/next arrows, caption and a thumbnail strip.
+ * Full-screen media viewer: header with sender + actions, zoom,
+ * prev/next arrows, caption and a thumbnail strip.
  */
 function MediaViewer({
   open,
@@ -39,6 +37,8 @@ function MediaViewer({
   items,
   index,
   onIndexChange,
+  zoom,
+  onZoomChange,
   sender,
   actions,
   className,
@@ -49,22 +49,24 @@ function MediaViewer({
   items: MediaItem[]
   index: number
   onIndexChange: (index: number) => void
+  /** 1 to 3. Goes back to 1 when the item changes. */
+  zoom: number
+  onZoomChange: (zoom: number) => void
   /** Avatar + name + date block for the top-left corner. */
   sender?: React.ReactNode
   /** Extra header actions; defaults to star/react/forward/download. */
   actions?: React.ReactNode
 }) {
-  const [zoom, setZoom] = React.useState(1)
   const item = items[index]
   const go = React.useCallback(
     (d: number) => {
       const next = index + d
       if (next >= 0 && next < items.length) {
-        setZoom(1)
+        onZoomChange(1)
         onIndexChange(next)
       }
     },
-    [index, items.length, onIndexChange]
+    [index, items.length, onIndexChange, onZoomChange]
   )
 
   React.useEffect(() => {
@@ -91,45 +93,82 @@ function MediaViewer({
           )}
           {...props}
         >
-          <DialogPrimitive.Title className="sr-only">Media viewer</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">
+            Media viewer
+          </DialogPrimitive.Title>
           <header className="flex h-16 shrink-0 items-center gap-2 px-4">
             <div className="min-w-0 flex-1">{sender}</div>
-            <button type="button" aria-label="Zoom out" className={btn} disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
-              <ZoomOut />
+            <button
+              type="button"
+              aria-label="Zoom out"
+              className={btn}
+              disabled={zoom <= 1}
+              onClick={() => onZoomChange(Math.max(1, zoom - 0.5))}
+            >
+              <IcZoomOut />
             </button>
-            <button type="button" aria-label="Zoom in" className={btn} disabled={zoom >= 3 || item?.type !== "image"} onClick={() => setZoom((z) => Math.min(3, z + 0.5))}>
-              <ZoomIn />
+            <button
+              type="button"
+              aria-label="Zoom in"
+              className={btn}
+              disabled={zoom >= 3 || item?.type !== "image"}
+              onClick={() => onZoomChange(Math.min(3, zoom + 0.5))}
+            >
+              <IcZoomIn />
             </button>
             {actions ?? (
               <>
-                <button type="button" aria-label="Star" className={btn}><Star /></button>
-                <button type="button" aria-label="React" className={btn}><Smile /></button>
-                <button type="button" aria-label="Forward" className={btn}><Forward /></button>
+                <button type="button" aria-label="Star" className={btn}>
+                  <IcGrade />
+                </button>
+                <button type="button" aria-label="React" className={btn}>
+                  <IcMood />
+                </button>
+                <button type="button" aria-label="Forward" className={btn}>
+                  <IcFastForward />
+                </button>
                 {item && (
-                  <a aria-label="Download" className={btn} href={item.src} download>
-                    <Download />
+                  <a
+                    aria-label="Download"
+                    className={btn}
+                    href={item.src}
+                    download
+                  >
+                    <IcDownload />
                   </a>
                 )}
               </>
             )}
             <DialogPrimitive.Close aria-label="Close" className={btn}>
-              <X />
+              <IcClose />
             </DialogPrimitive.Close>
           </header>
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-20">
-            <button type="button" aria-label="Previous" onClick={() => go(-1)} disabled={index === 0} className={cn(btn, "absolute left-6 bg-wa-highlight")}>
-              <ChevronLeft />
+            <button
+              type="button"
+              aria-label="Previous"
+              onClick={() => go(-1)}
+              disabled={index === 0}
+              className={cn(btn, "absolute left-6 bg-wa-highlight")}
+            >
+              <IcChevronLeft />
             </button>
             {item?.type === "video" ? (
-              <video key={item.id} src={item.src} controls autoPlay className="max-h-full max-w-full rounded-md" />
+              <video
+                key={item.id}
+                src={item.src}
+                controls
+                autoPlay
+                className="max-h-full max-w-full rounded-md"
+              />
             ) : item ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={item.id}
                 src={item.src}
                 alt=""
-                onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+                onDoubleClick={() => onZoomChange(zoom > 1 ? 1 : 2)}
                 className={cn(
                   "max-h-full max-w-full object-contain transition-transform duration-200 ease-wa-standard animate-in zoom-in-95 fade-in-0",
                   zoom > 1 ? "cursor-zoom-out" : "cursor-zoom-in"
@@ -137,13 +176,21 @@ function MediaViewer({
                 style={{ transform: `scale(${zoom})` }}
               />
             ) : null}
-            <button type="button" aria-label="Next" onClick={() => go(1)} disabled={index >= items.length - 1} className={cn(btn, "absolute right-6 bg-wa-highlight")}>
-              <ChevronRight />
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={() => go(1)}
+              disabled={index >= items.length - 1}
+              className={cn(btn, "absolute right-6 bg-wa-highlight")}
+            >
+              <IcChevronRight />
             </button>
           </div>
 
           {item?.caption && (
-            <p className="mx-auto max-w-2xl shrink-0 px-6 py-3 text-center text-sm">{item.caption}</p>
+            <p className="mx-auto max-w-2xl shrink-0 px-6 py-3 text-center text-sm">
+              {item.caption}
+            </p>
           )}
 
           {items.length > 1 && (
@@ -154,7 +201,7 @@ function MediaViewer({
                   type="button"
                   aria-label={`Media ${i + 1}`}
                   onClick={() => {
-                    setZoom(1)
+                    onZoomChange(1)
                     onIndexChange(i)
                   }}
                   className={cn(
@@ -163,7 +210,11 @@ function MediaViewer({
                   )}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.thumbnail ?? m.src} alt="" className="size-full object-cover" />
+                  <img
+                    src={m.thumbnail ?? m.src}
+                    alt=""
+                    className="size-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -174,17 +225,18 @@ function MediaViewer({
   )
 }
 
-
 /**
- * Floating picture-in-picture player for shared video links
- * (WAWebPipSharedVideoPlayer, WAWebPipVideoControls, WAWebPipButton,
- * WAWebPipFullscreenToggleButton).
+ * Floating picture-in-picture player for shared video links.
  */
-function PipPlayer({
+function PipSharedVideoPlayer({
   className,
   title,
   href,
   playable = false,
+  fullscreen: full,
+  onFullscreenChange,
+  progress,
+  onProgressChange,
   onClose,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -192,13 +244,16 @@ function PipPlayer({
   href: string
   /** Demo players can't load third-party video: shows the fallback. */
   playable?: boolean
+  fullscreen: boolean
+  onFullscreenChange: (fullscreen: boolean) => void
+  /** 0 to 100. */
+  progress: number
+  onProgressChange: (progress: number) => void
   onClose: () => void
 }) {
-  const [full, setFull] = React.useState(false)
-  const [progress, setProgress] = React.useState(0)
   return (
     <div
-      data-slot="pip-player"
+      data-slot="pip-shared-video-player"
       role="dialog"
       aria-label="Picture-in-picture mode"
       className={cn(
@@ -210,26 +265,54 @@ function PipPlayer({
     >
       <div className="flex items-center gap-1 px-2 py-1">
         <span className="min-w-0 flex-1 truncate text-xs">{title}</span>
-        <button type="button" aria-label={full ? "Exit full screen" : "Full screen"} onClick={() => setFull((f) => !f)} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-          {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+        <button
+          type="button"
+          aria-label={full ? "Exit full screen" : "Full screen"}
+          onClick={() => onFullscreenChange(!full)}
+          className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+        >
+          {full ? (
+            <IcFullscreenExit className="size-4" />
+          ) : (
+            <IcFullscreen className="size-4" />
+          )}
         </button>
-        <button type="button" aria-label="Close" onClick={onClose} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-          <X className="size-4" />
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+        >
+          <IcClose className="size-4" />
         </button>
       </div>
       <div className="flex aspect-video flex-1 flex-col items-center justify-center gap-2 bg-neutral-900 text-sm">
         {playable ? (
-          <span className="text-white/60">This video is playing in picture in picture.</span>
+          <span className="text-white/60">
+            This video is playing in picture in picture.
+          </span>
         ) : (
           <>
             <span>The video can&apos;t be played.</span>
-            <a href={href} target="_blank" rel="noreferrer noopener" className="text-wa-link hover:underline">Open the link</a>
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="text-wa-link hover:underline"
+            >
+              Open the link
+            </a>
           </>
         )}
       </div>
       <div className="flex items-center gap-2 px-2 py-1.5">
-        <button type="button" aria-label="Replay" onClick={() => setProgress(0)} className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-          <RotateCcw className="size-4" />
+        <button
+          type="button"
+          aria-label="Replay"
+          onClick={() => onProgressChange(0)}
+          className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+        >
+          <IcRefresh className="size-4" />
         </button>
         <input
           type="range"
@@ -237,22 +320,38 @@ function PipPlayer({
           min={0}
           max={100}
           value={progress}
-          onChange={(e) => setProgress(+e.target.value)}
-          className="h-1 flex-1 cursor-pointer accent-white"
+          onChange={(e) => onProgressChange(+e.target.value)}
+          className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
         />
-        <span title="Audio is disabled" aria-label="Audio is disabled" className="flex size-7 items-center justify-center text-white/60">
-          <VolumeX className="size-4" />
+        <span
+          title="Audio is disabled"
+          aria-label="Audio is disabled"
+          className="flex size-7 items-center justify-center text-white/60"
+        >
+          <IcVolumeOff className="size-4" />
         </span>
       </div>
     </div>
   )
 }
 
-/** WAWebMediaHubEmptyGalleryEntryPoint / WAWebMediaGalleryView empty states. */
+/** Empty states of the media, docs and links tabs. */
 const GALLERY_EMPTY = {
-  media: { title: "No media", body: "Media shared in this chat will appear here.", all: "View media from all chats" },
-  docs: { title: "No documents", body: "Docs shared in this chat will appear here.", all: "View docs from all chats" },
-  links: { title: "No links", body: "Links shared in this chat will appear here.", all: "View links from all chats" },
+  media: {
+    title: "No media",
+    body: "Media shared in this chat will appear here.",
+    all: "View media from all chats",
+  },
+  docs: {
+    title: "No documents",
+    body: "Docs shared in this chat will appear here.",
+    all: "View docs from all chats",
+  },
+  links: {
+    title: "No links",
+    body: "Links shared in this chat will appear here.",
+    all: "View links from all chats",
+  },
 } as const
 
 function MediaGalleryEmpty({
@@ -260,7 +359,10 @@ function MediaGalleryEmpty({
   tab,
   onViewAll,
   ...props
-}: Omit<React.ComponentProps<typeof EmptyState>, "title"> & { tab: keyof typeof GALLERY_EMPTY; onViewAll?: () => void }) {
+}: Omit<React.ComponentProps<typeof EmptyState>, "title"> & {
+  tab: keyof typeof GALLERY_EMPTY
+  onViewAll?: () => void
+}) {
   const e = GALLERY_EMPTY[tab]
   return (
     <EmptyState
@@ -270,7 +372,11 @@ function MediaGalleryEmpty({
       description={e.body}
       action={
         onViewAll && (
-          <button type="button" onClick={onViewAll} className="cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline">
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="cursor-pointer text-sm font-medium text-wa-action-emphasized hover:underline"
+          >
             {e.all}
           </button>
         )
@@ -281,4 +387,4 @@ function MediaGalleryEmpty({
   )
 }
 
-export { MediaViewer, PipPlayer, MediaGalleryEmpty }
+export { MediaViewer, PipSharedVideoPlayer, MediaGalleryEmpty }

@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeft, X } from "lucide-react"
+import { IcArrowBack } from "@/registry/fastwa/icons/ic-arrow-back"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
 
 import { cn } from "@/lib/utils"
 
@@ -61,7 +62,11 @@ function SidePanelHeader({
           onClick={onClose}
           className="flex size-10 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors outline-none hover:bg-wa-highlight focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {variant === "back" ? <ArrowLeft className="size-6" /> : <X className="size-6" />}
+          {variant === "back" ? (
+            <IcArrowBack className="size-6" />
+          ) : (
+            <IcClose className="size-6" />
+          )}
         </button>
       )}
       <h2 className="min-w-0 flex-1 truncate text-base font-medium">{title}</h2>
@@ -88,7 +93,10 @@ function SidePanelSection({
   return (
     <section
       data-slot="side-panel-section"
-      className={cn("border-b-8 border-wa-wash py-3 last:border-b-0", className)}
+      className={cn(
+        "border-b-8 border-wa-wash py-3 last:border-b-0",
+        className
+      )}
       {...props}
     />
   )
@@ -110,12 +118,17 @@ function SidePanelProfile({
   return (
     <div
       data-slot="side-panel-profile"
-      className={cn("flex flex-col items-center gap-1 px-6 pt-4 pb-6 text-center", className)}
+      className={cn(
+        "flex flex-col items-center gap-1 px-6 pt-4 pb-6 text-center",
+        className
+      )}
       {...props}
     >
       <div className="mb-3">{avatar}</div>
       <div className="text-2xl leading-8">{title}</div>
-      {subtitle && <div className="text-base text-muted-foreground">{subtitle}</div>}
+      {subtitle && (
+        <div className="text-base text-muted-foreground">{subtitle}</div>
+      )}
       {children && <div className="mt-4 flex gap-3">{children}</div>}
     </div>
   )

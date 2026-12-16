@@ -2,6 +2,9 @@ import * as React from "react"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { IcCallFilled } from "@/registry/fastwa/icons/ic-call-filled"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcVideocamFilled } from "@/registry/fastwa/icons/ic-videocam-filled"
 import { Skeleton } from "@/components/ui/skeleton"
 
 function ChatList({ className, ...props }: React.ComponentProps<"div">) {
@@ -157,26 +160,41 @@ function ChatListItemActions({
 }
 
 /**
- * Ongoing-call preview (WAWebChatlistOngoingCallLogPreviewText): the part
+ * Ongoing-call preview: the part
  * before the "•" separator is highlighted in the accent colour and never
  * shrinks; the rest truncates.
  */
-function ChatListItemCallPreview({ className, text, ...props }: Omit<React.ComponentProps<"span">, "children"> & { text: string }) {
+function ChatListItemCallPreview({
+  className,
+  text,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children"> & { text: string }) {
   const at = text.indexOf("\u2022")
-  if (at <= 0) return <span className={cn("truncate", className)} {...props}>{text}</span>
+  if (at <= 0)
+    return (
+      <span className={cn("truncate", className)} {...props}>
+        {text}
+      </span>
+    )
   return (
-    <span data-slot="chat-list-call-preview" className={cn("flex min-w-0 flex-1 overflow-hidden", className)} {...props}>
-      <span className="shrink-0 whitespace-pre text-primary">{text.slice(0, at)}</span>
+    <span
+      data-slot="chat-list-item-call-preview"
+      className={cn("flex min-w-0 flex-1 overflow-hidden", className)}
+      {...props}
+    >
+      <span className="shrink-0 whitespace-pre text-primary">
+        {text.slice(0, at)}
+      </span>
       <span className="min-w-0 grow truncate">{text.slice(at)}</span>
     </span>
   )
 }
 
 /**
- * Call shortcut in a chat row: Join an ongoing group call
- * (WAWebChatlistOngoingGroupCallJoin), Call back after a missed call with a
- * hover-only dismiss (WAWebChatlistMissedCallCallback), or Accept an
- * incoming call (WAWebChatlistIncomingCallAccept). The button bodies are
+ * Call shortcut in a chat row: Join an ongoing group call,
+ * Call back after a missed call with a
+ * hover-only dismiss, or Accept an
+ * incoming call. The button bodies are
  * lazy-loaded in the source and were rebuilt from WDS small buttons.
  * Rendered as a focusable span because the row itself is a button.
  */
@@ -201,10 +219,16 @@ function ChatListItemCallAction({
   const key = (fn?: () => void) => (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") fire(fn)(e)
   }
-  const Icon = video ? VideoIcon : PhoneIcon
-  const label = kind === "join" ? "Join" : kind === "callback" ? "Call back" : "Accept"
+  const Icon = video ? IcVideocamFilled : IcCallFilled
+  const label =
+    kind === "join" ? "Join" : kind === "callback" ? "Call back" : "Accept"
   return (
-    <span data-slot="chat-list-call-action" data-kind={kind} className={cn("flex shrink-0 items-center gap-1", className)} {...props}>
+    <span
+      data-slot="chat-list-item-call-action"
+      data-kind={kind}
+      className={cn("flex shrink-0 items-center gap-1", className)}
+      {...props}
+    >
       {kind === "callback" && onDismiss && (
         <span
           role="button"
@@ -214,7 +238,7 @@ function ChatListItemCallAction({
           onKeyDown={key(onDismiss)}
           className="hidden size-6 items-center justify-center rounded-full text-muted-foreground group-hover/chat:flex hover:bg-wa-pressed"
         >
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          <IcClose className="size-4" />
         </span>
       )}
       <span
@@ -230,27 +254,10 @@ function ChatListItemCallAction({
             : "bg-primary text-primary-foreground hover:bg-primary/90"
         )}
       >
-        <Icon />
+        <Icon className="size-4" />
         {label}
       </span>
     </span>
-  )
-}
-
-function PhoneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
-    </svg>
-  )
-}
-
-function VideoIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.89a.5.5 0 0 0-.76-.43L16 10.5" />
-      <rect x="2" y="6" width="14" height="12" rx="2" />
-    </svg>
   )
 }
 

@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { IcCheck } from "@/registry/fastwa/icons/ic-check"
+import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
 
 import { cn } from "@/lib/utils"
 
@@ -32,7 +33,7 @@ function DropdownMenuTrigger(
 }
 
 const contentClass = cn(
-  "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[200px] overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-2 text-popover-foreground shadow-wa-menu",
+  "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[150px] overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-1 text-popover-foreground shadow-wa-menu ring-1 ring-border",
   "origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
   "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
 )
@@ -63,11 +64,11 @@ function DropdownMenuGroup(
 }
 
 const itemClass = cn(
-  "relative flex h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-foreground outline-hidden select-none",
+  "relative flex min-h-9 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-foreground outline-hidden select-none",
   "focus:bg-wa-highlight data-[highlighted]:bg-wa-highlight",
-  // Destructive rows highlight red (WAWebDropdownItem danger).
-  "data-[variant=destructive]:focus:bg-wa-negative-deemphasized data-[variant=destructive]:data-[highlighted]:bg-wa-negative-deemphasized",
-  "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+  // Destructive rows only turn red while highlighted.
+  "data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:data-[highlighted]:bg-destructive/10",
+  "data-[disabled]:pointer-events-none data-[disabled]:text-wa-disabled",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg:not([class*='text-'])]:text-muted-foreground"
 )
 
@@ -88,7 +89,7 @@ function DropdownMenuItem({
       className={cn(
         itemClass,
         "data-[inset]:pl-11",
-        "data-[variant=destructive]:text-wa-negative-emphasized data-[variant=destructive]:*:[svg]:!text-wa-negative-emphasized",
+        "data-[variant=destructive]:data-[highlighted]:text-wa-negative-emphasized data-[variant=destructive]:data-[highlighted]:*:[svg]:!text-wa-negative-emphasized",
         className
       )}
       {...props}
@@ -112,7 +113,7 @@ function DropdownMenuCheckboxItem({
       {children}
       <span className="pointer-events-none absolute right-3 flex size-5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon className="!text-primary" />
+          <IcCheck className="!text-primary" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
     </DropdownMenuPrimitive.CheckboxItem>
@@ -191,7 +192,10 @@ function DropdownMenuShortcut({
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto text-xs tracking-wide text-muted-foreground", className)}
+      className={cn(
+        "ml-auto text-xs tracking-wide text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )
@@ -223,7 +227,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <IcChevronRight className="ml-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

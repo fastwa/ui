@@ -1,10 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { ArrowRight, Check, Search, X } from "lucide-react"
+import { IcArrowForward } from "@/registry/fastwa/icons/ic-arrow-forward"
+import { IcCheck } from "@/registry/fastwa/icons/ic-check"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcSearch } from "@/registry/fastwa/icons/ic-search"
 
 import { cn } from "@/lib/utils"
-import { ListItem, ListItemContent, ListItemDescription, ListItemIcon, ListItemTitle } from "@/registry/fastwa/ui/list"
+import {
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemIcon,
+  ListItemTitle,
+} from "@/registry/fastwa/ui/list"
 
 export type PickerContact = {
   id: string
@@ -16,6 +25,13 @@ export type PickerContact = {
   disabled?: boolean
 }
 
+/** Keeps the selection and the search of a ContactPicker: `<ContactPicker {...useContactPicker()} />`. */
+function useContactPicker(defaultSelected: string[] = []) {
+  const [selected, onSelectedChange] = React.useState(defaultSelected)
+  const [query, onQueryChange] = React.useState("")
+  return { selected, onSelectedChange, query, onQueryChange }
+}
+
 /**
  * Contact picker used by "New chat", "New group", "Add participants" and
  * "Forward to": search, selected chips, alphabetical sections, circular
@@ -24,9 +40,10 @@ export type PickerContact = {
 function ContactPicker({
   className,
   contacts,
-  selected: selectedProp,
-  defaultSelected = [],
+  selected = [],
   onSelectedChange,
+  query,
+  onQueryChange,
   multiple = true,
   max,
   onConfirm,
@@ -41,8 +58,9 @@ function ContactPicker({
 }: Omit<React.ComponentProps<"div">, "onChange"> & {
   contacts: PickerContact[]
   selected?: string[]
-  defaultSelected?: string[]
   onSelectedChange?: (ids: string[]) => void
+  query: string
+  onQueryChange: (query: string) => void
   multiple?: boolean
   max?: number
   /** Floating ✓/→ button (multiple mode). */
@@ -60,32 +78,30 @@ function ContactPicker({
   /** Accessible name of the floating confirm button ("Send selected contacts"). */
   confirmLabel?: string
 }) {
-  const [inner, setInner] = React.useState(defaultSelected)
-  const selected = selectedProp ?? inner
-  const [query, setQuery] = React.useState("")
-
-  const setSelected = (ids: string[]) => {
-    if (selectedProp === undefined) setInner(ids)
-    onSelectedChange?.(ids)
-  }
-
   const toggle = (c: PickerContact) => {
     if (!multiple) {
       onPick?.(c)
       return
     }
-    if (selected.includes(c.id)) setSelected(selected.filter((id) => id !== c.id))
-    else if (max == null || selected.length < max) setSelected([...selected, c.id])
+    if (selected.includes(c.id))
+      onSelectedChange?.(selected.filter((id) => id !== c.id))
+    else if (max == null || selected.length < max)
+      onSelectedChange?.([...selected, c.id])
   }
 
   const filtered = contacts.filter((c) =>
-    `${c.name} ${c.subtitle ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())
+    `${c.name} ${c.subtitle ?? ""}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
   )
   const groups = React.useMemo(() => {
     if (!groupByLetter || query) return [["", filtered]] as const
     const map = new Map<string, PickerContact[]>()
-    for (const c of [...filtered].sort((a, b) => a.name.localeCompare(b.name))) {
-      const k = c.name[0]?.toUpperCase().normalize("NFD").replace(/\p{M}/gu, "") ?? "#"
+    for (const c of [...filtered].sort((a, b) =>
+      a.name.localeCompare(b.name)
+    )) {
+      const k =
+        c.name[0]?.toUpperCase().normalize("NFD").replace(/\p{M}/gu, "") ?? "#"
       const key = /[A-Z]/.test(k) ? k : "#"
       map.set(key, [...(map.get(key) ?? []), c])
     }
@@ -95,7 +111,11 @@ function ContactPicker({
   const chosen = contacts.filter((c) => selected.includes(c.id))
 
   return (
-    <div data-slot="contact-picker" className={cn("relative flex h-full min-h-0 flex-col", className)} {...props}>
+    <div
+      data-slot="contact-picker"
+      className={cn("relative flex h-full min-h-0 flex-col", className)}
+      {...props}
+    >
       {multiple && chosen.length > 0 && (
         <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto px-4 pt-2">
           {chosen.map((c) => (
@@ -111,7 +131,7 @@ function ContactPicker({
                 onClick={() => toggle(c)}
                 className="flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-badge-muted-dot"
               >
-                <X className="size-3.5" />
+                <IcClose className="size-3.5" />
               </button>
             </span>
           ))}
@@ -120,10 +140,10 @@ function ContactPicker({
 
       <div className="px-4 py-2">
         <div className="flex h-10 items-center gap-2 rounded-full bg-wa-wash px-3 ring-ring focus-within:bg-background focus-within:ring-2">
-          <Search className="size-5 shrink-0 text-muted-foreground" />
+          <IcSearch className="size-5 shrink-0 text-muted-foreground" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQueryChange(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
@@ -133,11 +153,17 @@ function ContactPicker({
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-24">
         {!query && header}
-        {title && filtered.length > 0 && <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">{title}</h3>}
+        {title && filtered.length > 0 && (
+          <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">
+            {title}
+          </h3>
+        )}
         {groups.map(([letter, items]) => (
           <section key={letter || "all"}>
             {letter && (
-              <h3 className="px-7 pt-5 pb-2 text-sm font-medium text-wa-action-emphasized">{letter}</h3>
+              <h3 className="px-7 pt-5 pb-2 text-sm font-medium text-wa-action-emphasized">
+                {letter}
+              </h3>
             )}
             {items.map((c) => {
               const isSelected = selected.includes(c.id)
@@ -155,18 +181,31 @@ function ContactPicker({
                     <span
                       className={cn(
                         "flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-wa-outline transition-colors",
-                        isSelected && "border-primary bg-primary text-primary-foreground"
+                        isSelected &&
+                          "border-primary bg-primary text-primary-foreground"
                       )}
                     >
-                      {isSelected && <Check className="size-3.5 stroke-[3]" />}
+                      {isSelected && (
+                        <IcCheck className="size-[18px] shrink-0" />
+                      )}
                     </span>
                   )}
                   <span className="shrink-0">{c.avatar}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-base leading-[21px]">{c.name}</span>
-                    {c.subtitle && <span className="truncate text-sm text-muted-foreground">{c.subtitle}</span>}
+                    <span className="truncate text-base leading-[21px]">
+                      {c.name}
+                    </span>
+                    {c.subtitle && (
+                      <span className="truncate text-sm text-muted-foreground">
+                        {c.subtitle}
+                      </span>
+                    )}
                   </span>
-                  {c.tag && <span className="shrink-0 text-xs text-muted-foreground">{c.tag}</span>}
+                  {c.tag && (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {c.tag}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -176,7 +215,9 @@ function ContactPicker({
           (renderEmpty ? (
             renderEmpty(query)
           ) : (
-            <p className="p-8 text-center text-sm text-muted-foreground">No results found for “{query}”</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">
+              No results found for “{query}”
+            </p>
           ))}
       </div>
 
@@ -188,7 +229,7 @@ function ContactPicker({
             onClick={() => onConfirm(selected)}
             className="flex size-[52px] cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-wa-floating transition-transform active:scale-95"
           >
-            <ArrowRight className="size-6" />
+            <IcArrowForward className="size-6" />
           </button>
         </div>
       )}
@@ -196,7 +237,12 @@ function ContactPicker({
   )
 }
 
-export type Country = { code: string; name: string; dial: string; /** Digits in a national number. */ length: number }
+export type Country = {
+  code: string
+  name: string
+  dial: string
+  /** Digits in a national number. */ length: number
+}
 
 export const COUNTRIES: Country[] = [
   { code: "BR", name: "Brazil", dial: "+55", length: 11 },
@@ -206,23 +252,28 @@ export const COUNTRIES: Country[] = [
   { code: "IN", name: "India", dial: "+91", length: 10 },
 ]
 
-/** WAWebContactPhoneNumberFields lookup result shown under the number. */
-export type PhoneLookup = "on-whatsapp" | "in-contacts" | "not-on-whatsapp" | "not-on-whatsapp-invite" | "invalid"
+/** Lookup result shown under the number. */
+export type PhoneLookup =
+  | "on-whatsapp"
+  | "in-contacts"
+  | "not-on-whatsapp"
+  | "not-on-whatsapp-invite"
+  | "invalid"
 
 const LOOKUP_TEXT: Record<PhoneLookup, string> = {
   "on-whatsapp": "This phone number is on WhatsApp.",
   "in-contacts": "This phone number is already in your contacts.",
   "not-on-whatsapp": "This phone number is not on WhatsApp.",
-  "not-on-whatsapp-invite": "This phone number isn't on WhatsApp. Invite them from your primary device.",
+  "not-on-whatsapp-invite":
+    "This phone number isn't on WhatsApp. Invite them from your primary device.",
   invalid: "Enter a valid phone number for the selected country.",
 }
 
 /**
- * Country + phone number pair from the new / edit contact form
- * (WAWebCountrySelectField + WAWebContactPhoneNumberFields), with the
+ * Country + phone number pair from the new / edit contact form, with the
  * WhatsApp lookup line under it.
  */
-function PhoneNumberField({
+function ContactPhoneNumberFields({
   className,
   countries = COUNTRIES,
   country,
@@ -246,7 +297,11 @@ function PhoneNumberField({
   const c = countries.find((x) => x.code === country) ?? countries[0]
   const id = React.useId()
   return (
-    <div data-slot="phone-number-field" className={cn("flex flex-col gap-1.5", className)} {...props}>
+    <div
+      data-slot="contact-phone-number-fields"
+      className={cn("flex flex-col gap-1.5", className)}
+      {...props}
+    >
       <div className="flex gap-3">
         <label className="flex w-32 shrink-0 flex-col gap-1">
           <span className="text-xs text-muted-foreground">Country</span>
@@ -257,7 +312,9 @@ function PhoneNumberField({
             className="h-9 cursor-pointer border-b-2 border-wa-outline bg-transparent text-[15px] outline-none focus:border-primary"
           >
             {countries.map((x) => (
-              <option key={x.code} value={x.code}>{x.code} {x.dial}</option>
+              <option key={x.code} value={x.code}>
+                {x.code} {x.dial}
+              </option>
             ))}
           </select>
         </label>
@@ -266,7 +323,9 @@ function PhoneNumberField({
           <input
             inputMode="tel"
             value={value}
-            onChange={(e) => onValueChange(e.target.value.replace(/[^\d ()-]/g, ""))}
+            onChange={(e) =>
+              onValueChange(e.target.value.replace(/[^\d ()-]/g, ""))
+            }
             aria-invalid={lookup === "invalid" || undefined}
             aria-describedby={lookup ? id : undefined}
             className="h-9 border-b-2 border-wa-outline bg-transparent text-[15px] outline-none focus:border-primary aria-invalid:border-destructive"
@@ -274,13 +333,32 @@ function PhoneNumberField({
         </label>
       </div>
       {lookup && (
-        <p id={id} role="status" className={cn("text-[13px]", lookup === "invalid" ? "text-destructive" : "text-muted-foreground")}>
+        <p
+          id={id}
+          role="status"
+          className={cn(
+            "text-[13px]",
+            lookup === "invalid" ? "text-destructive" : "text-muted-foreground"
+          )}
+        >
           {LOOKUP_TEXT[lookup]}{" "}
           {lookup === "in-contacts" && onViewContact && (
-            <button type="button" onClick={onViewContact} className="cursor-pointer text-wa-action-emphasized hover:underline">View contact</button>
+            <button
+              type="button"
+              onClick={onViewContact}
+              className="cursor-pointer text-wa-action-emphasized hover:underline"
+            >
+              View contact
+            </button>
           )}
           {lookup === "not-on-whatsapp" && onInvite && (
-            <button type="button" onClick={onInvite} className="cursor-pointer text-wa-action-emphasized hover:underline">Invite to WhatsApp</button>
+            <button
+              type="button"
+              onClick={onInvite}
+              className="cursor-pointer text-wa-action-emphasized hover:underline"
+            >
+              Invite to WhatsApp
+            </button>
           )}
         </p>
       )}
@@ -288,24 +366,36 @@ function PhoneNumberField({
   )
 }
 
-/** Picker row for a typed number that matches no contact (WAWebUnknownContactSection). */
-function UnknownContactRow({
+/** Picker row for a typed number that matches no contact. */
+function UnknownContactSection({
   number,
   blocked,
   ...props
-}: React.ComponentProps<typeof ListItem> & { number: string; blocked?: boolean }) {
+}: React.ComponentProps<typeof ListItem> & {
+  number: string
+  blocked?: boolean
+}) {
   return (
     <section data-slot="unknown-contact">
-      <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">Matches this number</h3>
+      <h3 className="px-7 pt-5 pb-2 text-base text-wa-action-emphasized">
+        Matches this number
+      </h3>
       <ListItem role={undefined} {...props}>
         <ListItemIcon variant="muted">#</ListItemIcon>
         <ListItemContent>
           <ListItemTitle>{number}</ListItemTitle>
-          <ListItemDescription className="truncate">{blocked ? "Contact is blocked" : "Unknown contact"}</ListItemDescription>
+          <ListItemDescription className="truncate">
+            {blocked ? "Contact is blocked" : "Unknown contact"}
+          </ListItemDescription>
         </ListItemContent>
       </ListItem>
     </section>
   )
 }
 
-export { ContactPicker, PhoneNumberField, UnknownContactRow }
+export {
+  ContactPicker,
+  useContactPicker,
+  ContactPhoneNumberFields,
+  UnknownContactSection,
+}

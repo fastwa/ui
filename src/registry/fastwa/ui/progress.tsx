@@ -26,7 +26,8 @@ function Progress({
         data-slot="progress-indicator"
         className={cn(
           "h-full rounded-full bg-primary transition-[width] duration-[450ms] ease-out",
-          indeterminate && "w-1/3 animate-[wa-progress-indeterminate_1.4s_ease-in-out_infinite]"
+          indeterminate &&
+            "w-1/3 animate-[wa-progress-indeterminate_1.4s_ease-in-out_infinite]"
         )}
         style={indeterminate ? undefined : { width: `${value}%` }}
       />

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { X } from "lucide-react"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
 
 import { cn } from "@/lib/utils"
 
@@ -17,7 +17,7 @@ function ReplyPreview({
   missing,
   ...props
 }: React.ComponentProps<"div"> & {
-  /** Quoted status that expired or was deleted (WAWebQuotedMsg). */
+  /** Quoted status that expired or was deleted. */
   missing?: "status"
   author: React.ReactNode
   thumbnail?: string
@@ -37,12 +37,26 @@ function ReplyPreview({
       <div className="flex min-w-0 flex-1 overflow-hidden rounded-xl bg-wa-wash dark:bg-black/20">
         <span className={cn("w-1 shrink-0", accentClassName)} />
         <div className="min-w-0 flex-1 px-3 py-2">
-          <div className={cn("truncate text-[13px] font-medium", authorClassName)}>{author}</div>
-          <div className="line-clamp-2 text-[13px] text-muted-foreground">{missing === "status" ? <span className="italic">Status update not found</span> : children}</div>
+          <div
+            className={cn("truncate text-[13px] font-medium", authorClassName)}
+          >
+            {author}
+          </div>
+          <div className="line-clamp-2 text-[13px] text-muted-foreground">
+            {missing === "status" ? (
+              <span className="italic">Status update not found</span>
+            ) : (
+              children
+            )}
+          </div>
         </div>
         {thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumbnail} alt="" className="size-[58px] shrink-0 object-cover" />
+          <img
+            src={thumbnail}
+            alt=""
+            className="size-[58px] shrink-0 object-cover"
+          />
         )}
       </div>
       {onClose && (
@@ -52,7 +66,7 @@ function ReplyPreview({
           onClick={onClose}
           className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-wa-highlight"
         >
-          <X className="size-5" />
+          <IcClose className="size-5" />
         </button>
       )}
     </div>

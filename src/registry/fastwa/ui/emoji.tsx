@@ -52,6 +52,7 @@ function EmojiSpriteProvider({
   map?: EmojiSpriteMap
   children: React.ReactNode
 }) {
+  // eslint-disable-next-line no-restricted-syntax -- a provider: holding the sprite map is its job
   const [loaded, setLoaded] = React.useState<EmojiSpriteMap | null>(null)
   React.useEffect(() => {
     if (map) return
@@ -63,8 +64,15 @@ function EmojiSpriteProvider({
       alive = false
     }
   }, [baseUrl, map])
-  const value = React.useMemo(() => ({ baseUrl, data: map ?? loaded }), [baseUrl, map, loaded])
-  return <EmojiSpriteContext.Provider value={value}>{children}</EmojiSpriteContext.Provider>
+  const value = React.useMemo(
+    () => ({ baseUrl, data: map ?? loaded }),
+    [baseUrl, map, loaded]
+  )
+  return (
+    <EmojiSpriteContext.Provider value={value}>
+      {children}
+    </EmojiSpriteContext.Provider>
+  )
 }
 
 function useEmojiSprite() {
@@ -90,7 +98,10 @@ function Emoji({
   className,
   style,
   ...props
-}: Omit<React.ComponentProps<"span">, "children"> & { emoji: string; size?: number }) {
+}: Omit<React.ComponentProps<"span">, "children"> & {
+  emoji: string
+  size?: number
+}) {
   const ctx = useEmojiSprite()
   const pos = ctx?.data?.map[toHexcode(emoji)]
   if (!ctx?.data || !pos) {
@@ -113,7 +124,10 @@ function Emoji({
       data-slot="emoji"
       role="img"
       aria-label={emoji}
-      className={cn("inline-block shrink-0 bg-no-repeat align-[-0.2em]", className)}
+      className={cn(
+        "inline-block shrink-0 bg-no-repeat align-[-0.2em]",
+        className
+      )}
       style={{
         width: size,
         height: size,
@@ -134,14 +148,24 @@ const EMOJI_RE =
  * Text with every emoji swapped for its sprite (copy/paste still yields
  * the characters, via aria-label + a hidden text node).
  */
-function EmojiText({ children, size = 20 }: { children: string; size?: number }) {
+function EmojiText({
+  children,
+  size = 20,
+}: {
+  children: string
+  size?: number
+}) {
   const ctx = useEmojiSprite()
   if (!ctx?.data) return <>{children}</>
   const parts = children.split(new RegExp(EMOJI_RE.source, "gu"))
   return (
     <>
       {parts.map((p, i) =>
-        i % 2 === 1 ? <Emoji key={i} emoji={p} size={size} /> : <React.Fragment key={i}>{p}</React.Fragment>
+        i % 2 === 1 ? (
+          <Emoji key={i} emoji={p} size={size} />
+        ) : (
+          <React.Fragment key={i}>{p}</React.Fragment>
+        )
       )}
     </>
   )

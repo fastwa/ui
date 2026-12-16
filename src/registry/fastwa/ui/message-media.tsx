@@ -1,9 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { CalendarDays, Download, Play, Video } from "lucide-react"
+import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
+import { IcDownload } from "@/registry/fastwa/icons/ic-download"
+import { IcEphemeral } from "@/registry/fastwa/icons/ic-ephemeral"
+import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
+import { IcUpload } from "@/registry/fastwa/icons/ic-upload"
+import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import { IcViewOnce } from "@/registry/fastwa/icons/ic-view-once"
 
 import { cn } from "@/lib/utils"
+import { MessageContent } from "@/registry/fastwa/ui/message-bubble"
 
 /**
  * 2×2 album grid; the 4th tile shows "+N" over the
@@ -23,7 +30,11 @@ function AlbumMessage({
   const shown = images.slice(0, 4)
   const more = images.length - 4
   return (
-    <div data-slot="album-message" className={cn("w-[min(330px,100%)] p-[3px]", className)} {...props}>
+    <div
+      data-slot="album-message"
+      className={cn("w-[330px] max-w-full p-[3px]", className)}
+      {...props}
+    >
       <div className="grid grid-cols-2 gap-[3px] overflow-hidden rounded-md">
         {shown.map((img, i) => (
           <button
@@ -37,7 +48,7 @@ function AlbumMessage({
             {img.video && (
               <span className="absolute inset-0 flex items-center justify-center">
                 <span className="flex size-10 items-center justify-center rounded-full bg-black/50 text-white">
-                  <Play className="size-5 fill-current" />
+                  <IcPlayArrowFilled className="size-5" />
                 </span>
               </span>
             )}
@@ -54,75 +65,124 @@ function AlbumMessage({
   )
 }
 
+const VIEW_ONCE_COPY = {
+  photo: {
+    label: "Photo",
+    name: "View once photo",
+    received:
+      "You received a view once photo. For added privacy, you can only open it on your phone.",
+  },
+  video: {
+    label: "Video",
+    name: "View once video",
+    received:
+      "You received a view once video. For added privacy, you can only open it on your phone.",
+  },
+  voice: {
+    label: "Voice message",
+    name: "View once voice message",
+    received:
+      "You received a view once voice message. For added privacy, you can only open it on your phone.",
+  },
+}
+
+/**
+ * View once media: a 24px icon and the label. The web
+ * client never opens one it received, it points to the phone instead: pass
+ * `received` for that notice.
+ */
 function ViewOnceMessage({
   className,
   kind = "photo",
+  received = false,
   opened = false,
   expired = false,
   onRetry,
+  onLearnMore,
   time,
-  meta,
+  status,
   ...props
-}: Omit<React.ComponentProps<"button">, "type"> & {
+}: Omit<React.ComponentProps<typeof MessageContent>, "children"> & {
   kind?: "photo" | "video" | "voice"
+  received?: boolean
   opened?: boolean
-  /** Media no longer available on the server (WAWebMessageViewOnce). */
+  /** Media no longer available on the server. */
   expired?: boolean
-  /** Download failed: shows Retry. */
+  /** Upload failed: the icon becomes a Retry button. */
   onRetry?: () => void
-  time?: React.ReactNode
-  meta?: React.ReactNode
+  onLearnMore?: () => void
 }) {
+  const copy = VIEW_ONCE_COPY[kind]
+  const content = { "data-slot": "view-once-message", time, status, ...props }
+  if (received && !opened)
+    return (
+      <div className="p-1">
+        <MessageContent
+          className={cn(
+            "flex items-center text-[13.6px] leading-[18px] text-wa-bubble-meta italic",
+            className
+          )}
+          {...content}
+        >
+          <IcViewOnce className="me-2 shrink-0" />
+          <span className="mt-[3px] mb-0.5">
+            {copy.received}{" "}
+            <button
+              type="button"
+              onClick={onLearnMore}
+              className="cursor-pointer text-wa-link hover:underline"
+            >
+              Learn more
+            </button>
+          </span>
+        </MessageContent>
+      </div>
+    )
+  const ended = opened || expired
+  const label = opened
+    ? "Opened"
+    : expired
+      ? "Expired"
+      : onRetry
+        ? "Retry"
+        : copy.label
+  const Icon = ended ? IcEphemeral : IcViewOnce
   return (
-    <button
-      type="button"
-      data-slot="view-once-message"
-      aria-label={kind === "photo" ? "View once photo" : kind === "video" ? "View once video" : "View once voice message"}
-      disabled={opened || expired}
-      className={cn("flex w-[min(240px,100%)] cursor-pointer items-center gap-2.5 px-3 pt-2.5 pb-2 text-left disabled:cursor-default", className)}
-      {...props}
+    <MessageContent
+      aria-label={ended ? `${label} - ${copy.name}` : copy.name}
+      className={cn(
+        "flex min-w-[180px] items-center text-muted-foreground",
+        className
+      )}
+      {...content}
     >
+      {onRetry && !ended ? (
+        <button
+          type="button"
+          aria-label="Retry"
+          onClick={onRetry}
+          className="-ms-0.5 me-1 cursor-pointer text-wa-action-emphasized"
+        >
+          <IcUpload />
+        </button>
+      ) : (
+        <Icon
+          className={cn(
+            "-ms-0.5 me-1 shrink-0",
+            opened && "text-wa-disabled dark:text-muted-foreground"
+          )}
+        />
+      )}
       <span
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-          opened ? "border-2 border-dashed border-current text-wa-bubble-meta" : "bg-wa-action-emphasized text-primary-foreground"
+          "flex-1",
+          ended && "italic",
+          onRetry && !ended && "font-medium"
         )}
       >
-        1
+        {label}
       </span>
-      <span className={cn("flex-1 text-sm", (opened || expired) && "text-wa-bubble-meta italic")}>
-        {expired
-          ? kind === "photo"
-            ? "Photo expired"
-            : kind === "video"
-              ? "Video expired"
-              : "Expired"
-          : opened
-            ? "Opened"
-            : kind === "photo"
-              ? "Photo"
-              : kind === "video"
-                ? "Video"
-                : "Voice message"}
-      </span>
-      {onRetry && !opened && !expired && (
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            e.stopPropagation()
-            onRetry()
-          }}
-          className="text-sm font-medium text-wa-action-emphasized hover:underline"
-        >
-          Retry
-        </span>
-      )}
-      <span className="flex items-center gap-[3px] self-end text-[11px] text-wa-bubble-meta">
-        {time}
-        {meta}
-      </span>
-    </button>
+    </MessageContent>
   )
 }
 
@@ -132,14 +192,31 @@ function VideoNoteMessage({
   src,
   poster,
   duration,
+  playing,
+  onPlayingChange,
   ...props
-}: React.ComponentProps<"div"> & { src: string; poster?: string; duration?: string }) {
+}: React.ComponentProps<"div"> & {
+  src: string
+  poster?: string
+  duration?: string
+  playing: boolean
+  onPlayingChange: (playing: boolean) => void
+}) {
   const ref = React.useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = React.useState(false)
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el || el.paused !== playing) return
+    // The browser can refuse to play before the person interacts with the page.
+    if (playing) el.play().catch(() => onPlayingChange(false))
+    else el.pause()
+  }, [playing, onPlayingChange])
   return (
     <div
       data-slot="video-note-message"
-      className={cn("relative size-[240px] overflow-hidden rounded-full bg-wa-badge-muted shadow-wa-bubble in-data-[direction=outgoing]:self-end", className)}
+      className={cn(
+        "relative size-[240px] overflow-hidden rounded-full bg-wa-badge-muted shadow-wa-bubble in-data-[direction=outgoing]:self-end",
+        className
+      )}
       {...props}
     >
       <video
@@ -148,26 +225,26 @@ function VideoNoteMessage({
         poster={poster}
         playsInline
         loop
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPlay={() => onPlayingChange(true)}
+        onPause={() => onPlayingChange(false)}
         className="size-full object-cover"
-        onClick={() => (ref.current?.paused ? ref.current.play() : ref.current?.pause())}
+        onClick={() => onPlayingChange(!playing)}
       />
       {!playing && (
         <button
           type="button"
           aria-label="Play"
-          onClick={() => void ref.current?.play()}
+          onClick={() => onPlayingChange(true)}
           className="absolute inset-0 flex cursor-pointer items-center justify-center"
         >
           <span className="flex size-14 items-center justify-center rounded-full bg-black/50 text-white">
-            <Play className="size-7 fill-current" />
+            <IcPlayArrowFilled className="size-7" />
           </span>
         </button>
       )}
       {duration && (
         <span className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">
-          <Video className="size-3" /> {duration}
+          <IcVideocam className="size-3" /> {duration}
         </span>
       )}
     </div>
@@ -198,7 +275,7 @@ function EventMessage({
   onRespond?: () => void
   /** Event happens on a WhatsApp call instead of a place. */
   call?: "voice" | "video"
-  /** "Event canceled" (WAWebEventsMessageComponent). */
+  /** "Event canceled". */
   canceled?: boolean
   /** Your RSVP; with `onResponse` the Going / Maybe / Not going row is shown. */
   response?: "going" | "maybe" | "not-going"
@@ -207,26 +284,53 @@ function EventMessage({
   onEdit?: () => void
 }) {
   return (
-    <div data-slot="event-message" className={cn("w-[min(320px,100%)]", className)} {...props}>
+    <div
+      data-slot="event-message"
+      className={cn("w-[320px] max-w-full", className)}
+      {...props}
+    >
       <div className="flex gap-3 px-3 pt-3 pb-2">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-wa-avatar-red text-wa-avatar-red-foreground">
-          <CalendarDays className="size-6" />
+          <IcCalendarMonth className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className={cn("text-base leading-[21px] font-medium", canceled && "line-through")}>{title}</div>
-          {canceled && <div className="text-sm text-wa-negative-emphasized">Event canceled</div>}
+          <div
+            className={cn(
+              "text-base leading-[21px] font-medium",
+              canceled && "line-through"
+            )}
+          >
+            {title}
+          </div>
+          {canceled && (
+            <div className="text-sm text-wa-negative-emphasized">
+              Event canceled
+            </div>
+          )}
           <div className="text-sm text-wa-bubble-meta">{date}</div>
           {call ? (
-            <div className="text-sm text-wa-link">{call === "video" ? "WhatsApp video call" : "WhatsApp voice call"}</div>
+            <div className="text-sm text-wa-link">
+              {call === "video" ? "WhatsApp video call" : "WhatsApp voice call"}
+            </div>
           ) : (
             location && <div className="text-sm text-wa-link">{location}</div>
           )}
-          {description && <div className="mt-1 line-clamp-3 text-sm">{description}</div>}
-          {going != null && <div className="mt-1 text-xs text-wa-bubble-meta">{going} going</div>}
+          {description && (
+            <div className="mt-1 line-clamp-3 text-sm">{description}</div>
+          )}
+          {going != null && (
+            <div className="mt-1 text-xs text-wa-bubble-meta">
+              {going} going
+            </div>
+          )}
         </div>
       </div>
       {onResponse && !canceled && (
-        <div role="radiogroup" aria-label="Respond" className="flex border-t border-black/10 dark:border-white/10 [&>*+*]:border-l [&>*+*]:border-black/10 dark:[&>*+*]:border-white/10">
+        <div
+          role="radiogroup"
+          aria-label="Respond"
+          className="flex border-t border-black/10 dark:border-white/10 [&>*+*]:border-l [&>*+*]:border-black/10 dark:[&>*+*]:border-white/10"
+        >
           {(
             [
               ["going", "Going"],
@@ -241,8 +345,10 @@ function EventMessage({
               aria-checked={response === v}
               onClick={() => onResponse(v)}
               className={cn(
-                "h-10 flex-1 cursor-pointer text-sm transition-colors hover:bg-wa-bubble-overlay",
-                response === v ? "font-medium text-wa-action-emphasized" : "text-foreground"
+                "h-10 flex-1 cursor-pointer text-sm",
+                response === v
+                  ? "font-medium text-wa-action-emphasized"
+                  : "text-foreground"
               )}
             >
               {label}
@@ -254,7 +360,7 @@ function EventMessage({
         <button
           type="button"
           onClick={onEdit}
-          className="h-10 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
+          className="h-10 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized dark:border-white/10"
         >
           Edit event
         </button>
@@ -263,7 +369,7 @@ function EventMessage({
         <button
           type="button"
           onClick={onRespond}
-          className="h-10 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
+          className="h-10 w-full cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized dark:border-white/10"
         >
           Respond
         </button>
@@ -279,9 +385,20 @@ function MediaDownloadOverlay({
   progress,
   onDownload,
   ...props
-}: React.ComponentProps<"div"> & { size?: string; progress?: number; onDownload?: () => void }) {
+}: React.ComponentProps<"div"> & {
+  size?: string
+  progress?: number
+  onDownload?: () => void
+}) {
   return (
-    <div data-slot="media-download-overlay" className={cn("absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-md", className)} {...props}>
+    <div
+      data-slot="media-download-overlay"
+      className={cn(
+        "absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-md",
+        className
+      )}
+      {...props}
+    >
       <button
         type="button"
         onClick={onDownload}
@@ -289,15 +406,29 @@ function MediaDownloadOverlay({
       >
         {progress != null ? (
           <svg viewBox="0 0 50 50" className="size-6">
-            <circle cx="25" cy="25" r="20" fill="none" stroke="white" strokeOpacity={0.3} strokeWidth="4" />
             <circle
-              cx="25" cy="25" r="20" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round"
+              cx="25"
+              cy="25"
+              r="20"
+              fill="none"
+              stroke="white"
+              strokeOpacity={0.3}
+              strokeWidth="4"
+            />
+            <circle
+              cx="25"
+              cy="25"
+              r="20"
+              fill="none"
+              stroke="white"
+              strokeWidth="4"
+              strokeLinecap="round"
               className="origin-center -rotate-90"
               strokeDasharray={`${(progress / 100) * 126} 126`}
             />
           </svg>
         ) : (
-          <Download className="size-5" />
+          <IcDownload className="size-5" />
         )}
         {size}
       </button>
@@ -305,36 +436,84 @@ function MediaDownloadOverlay({
   )
 }
 
-/** WAWebMediaMissingModal: media whose file is gone from the phone. */
-export type MissingMediaKind = "photo" | "video" | "voice" | "document" | "sticker" | "gif" | "contact" | "media"
+/** Media whose file is gone from the phone. */
+export type MissingMediaKind =
+  | "photo"
+  | "video"
+  | "voice"
+  | "document"
+  | "sticker"
+  | "gif"
+  | "contact"
+  | "media"
 
-export const MISSING_MEDIA: Record<MissingMediaKind, { title: string; body: string }> = {
-  photo: { title: "Photo unavailable", body: "Can't view this photo because it's no longer on your phone." },
-  video: { title: "Video unavailable", body: "Can't play this video because it's no longer on your phone." },
-  voice: { title: "Voice message unavailable", body: "Can't play this voice message because it's no longer on your phone." },
-  document: { title: "Document unavailable", body: "Can't download this document because it's no longer on your phone." },
-  sticker: { title: "Sticker unavailable", body: "Can't download this sticker because it's no longer on your phone." },
-  gif: { title: "GIF unavailable", body: "Can't view this GIF because it's no longer on your phone." },
-  contact: { title: "Contact unavailable", body: "Can't view this contact because it's no longer on your phone." },
-  media: { title: "Media message unavailable", body: "This video is unavailable. Please try again." },
+export const MISSING_MEDIA: Record<
+  MissingMediaKind,
+  { title: string; body: string }
+> = {
+  photo: {
+    title: "Photo unavailable",
+    body: "Can't view this photo because it's no longer on your phone.",
+  },
+  video: {
+    title: "Video unavailable",
+    body: "Can't play this video because it's no longer on your phone.",
+  },
+  voice: {
+    title: "Voice message unavailable",
+    body: "Can't play this voice message because it's no longer on your phone.",
+  },
+  document: {
+    title: "Document unavailable",
+    body: "Can't download this document because it's no longer on your phone.",
+  },
+  sticker: {
+    title: "Sticker unavailable",
+    body: "Can't download this sticker because it's no longer on your phone.",
+  },
+  gif: {
+    title: "GIF unavailable",
+    body: "Can't view this GIF because it's no longer on your phone.",
+  },
+  contact: {
+    title: "Contact unavailable",
+    body: "Can't view this contact because it's no longer on your phone.",
+  },
+  media: {
+    title: "Media message unavailable",
+    body: "This video is unavailable. Please try again.",
+  },
 }
 
 const SPEEDS = [1, 1.5, 2] as const
 
-/** WAWebVideoPlaybackSpeedButton: cycles 1.0× → 1.5× → 2.0×. */
-function PlaybackSpeedButton({
+/** Cycles 1.0× → 1.5× → 2.0×. */
+function VideoPlaybackSpeedButton({
   className,
   value,
   onValueChange,
   ...props
-}: Omit<React.ComponentProps<"button">, "value"> & { value: number; onValueChange: (v: number) => void }) {
+}: Omit<React.ComponentProps<"button">, "value"> & {
+  value: number
+  onValueChange: (v: number) => void
+}) {
   return (
     <button
       type="button"
       data-slot="playback-speed"
       aria-label={`Playback speed ${value.toFixed(1)}×`}
-      onClick={() => onValueChange(SPEEDS[(SPEEDS.indexOf(value as (typeof SPEEDS)[number]) + 1) % SPEEDS.length])}
-      className={cn("h-6 min-w-11 cursor-pointer rounded-full bg-black/50 px-2 text-xs font-semibold text-white tabular-nums", className)}
+      onClick={() =>
+        onValueChange(
+          SPEEDS[
+            (SPEEDS.indexOf(value as (typeof SPEEDS)[number]) + 1) %
+              SPEEDS.length
+          ]
+        )
+      }
+      className={cn(
+        "h-6 min-w-11 cursor-pointer rounded-full bg-black/50 px-2 text-xs font-semibold text-white tabular-nums",
+        className
+      )}
       {...props}
     >
       {value.toFixed(1)}×
@@ -342,4 +521,11 @@ function PlaybackSpeedButton({
   )
 }
 
-export { AlbumMessage, ViewOnceMessage, VideoNoteMessage, EventMessage, MediaDownloadOverlay, PlaybackSpeedButton }
+export {
+  AlbumMessage,
+  ViewOnceMessage,
+  VideoNoteMessage,
+  EventMessage,
+  MediaDownloadOverlay,
+  VideoPlaybackSpeedButton,
+}

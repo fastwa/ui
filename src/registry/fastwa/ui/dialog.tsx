@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { XIcon } from "lucide-react"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
 
 import { cn } from "@/lib/utils"
 
@@ -44,13 +44,23 @@ function DialogOverlay({
   )
 }
 
+const dialogWidths = {
+  sm: "sm:max-w-[280px]",
+  md: "sm:max-w-[400px]",
+  lg: "sm:max-w-[560px]",
+  xl: "sm:max-w-[680px]",
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = false,
+  size = "lg",
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Widths: 280, 400, 560 and 680px. */
+  size?: keyof typeof dialogWidths
 }) {
   return (
     <DialogPortal>
@@ -58,8 +68,9 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-3xl bg-popover p-6 text-popover-foreground shadow-wa-dialog outline-none sm:max-w-[480px]",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-[28px] bg-popover p-6 text-popover-foreground ring-1 ring-input outline-none ring-inset",
           "duration-200 ease-wa-emphasized data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          dialogWidths[size],
           className
         )}
         {...props}
@@ -70,7 +81,7 @@ function DialogContent({
             data-slot="dialog-close"
             className="absolute top-4 right-4 flex size-10 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors outline-none hover:bg-wa-highlight focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <XIcon className="size-6" />
+            <IcClose className="size-6" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
@@ -109,7 +120,10 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-xl leading-7 font-normal text-foreground", className)}
+      className={cn(
+        "text-[22px] leading-7 font-normal text-foreground",
+        className
+      )}
       {...props}
     />
   )

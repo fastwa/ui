@@ -9,7 +9,8 @@ import { Toaster as Sonner, toast, type ToasterProps } from "sonner"
  */
 function Toaster(props: ToasterProps) {
   return (
-    <Sonner data-slot="toaster"
+    <Sonner
+      data-slot="toaster"
       position="bottom-left"
       offset={24}
       gap={8}
@@ -18,7 +19,7 @@ function Toaster(props: ToasterProps) {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-[var(--width)] min-h-12 items-center gap-3 rounded-xl bg-wa-inverse px-4 py-3 text-sm text-wa-inverse-foreground shadow-wa-floating",
+            "flex w-[var(--width)] min-h-12 items-center gap-3 rounded-3xl bg-wa-inverse px-6 py-2 text-sm text-wa-inverse-foreground shadow-wa-toast has-[[data-icon]]:pl-4 has-[[data-button]]:pr-2",
           title: "font-normal",
           description: "text-xs opacity-80",
           icon: "[&_svg]:size-5",
@@ -28,11 +29,14 @@ function Toaster(props: ToasterProps) {
             "shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-sm opacity-80 hover:opacity-100",
           closeButton:
             "!bg-wa-inverse !text-wa-inverse-foreground !border-transparent",
-          error: "[&_[data-icon]]:text-wa-negative-emphasized dark:[&_[data-icon]]:text-destructive",
+          error:
+            "[&_[data-icon]]:text-wa-negative-emphasized dark:[&_[data-icon]]:text-destructive",
           success: "[&_[data-icon]]:text-primary",
         },
       }}
-      style={{ "--width": "min(400px, calc(100vw - 48px))" } as React.CSSProperties}
+      style={
+        { "--width": "min(360px, calc(100vw - 48px))" } as React.CSSProperties
+      }
       {...props}
     />
   )

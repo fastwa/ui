@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot } from "radix-ui"
-import { ChevronRight } from "lucide-react"
+import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
@@ -58,13 +58,14 @@ function ListItem({
   destructive?: boolean
   interactive?: boolean
 }) {
-  const Comp = (asChild ? Slot.Root : interactive ? "button" : "div") as "button"
+  const Comp = (
+    asChild ? Slot.Root : interactive ? "button" : "div"
+  ) as "button"
   return (
     <Comp
       role="listitem"
       data-slot="list-item"
       data-destructive={destructive || undefined}
-      /* WAWebDrawerItem */
       title={props.disabled ? "Disabled drawer item" : props.title}
       className={cn(
         "group/list-item mx-2 flex min-h-[52px] w-[calc(100%-1rem)] items-center gap-4 rounded-xl px-4 py-3 text-left outline-none",
@@ -84,7 +85,8 @@ const listItemIconVariants = cva(
   {
     variants: {
       variant: {
-        default: "size-6 text-muted-foreground group-data-[destructive]/list-item:text-wa-negative-emphasized",
+        default:
+          "size-6 text-muted-foreground group-data-[destructive]/list-item:text-wa-negative-emphasized",
         primary: "size-12 rounded-full bg-primary text-primary-foreground",
         muted: "size-12 rounded-full bg-wa-wash text-muted-foreground",
       },
@@ -160,7 +162,7 @@ function ListItemTrailing({
       {...props}
     >
       {children}
-      {chevron && <ChevronRight />}
+      {chevron && <IcChevronRight />}
     </span>
   )
 }

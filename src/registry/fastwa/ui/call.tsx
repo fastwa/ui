@@ -1,23 +1,18 @@
 "use client"
 
 import * as React from "react"
-import {
-  Link2,
-  Lock,
-  Mic,
-  MicOff,
-  MonitorUp,
-  MoreVertical,
-  Phone,
-  PhoneIncoming,
-  PhoneMissed,
-  PhoneOff,
-  PhoneOutgoing,
-  UserPlus,
-  Video,
-  VideoOff,
-  Volume2,
-} from "lucide-react"
+import { MicOff, MonitorUp, VideoOff } from "lucide-react"
+import { IcCall } from "@/registry/fastwa/icons/ic-call"
+import { IcCallEndFilled } from "@/registry/fastwa/icons/ic-call-end-filled"
+import { IcLink } from "@/registry/fastwa/icons/ic-link"
+import { IcLock } from "@/registry/fastwa/icons/ic-lock"
+import { IcMic } from "@/registry/fastwa/icons/ic-mic"
+import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
+import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
+import { IcPhoneCallMadeFilled } from "@/registry/fastwa/icons/ic-phone-call-made-filled"
+import { IcPhoneCallbackFilled } from "@/registry/fastwa/icons/ic-phone-callback-filled"
+import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import { IcVolumeUp } from "@/registry/fastwa/icons/ic-volume-up"
 
 import { cn } from "@/lib/utils"
 import { FacePile } from "@/registry/fastwa/ui/avatar"
@@ -26,14 +21,19 @@ export type CallDirection = "incoming" | "outgoing" | "missed"
 export type CallType = "voice" | "video"
 
 /** Phone glyph with direction arrow: muted for incoming/outgoing, red for missed. */
-function CallDirectionIcon({
+function CallLogIcon({
   direction,
   className,
   ...props
 }: React.ComponentProps<"svg"> & {
   direction: CallDirection
 }) {
-  const Icon = direction === "outgoing" ? PhoneOutgoing : direction === "missed" ? PhoneMissed : PhoneIncoming
+  const Icon =
+    direction === "outgoing"
+      ? IcPhoneCallMadeFilled
+      : direction === "missed"
+        ? IcPhoneCallbackFilled
+        : IcPhoneCallbackFilled
   return (
     <Icon
       aria-label={direction}
@@ -42,19 +42,19 @@ function CallDirectionIcon({
         direction === "missed" ? "text-destructive" : "text-muted-foreground",
         className
       )}
-      data-slot="call-direction-icon"
+      data-slot="call-log-icon"
       {...props}
     />
   )
 }
 
 /**
- * Calls tab row (WAWebCallLogEntryCell → WAWebChatCell, 76px): avatar,
+ * Calls tab row (76px): avatar,
  * name, direction icon + "Incoming" / "Outgoing (4)" / "Missed (2)" (red),
  * timestamp on the right. The call button shows on
  * hover when `onCall` is given.
  */
-function CallLogItem({
+function CallLogEntryCell({
   className,
   avatar,
   name,
@@ -80,12 +80,22 @@ function CallLogItem({
   description?: React.ReactNode
   onCall?: () => void
 }) {
-  const verb = direction === "missed" ? "Missed" : direction === "outgoing" ? "Outgoing" : "Incoming"
-  const label = silenced && direction === "missed" ? "Missed (silenced)" : count != null && count > 1 ? `${verb} (${count})` : verb
+  const verb =
+    direction === "missed"
+      ? "Missed"
+      : direction === "outgoing"
+        ? "Outgoing"
+        : "Incoming"
+  const label =
+    silenced && direction === "missed"
+      ? "Missed (silenced)"
+      : count != null && count > 1
+        ? `${verb} (${count})`
+        : verb
   return (
     <div
       role="listitem"
-      data-slot="call-log-item"
+      data-slot="call-log-entry-cell"
       className={cn(
         "group/call mx-3 flex min-h-[76px] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-wa-highlight active:opacity-60",
         className
@@ -95,12 +105,21 @@ function CallLogItem({
       <div className="shrink-0">{avatar}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-base leading-[21px]">{name}</span>
+          <span className="min-w-0 flex-1 truncate text-base leading-[21px]">
+            {name}
+          </span>
           <span className="shrink-0 text-xs text-muted-foreground">{time}</span>
         </div>
-        <div className={cn("flex items-center gap-1 text-sm text-muted-foreground", description == null && direction === "missed" && "text-destructive")}>
-          {description == null && <CallDirectionIcon direction={direction} />}
-          <span className="min-w-0 flex-1 truncate">{description ?? label}</span>
+        <div
+          className={cn(
+            "flex items-center gap-1 text-sm text-muted-foreground",
+            description == null && direction === "missed" && "text-destructive"
+          )}
+        >
+          {description == null && <CallLogIcon direction={direction} />}
+          <span className="min-w-0 flex-1 truncate">
+            {description ?? label}
+          </span>
           {onCall && (
             <button
               type="button"
@@ -111,7 +130,11 @@ function CallLogItem({
               }}
               className="-my-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-wa-action opacity-0 transition-opacity group-hover/call:opacity-100 hover:bg-wa-badge-muted-dot focus-visible:opacity-100"
             >
-              {type === "video" ? <Video className="size-5" /> : <Phone className="size-5" />}
+              {type === "video" ? (
+                <IcVideocam className="size-5" />
+              ) : (
+                <IcCall className="size-5" />
+              )}
             </button>
           )}
         </div>
@@ -121,17 +144,16 @@ function CallLogItem({
 }
 
 /**
- * Calls tab right-hand empty state (WAWebVoipCallsTabRefreshedEmptyState):
- * a card with illustration, title and description, `ActionTile variant="circle"`
+ * Calls tab right-hand empty state: a card with illustration, title and description, `ActionTile variant="circle"`
  * children below it and the end-to-end encryption footer.
  */
-function CallsEmptyState({
+function VoipCallsTabEmptyState({
   className,
   illustration,
   title = "Voice and video calling",
   description = "Share your screen, react with emoji and more, with up to 32 people.",
   children,
-  /** WAWebPrivacyNarrativeE2EMessage copy. */
+  /** End-to-end encryption notice. */
   footer = "Your personal calls are end-to-end encrypted",
   ...props
 }: Omit<React.ComponentProps<"div">, "title"> & {
@@ -142,19 +164,34 @@ function CallsEmptyState({
 }) {
   return (
     <div
-      data-slot="calls-empty-state"
-      className={cn("relative flex min-h-0 flex-1 flex-col items-center justify-center gap-8 bg-wa-surface-emphasized p-8 pb-20 text-center", className)}
+      data-slot="voip-calls-tab-empty-state"
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col items-center justify-center gap-8 bg-wa-surface-emphasized p-8 pb-20 text-center",
+        className
+      )}
       {...props}
     >
-      <div data-slot="calls-empty-state-card" className="flex w-full max-w-[352px] flex-col items-center rounded-3xl bg-background p-6 dark:bg-secondary">
+      <div
+        data-slot="calls-empty-state-card"
+        className="flex w-full max-w-[352px] flex-col items-center rounded-3xl bg-background p-6 dark:bg-secondary"
+      >
         {illustration === undefined ? <CallsIllustration /> : illustration}
         {title && <h2 className="mt-4 text-[22px] leading-7">{title}</h2>}
-        {description && <p className="mt-1.5 text-sm text-balance text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1.5 text-sm text-balance text-muted-foreground">
+            {description}
+          </p>
+        )}
       </div>
-      <div data-slot="calls-empty-state-actions" className="flex flex-wrap justify-center gap-2">{children}</div>
+      <div
+        data-slot="calls-empty-state-actions"
+        className="flex flex-wrap justify-center gap-2"
+      >
+        {children}
+      </div>
       {footer && (
         <p className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-          <Lock className="size-3.5" />
+          <IcLock className="size-3.5" />
           {footer}
         </p>
       )}
@@ -166,7 +203,10 @@ function CallsEmptyState({
  * Laptop with a call card (wds-ill-laptop-calling): the Calls tab
  * empty-state illustration, 132x88 with the web client's fixed colours.
  */
-function CallsIllustration({ className, ...props }: React.ComponentProps<"svg">) {
+function CallsIllustration({
+  className,
+  ...props
+}: React.ComponentProps<"svg">) {
   const clip = React.useId()
   return (
     <svg
@@ -177,14 +217,40 @@ function CallsIllustration({ className, ...props }: React.ComponentProps<"svg">)
       className={cn("h-[88px] w-[132px]", className)}
       {...props}
     >
-      <g stroke="#111b21" strokeLinejoin="round" strokeWidth="1.5" clipPath={`url(#${clip})`}>
-        <path fill="#e6ffda" d="M109.06 82.84h-91.2c-3.6 0-6.5-2.76-6.5-6.16v-58.9c0-3.4 2.9-6.17 6.5-6.17h91.2c3.6 0 6.5 2.76 6.5 6.16v58.86c0 3.4-2.9 6.21-6.5 6.21Z" />
-        <path fill="#e6ffda" d="M1.5 77.52c0 4.44 3.6 8.04 8.04 8.04h107.95c4.44 0 8.04-3.6 8.04-8.04z" />
+      <g
+        stroke="#111b21"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+        clipPath={`url(#${clip})`}
+      >
+        <path
+          fill="#e6ffda"
+          d="M109.06 82.84h-91.2c-3.6 0-6.5-2.76-6.5-6.16v-58.9c0-3.4 2.9-6.17 6.5-6.17h91.2c3.6 0 6.5 2.76 6.5 6.16v58.86c0 3.4-2.9 6.21-6.5 6.21Z"
+        />
+        <path
+          fill="#e6ffda"
+          d="M1.5 77.52c0 4.44 3.6 8.04 8.04 8.04h107.95c4.44 0 8.04-3.6 8.04-8.04z"
+        />
         <path d="M77.51 77.52c0 2.05-1.88 4.42-3.8 4.42H54.34c-2.9 0-4.78-1.94-4.78-4.42" />
-        <path fill="#fcf5eb" strokeLinecap="round" d="M55.2 2.45h70.19a6.1 6.1 0 0 1 6.11 6.1v54.34a5.76 5.76 0 0 1-5.74 5.74H55.2z" />
-        <path fill="#25d366" strokeLinecap="round" d="M59.67 38.78v29.84H31.73a5.75 5.75 0 0 1-5.74-5.74V8.18a5.75 5.75 0 0 1 5.74-5.73h27.94z" />
-        <path strokeLinecap="round" d="M33.88 33.02H53.6m-19.72-7.79H53.6M33.88 40.72H53.6M31.9 7.05l3.4 3.39m-3.4-.14 3.25-3.25" />
-        <path fill="#25d366" strokeLinecap="round" d="M88.52 32.6c-.94-1.89 3.34-4.13 3.6-5.16l-.02-.02c.06-.22 0-.45-.07-.67a15 15 0 0 0-3.22-5.79c-.37-.4-.79-.81-1.32-.97-.35-.1-.73-.07-1.08-.02-3.05.48-5.16 3.35-5.54 6.29s.64 5.9 1.86 8.65c2.64 5.9 6.59 11.65 12.52 14.68 2.11 1.09 4.55 1.8 6.86 1.34 1.56-.31 3.13-1.43 3.05-2.95a4.5 4.5 0 0 0-.83-2l-2.64-4.2c-.45-.7-.98-1.46-1.82-1.63-1.74-.34-2.92 2.19-4.68 1.96-.7-.1-6.1-8.22-6.67-9.5" />
+        <path
+          fill="#fcf5eb"
+          strokeLinecap="round"
+          d="M55.2 2.45h70.19a6.1 6.1 0 0 1 6.11 6.1v54.34a5.76 5.76 0 0 1-5.74 5.74H55.2z"
+        />
+        <path
+          fill="#25d366"
+          strokeLinecap="round"
+          d="M59.67 38.78v29.84H31.73a5.75 5.75 0 0 1-5.74-5.74V8.18a5.75 5.75 0 0 1 5.74-5.73h27.94z"
+        />
+        <path
+          strokeLinecap="round"
+          d="M33.88 33.02H53.6m-19.72-7.79H53.6M33.88 40.72H53.6M31.9 7.05l3.4 3.39m-3.4-.14 3.25-3.25"
+        />
+        <path
+          fill="#25d366"
+          strokeLinecap="round"
+          d="M88.52 32.6c-.94-1.89 3.34-4.13 3.6-5.16l-.02-.02c.06-.22 0-.45-.07-.67a15 15 0 0 0-3.22-5.79c-.37-.4-.79-.81-1.32-.97-.35-.1-.73-.07-1.08-.02-3.05.48-5.16 3.35-5.54 6.29s.64 5.9 1.86 8.65c2.64 5.9 6.59 11.65 12.52 14.68 2.11 1.09 4.55 1.8 6.86 1.34 1.56-.31 3.13-1.43 3.05-2.95a4.5 4.5 0 0 0-.83-2l-2.64-4.2c-.45-.7-.98-1.46-1.82-1.63-1.74-.34-2.92 2.19-4.68 1.96-.7-.1-6.1-8.22-6.67-9.5"
+        />
       </g>
       <defs>
         <clipPath id={clip}>
@@ -196,11 +262,11 @@ function CallsIllustration({ className, ...props }: React.ComponentProps<"svg">)
 }
 
 /**
- * Compact ongoing-call bar (WAWebVoipCompactCallingPanel): dark theme,
+ * Compact ongoing-call bar: dark theme,
  * spinner while connecting, Body1 title and a small destructive button
  * (32px tall, 64px min width).
  */
-function CompactCallBar({
+function VoipCompactCallingPanel({
   className,
   title,
   connecting = false,
@@ -215,13 +281,29 @@ function CompactCallBar({
 }) {
   return (
     <div
-      data-slot="compact-call-bar"
-      className={cn("dark flex w-full items-center gap-3 overflow-hidden bg-background px-4 py-2.5 text-foreground select-none", className)}
+      data-slot="voip-compact-calling-panel"
+      className={cn(
+        "dark flex w-full items-center gap-3 overflow-hidden bg-background px-4 py-2.5 text-foreground select-none",
+        className
+      )}
       {...props}
     >
       {connecting && (
-        <svg viewBox="0 0 50 50" className="size-5 animate-[wa-spinner-rotate_2s_linear_infinite] text-primary" aria-hidden>
-          <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" className="animate-[wa-spinner-dash_1.5s_ease-in-out_infinite]" />
+        <svg
+          viewBox="0 0 50 50"
+          className="size-5 animate-[wa-spinner-rotate_2s_linear_infinite] text-primary"
+          aria-hidden
+        >
+          <circle
+            cx="25"
+            cy="25"
+            r="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinecap="round"
+            className="animate-[wa-spinner-dash_1.5s_ease-in-out_infinite]"
+          />
         </svg>
       )}
       <span className="min-w-0 flex-1 truncate text-base">{title}</span>
@@ -237,7 +319,7 @@ function CompactCallBar({
 }
 
 /**
- * Call-link preview from WAWebVoipCreateCallLinksPopup: video/voice link
+ * Call-link preview: video/voice link
  * icon, the link URL, and the "Hosted by" row with the host's avatar.
  * The note under it is the popup's privacy copy.
  */
@@ -257,12 +339,22 @@ function CallLinkCard({
   note?: React.ReactNode
 }) {
   return (
-    <div data-slot="call-link-card" className={cn("flex flex-col gap-4", className)} {...props}>
+    <div
+      data-slot="call-link-card"
+      className={cn("flex flex-col gap-4", className)}
+      {...props}
+    >
       <div className="flex items-center gap-3">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-wa-accent-deemphasized text-wa-accent-emphasized">
-          {type === "video" ? <Video className="size-6" /> : <Phone className="size-6" />}
+          {type === "video" ? (
+            <IcVideocam className="size-6" />
+          ) : (
+            <IcCall className="size-6" />
+          )}
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm text-wa-link">{url}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-wa-link">
+          {url}
+        </span>
       </div>
       <div className="flex items-center gap-3">
         {hostAvatar}
@@ -277,12 +369,11 @@ function CallLinkCard({
 }
 
 /**
- * Call info panel body (WAWebCallLogEntryDetails + WAWebCallLogParticipantsList):
- * an 18px-radius card bordered with lines-divider that summarises the call
+ * Call info panel body: an 18px-radius card bordered with lines-divider that summarises the call
  * ("Outgoing video call at 10:12"), then the participants with their state
  * ("Didn't join", "Called you") and per-person call buttons.
  */
-function CallInfo({
+function CallLogEntryDetails({
   className,
   header,
   direction,
@@ -293,36 +384,66 @@ function CallInfo({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
-  /** WAWebCallLogDataUsageText: e.g. "1.2 MB". */
+  /** E.g. "1.2 MB". */
   dataUsage?: string
   /** Avatar + name block shown above the card. */
   header?: React.ReactNode
   direction: CallDirection
   type?: CallType
   time?: React.ReactNode
-  participants?: { id: string; avatar: React.ReactNode; name: React.ReactNode; state?: "joined" | "missed" | "caller"; onCall?: (type: CallType) => void }[]
+  participants?: {
+    id: string
+    avatar: React.ReactNode
+    name: React.ReactNode
+    state?: "joined" | "missed" | "caller"
+    onCall?: (type: CallType) => void
+  }[]
 }) {
-  const verb = direction === "missed" ? "Missed" : direction === "outgoing" ? "Outgoing" : "Incoming"
+  const verb =
+    direction === "missed"
+      ? "Missed"
+      : direction === "outgoing"
+        ? "Outgoing"
+        : "Incoming"
   return (
-    <div data-slot="call-info" className={cn("flex flex-col gap-4", className)} {...props}>
+    <div
+      data-slot="call-log-entry-details"
+      className={cn("flex flex-col gap-4", className)}
+      {...props}
+    >
       {header}
       <div className="box-border w-full rounded-[18px] border border-border p-4">
         <div className="flex items-center gap-3">
-          <CallDirectionIcon direction={direction} className="size-5" />
-          <span className={cn("text-base", direction === "missed" && "text-destructive")}>
+          <CallLogIcon direction={direction} className="size-5" />
+          <span
+            className={cn(
+              "text-base",
+              direction === "missed" && "text-destructive"
+            )}
+          >
             {verb} {type === "video" ? "video" : "voice"} call
-            {time != null && <span className="text-muted-foreground"> at {time}</span>}
+            {time != null && (
+              <span className="text-muted-foreground"> at {time}</span>
+            )}
           </span>
         </div>
-        {dataUsage && <p className="mt-2 pl-8 text-sm text-muted-foreground">{dataUsage} of data used during this call</p>}
+        {dataUsage && (
+          <p className="mt-2 pl-8 text-sm text-muted-foreground">
+            {dataUsage} of data used during this call
+          </p>
+        )}
         {children}
       </div>
       {participants && participants.length > 0 && (
         <div className="flex w-full flex-col overflow-hidden">
-          <span className="px-1 pt-2 pb-1 text-sm text-muted-foreground">{participants.length} participants</span>
+          <span className="px-1 pt-2 pb-1 text-sm text-muted-foreground">
+            {participants.length} participants
+          </span>
           {participants.map((p) => (
             <div key={p.id} className="flex items-center gap-3 px-1 py-2">
-              <span className="size-10 shrink-0 [&>*]:!size-full">{p.avatar}</span>
+              <span className="size-10 shrink-0 [&>*]:!size-full">
+                {p.avatar}
+              </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-base leading-5">{p.name}</span>
                 {p.state && p.state !== "joined" && (
@@ -333,11 +454,21 @@ function CallInfo({
               </span>
               {p.onCall && (
                 <span className="flex gap-1">
-                  <button type="button" aria-label="Voice call" onClick={() => p.onCall!("voice")} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight">
-                    <Phone className="size-5" />
+                  <button
+                    type="button"
+                    aria-label="Voice call"
+                    onClick={() => p.onCall!("voice")}
+                    className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight"
+                  >
+                    <IcCall className="size-5" />
                   </button>
-                  <button type="button" aria-label="Video call" onClick={() => p.onCall!("video")} className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight">
-                    <Video className="size-5" />
+                  <button
+                    type="button"
+                    aria-label="Video call"
+                    onClick={() => p.onCall!("video")}
+                    className="flex size-9 cursor-pointer items-center justify-center rounded-full text-wa-action hover:bg-wa-highlight"
+                  >
+                    <IcVideocam className="size-5" />
                   </button>
                 </span>
               )}
@@ -370,11 +501,13 @@ function CallLinkItem({
       {...props}
     >
       <span className="flex size-[49px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Link2 className="size-6 -rotate-45" />
+        <IcLink className="size-6 -rotate-45" />
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-base leading-[21px]">{title}</span>
-        <span className="truncate text-sm text-muted-foreground">{description}</span>
+        <span className="truncate text-sm text-muted-foreground">
+          {description}
+        </span>
       </span>
     </button>
   )
@@ -417,10 +550,17 @@ function CallHeader({
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-base font-medium">{title}</span>
-        {status && <span className="text-sm text-white/60 tabular-nums">{status}</span>}
+        {status && (
+          <span className="text-sm text-white/60 tabular-nums">{status}</span>
+        )}
         {encrypted && (
           <span className="mt-0.5 flex items-center gap-1 text-xs text-white/50">
-            <svg viewBox="0 0 12 12" className="size-3" fill="currentColor" aria-hidden>
+            <svg
+              viewBox="0 0 12 12"
+              className="size-3"
+              fill="currentColor"
+              aria-hidden
+            >
               <path d="M6 1a2.75 2.75 0 0 0-2.75 2.75V5H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-.25V3.75A2.75 2.75 0 0 0 6 1Zm1.5 4h-3V3.75a1.5 1.5 0 0 1 3 0V5Z" />
             </svg>
             End-to-end encrypted
@@ -556,8 +696,10 @@ function CallControlButton({
           (active
             ? "bg-white text-[#0a0a0a] hover:bg-white/90"
             : "bg-white/10 text-white hover:bg-white/20"),
-        variant === "end" && "w-16 bg-[#ea0038] text-white hover:bg-[#ea0038]/90",
-        variant === "accept" && "bg-primary text-primary-foreground hover:bg-primary/90",
+        variant === "end" &&
+          "w-16 bg-[#ea0038] text-white hover:bg-[#ea0038]/90",
+        variant === "accept" &&
+          "bg-primary text-primary-foreground hover:bg-primary/90",
         className
       )}
       {...props}
@@ -592,27 +734,39 @@ function DefaultCallControls({
     <CallControls data-slot="default-call-controls" {...props}>
       {onMore && (
         <CallControlButton label="More" onClick={onMore}>
-          <MoreVertical />
+          <IcMoreVert />
         </CallControlButton>
       )}
-      <CallControlButton label={cameraOff ? "Turn camera on" : "Turn camera off"} active={cameraOff} onClick={onToggleCamera}>
-        {cameraOff ? <VideoOff /> : <Video />}
+      <CallControlButton
+        label={cameraOff ? "Turn camera on" : "Turn camera off"}
+        active={cameraOff}
+        onClick={onToggleCamera}
+      >
+        {cameraOff ? <VideoOff /> : <IcVideocam />}
       </CallControlButton>
-      <CallControlButton label={muted ? "Unmute" : "Mute"} active={muted} onClick={onToggleMute}>
-        {muted ? <MicOff /> : <Mic />}
+      <CallControlButton
+        label={muted ? "Unmute" : "Mute"}
+        active={muted}
+        onClick={onToggleMute}
+      >
+        {muted ? <MicOff /> : <IcMic />}
       </CallControlButton>
       {onToggleShare && (
-        <CallControlButton label="Share screen" active={sharing} onClick={onToggleShare}>
+        <CallControlButton
+          label="Share screen"
+          active={sharing}
+          onClick={onToggleShare}
+        >
           <MonitorUp />
         </CallControlButton>
       )}
       {onAddParticipant && (
         <CallControlButton label="Add participant" onClick={onAddParticipant}>
-          <UserPlus />
+          <IcPersonAdd />
         </CallControlButton>
       )}
       <CallControlButton label="End call" variant="end" onClick={onEnd}>
-        <PhoneOff />
+        <IcCallEndFilled />
       </CallControlButton>
     </CallControls>
   )
@@ -658,7 +812,11 @@ function IncomingCall({
       <div className="min-w-0 flex-1">
         <div className="truncate text-base font-medium">{name}</div>
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          {type === "video" ? <Video className="size-4" /> : <Volume2 className="size-4" />}
+          {type === "video" ? (
+            <IcVideocam className="size-4" />
+          ) : (
+            <IcVolumeUp className="size-4" />
+          )}
           {subtitle ?? (type === "video" ? "Video call" : "Voice call")}
         </div>
       </div>
@@ -668,7 +826,7 @@ function IncomingCall({
         onClick={onDecline}
         className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-destructive text-white transition-transform active:scale-95"
       >
-        <PhoneOff className="size-5" />
+        <IcCallEndFilled className="size-5" />
       </button>
       <button
         type="button"
@@ -676,14 +834,18 @@ function IncomingCall({
         onClick={onAccept}
         className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
       >
-        {type === "video" ? <Video className="size-5" /> : <Phone className="size-5" />}
+        {type === "video" ? (
+          <IcVideocam className="size-5" />
+        ) : (
+          <IcCall className="size-5" />
+        )}
       </button>
     </div>
   )
 }
 
 /** Call event bubble inside a chat ("Missed voice call", "Video call 12 min"). */
-function CallMessage({
+function MessageNotificationCallLog({
   className,
   direction,
   type = "voice",
@@ -697,7 +859,7 @@ function CallMessage({
   unanswered,
   ...props
 }: React.ComponentProps<"div"> & {
-  /** Group call log (WAWebMessageNotificationCallLog): "Missed group call". */
+  /** Group call log: "Missed group call". */
   group?: boolean
   /** Outgoing call nobody picked up: "No answer". */
   unanswered?: boolean
@@ -706,10 +868,10 @@ function CallMessage({
   title?: React.ReactNode
   detail?: React.ReactNode
   time?: React.ReactNode
-  /** Group call bubble (WAWebCallLogIcceBubble): "{time} • {n} joined". */
+  /** Group call bubble: "{time} • {n} joined". */
   joined?: number
   onCallBack?: () => void
-  /** Button label; one-on-one bubbles use "Call {name}" (WAWebOneOnOneIcceCallBubble). */
+  /** Button label; one-on-one bubbles use "Call {name}". */
   actionLabel?: React.ReactNode
 }) {
   const defaultTitle =
@@ -720,11 +882,11 @@ function CallMessage({
       : `${type === "video" ? "Video" : "Voice"} call`
   return (
     <div
-      data-slot="call-message"
-      className={cn("flex w-[min(280px,100%)] flex-col", className)}
+      data-slot="message-notification-call-log"
+      className={cn("flex w-[280px] max-w-full flex-col", className)}
       {...props}
     >
-      <div className="flex items-center gap-3 px-3 pt-2.5 pb-2">
+      <div className="relative flex items-center gap-3 px-3 pt-2.5 pb-3">
         <span
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-full",
@@ -733,21 +895,38 @@ function CallMessage({
               : "bg-wa-bubble-overlay text-wa-bubble-meta"
           )}
         >
-          {type === "video" ? <Video className="size-5" /> : <Phone className="size-5" />}
+          {type === "video" ? (
+            <IcVideocam className="size-5" />
+          ) : (
+            <IcCall className="size-5" />
+          )}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium">{title ?? defaultTitle}</div>
+          <div className="truncate text-sm font-medium">
+            {title ?? defaultTitle}
+          </div>
           <div className="flex items-center gap-1 text-xs text-wa-bubble-meta">
-            {detail ?? (joined != null ? `${time ?? ""} \u2022 ${joined} joined` : direction === "missed" ? "Click to call back" : unanswered ? "No answer" : null)}
+            {detail ??
+              (joined != null
+                ? `${time ?? ""} \u2022 ${joined} joined`
+                : direction === "missed"
+                  ? "Click to call back"
+                  : unanswered
+                    ? "No answer"
+                    : null)}
           </div>
         </div>
-        {time && joined == null && <span className="self-end text-[11px] text-wa-bubble-meta">{time}</span>}
+        {time && joined == null && (
+          <span className="absolute end-[7px] bottom-[3px] text-[11px] leading-[15px] text-wa-bubble-meta">
+            {time}
+          </span>
+        )}
       </div>
       {onCallBack && (
         <button
           type="button"
           onClick={onCallBack}
-          className="h-10 cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized hover:bg-wa-bubble-overlay dark:border-white/10"
+          className="h-10 cursor-pointer border-t border-black/10 text-sm font-medium text-wa-action-emphasized dark:border-white/10"
         >
           {actionLabel}
         </button>
@@ -757,28 +936,39 @@ function CallMessage({
 }
 
 /**
- * Round call-link thumbnail (WAWebCallLinkPreviewThumbnail): phone or
+ * Round call-link thumbnail: phone or
  * camera glyph centred on surface-default.
  */
-function CallLinkThumbnail({ className, type = "voice", ...props }: React.ComponentProps<"span"> & { type?: CallType }) {
+function CallLinkPreviewThumbnail({
+  className,
+  type = "voice",
+  ...props
+}: React.ComponentProps<"span"> & { type?: CallType }) {
   return (
     <span
-      data-slot="call-link-thumbnail"
-      className={cn("flex size-full items-center justify-center rounded-full bg-background text-foreground", className)}
+      data-slot="call-link-preview-thumbnail"
+      className={cn(
+        "flex size-full items-center justify-center rounded-full bg-background text-foreground",
+        className
+      )}
       {...props}
     >
-      {type === "video" ? <Video className="size-1/2 fill-current" /> : <Phone className="size-1/2 fill-current" />}
+      {type === "video" ? (
+        <IcVideocam className="size-1/2" />
+      ) : (
+        <IcCall className="size-1/2" />
+      )}
     </span>
   )
 }
 
 /**
- * Ongoing call row at the top of the calls list (WAWebCallLogJoinOngoingCell):
+ * Ongoing call row at the top of the calls list:
  * "Ongoing voice call" with Join, Join here when the call is on another of
- * your devices (WAWebVoipCallTransferJoinHereButton), or Return while you
+ * your devices, or Return while you
  * are in it.
  */
-function OngoingCallItem({
+function CallLogJoinOngoingCell({
   className,
   avatar,
   name,
@@ -797,41 +987,65 @@ function OngoingCallItem({
   onAction?: () => void
 }) {
   return (
-    <div data-slot="ongoing-call-item" className={cn("mx-3 flex h-[72px] items-center gap-3 rounded-xl px-3", className)} {...props}>
+    <div
+      data-slot="call-log-join-ongoing-cell"
+      className={cn(
+        "mx-3 flex h-[72px] items-center gap-3 rounded-xl px-3",
+        className
+      )}
+      {...props}
+    >
       <span className="size-[49px] shrink-0 [&>*]:!size-full">{avatar}</span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-base leading-[21px]">{name}</span>
         <span className="flex items-center gap-1 truncate text-sm text-primary">
-          {type === "video" ? <Video className="size-4" /> : <Phone className="size-4" />}
+          {type === "video" ? (
+            <IcVideocam className="size-4" />
+          ) : (
+            <IcCall className="size-4" />
+          )}
           {type === "video" ? "Ongoing video call" : "Ongoing voice call"}
         </span>
       </span>
-      {participants && participants.length > 0 && <FacePile size={24}>{participants}</FacePile>}
+      {participants && participants.length > 0 && (
+        <FacePile size={24}>{participants}</FacePile>
+      )}
       <button
         type="button"
         onClick={onAction}
         className={cn(
           "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium",
-          state === "return" ? "bg-wa-accent-deemphasized text-wa-accent-emphasized" : "bg-primary text-primary-foreground hover:bg-primary/90"
+          state === "return"
+            ? "bg-wa-accent-deemphasized text-wa-accent-emphasized"
+            : "bg-primary text-primary-foreground hover:bg-primary/90"
         )}
       >
-        {state !== "return" && (type === "video" ? <Video className="size-4" /> : <Phone className="size-4" />)}
-        {state === "return" ? "Return" : state === "join-here" ? "Join here" : "Join"}
+        {state !== "return" &&
+          (type === "video" ? (
+            <IcVideocam className="size-4" />
+          ) : (
+            <IcCall className="size-4" />
+          ))}
+        {state === "return"
+          ? "Return"
+          : state === "join-here"
+            ? "Join here"
+            : "Join"}
       </button>
     </div>
   )
 }
 
 export {
-  CallLinkThumbnail,
-  OngoingCallItem,
-  CallInfo,
+  CallLinkPreviewThumbnail,
+  CallLogJoinOngoingCell,
+  CallLogEntryDetails,
   CallLinkCard,
-  CallsEmptyState,
+  VoipCallsTabEmptyState,
   CallsIllustration,
-  CompactCallBar,
-  CallDirectionIcon,
-  CallLogItem,
+  VoipCompactCallingPanel,
+  CallLogIcon,
+  CallLogEntryCell,
   CallLinkItem,
   CallScreen,
   CallHeader,
@@ -842,5 +1056,5 @@ export {
   CallControlButton,
   DefaultCallControls,
   IncomingCall,
-  CallMessage,
+  MessageNotificationCallLog,
 }

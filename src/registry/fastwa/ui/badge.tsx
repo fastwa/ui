@@ -12,19 +12,22 @@ const badgeVariants = cva(
         /** Unread counter (green). */
         unread: "bg-primary text-primary-foreground",
         /** Unread counter on a muted chat. */
-        muted: "bg-wa-badge-muted-dot text-muted-foreground",
+        muted:
+          "bg-wa-badge-muted text-muted-foreground shadow-[inset_0_0_0_0.5px_var(--input)]",
         /** Soft accent label: "Business", "Admin"... */
-        tonal: "bg-wa-accent-deemphasized text-wa-accent-emphasized font-medium",
+        tonal:
+          "bg-wa-accent-deemphasized text-wa-accent-emphasized font-medium",
         /** Neutral label. */
         secondary: "bg-wa-badge-muted text-foreground font-medium",
-        outline: "text-muted-foreground font-medium ring-1 ring-input ring-inset",
+        outline:
+          "text-muted-foreground font-medium ring-1 ring-input ring-inset",
         destructive: "bg-destructive text-white",
         warning: "bg-wa-warning-deemphasized text-foreground font-medium",
       },
       size: {
-        default: "h-5 min-w-5 px-1.5 text-xs",
-        sm: "h-4 min-w-4 px-1 text-[11px]",
-        lg: "h-6 min-w-6 px-2.5 text-xs",
+        default: "h-5 min-w-5 px-1 text-xs",
+        sm: "h-4 min-w-4 px-1 text-xs leading-4",
+        lg: "h-6 min-w-6 px-2 text-xs",
       },
     },
     defaultVariants: { variant: "unread", size: "default" },
@@ -55,7 +58,10 @@ function BadgeDot({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="badge-dot"
-      className={cn("inline-block size-2.5 shrink-0 rounded-full bg-primary", className)}
+      className={cn(
+        "inline-block size-3 shrink-0 rounded-full bg-primary",
+        className
+      )}
       {...props}
     />
   )

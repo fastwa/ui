@@ -7,10 +7,16 @@ type Platform = "mac" | "windows"
 
 const labels: Record<Platform, Record<Modifier, string>> = {
   mac: { mod: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", super: "⌘" },
-  windows: { mod: "Ctrl", ctrl: "Ctrl", alt: "Alt", shift: "Shift", super: "Win" },
+  windows: {
+    mod: "Ctrl",
+    ctrl: "Ctrl",
+    alt: "Alt",
+    shift: "Shift",
+    super: "Win",
+  },
 }
 
-/** Single key cap (WDSShortcut container: surface-highlight, 6px radius). */
+/** Single key cap (surface-highlight, 6px radius). */
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
@@ -41,8 +47,7 @@ function Shortcut({
   platform?: Platform
 }) {
   const parts = [...modifiers.map((m) => labels[platform][m]), ...keys]
-  const text =
-    platform === "windows" ? parts.join("+") : parts.join("")
+  const text = platform === "windows" ? parts.join("+") : parts.join("")
   return (
     <Kbd
       data-slot="shortcut"

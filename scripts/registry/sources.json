@@ -1,0 +1,1039 @@
+{
+  "components": {
+    "blocks/calls-app/call-view.tsx": {
+      "CallView": ["WAWebVoipCallLinkLoadingPreview"]
+    },
+    "blocks/calls-app/contact-avatar.tsx": {
+      "ContactAvatar": ["WAWebCallLogEntryChatImage"]
+    },
+    "blocks/calls-app/dialogs.tsx": {
+      "CallDialogs": [
+        "WAWebVoipCallsTabClearCallLogDialog",
+        "WAWebVoipCreateCallLinksPopup",
+        "WAWebVoipCallsTabScheduleCallModal",
+        "WAWebVoipCallsTabDrawerFavorites"
+      ]
+    },
+    "blocks/calls-app/sidebar.tsx": {
+      "CallLog": [
+        "WAWebVoipCallsTabNotificationsOffBanner",
+        "WAWebVoipCallsTabPermissionsOffBanner",
+        "WAWebVoipCallsTabAwarenessPromo"
+      ]
+    },
+    "blocks/calls-app/use-calls.tsx": {
+      "useCallsState": [
+        "WAWebVoipCallsTabSelectCallsBar",
+        "WAWebVoipCallsTabDrawerFavorites",
+        "WAWebVoipOutgoingLoadingPreview",
+        "WAWebCallTimer",
+        "WAWebVoipPopoutOpeningPlaceholder",
+        "WAWebVoipCameraAutoOffModal",
+        "WAWebVoipCameraPermissionDeniedGuide",
+        "WAWebVoipScreenShareUpdateAppModal"
+      ]
+    },
+    "blocks/chat-app/app-nav.tsx": {
+      "AppNav": ["WAWebVoipCallingNavNux", "WAWebSharableEventNavBarItem"]
+    },
+    "blocks/chat-app/butterbar.tsx": {
+      "Butterbar": [
+        "WAWeb*Butterbar",
+        "WAWebOfflineButterbar",
+        "WAWebPrimaryButterbar",
+        "WAWebResumeButterbar",
+        "WAWebOfflineProgressButterbar",
+        "WAWebOfflineResumeProgressToastbar",
+        "WAWebLocaleManualUpdateButterbar",
+        "WAWebBrigadingButterBar",
+        "WAWebChatButterbar",
+        "WAWebLogoutReasonBanner",
+        "WAWebManagedAccountBanner",
+        "WAWebChatContact",
+        "WAWebNativeContactsNuxPopup",
+        "WAWebAccountTakeOverBanner"
+      ]
+    },
+    "blocks/chat-app/cart-dialog.tsx": {
+      "CartDialog": ["WAWebCartDrawer"]
+    },
+    "blocks/chat-app/chat-app.tsx": {
+      "ChatApp": ["WAWebMain"]
+    },
+    "blocks/chat-app/chat-dialogs.tsx": {
+      "ChatDialogs": [
+        "WAWebGroupSettingsConfirmationContent",
+        "WAWebPrivacyNarrativeE2ESummary",
+        "WAWebEphemeralSettings",
+        "WAWebAfterReadNux",
+        "WAWebAfterReadDurationPopup",
+        "WAWebEphemeralKicNux",
+        "WAWebKicNux"
+      ]
+    },
+    "blocks/chat-app/chat-filters.tsx": {
+      "ChatFilters": [
+        "WAWebChatListSearch",
+        "WAWebListChatListFilterRightClickMenu",
+        "WAWebChatListFilterListsDropdown",
+        "WAWebChatListFiltersDynamic"
+      ],
+      "ChatSelectionBar": [
+        "WAWebSelectAllMenuBarItem",
+        "WAWebClearSelectedChatsDropdownItem",
+        "WAWebDeleteSelectedChatsDropdownItem",
+        "WAWebMixedMultiSelectBar"
+      ],
+      "SEARCH_PLACEHOLDER": ["WAWebChatListSearch"]
+    },
+    "blocks/chat-app/chats-panel.tsx": {
+      "ChatRow": [
+        "WAWebChatCellV2",
+        "WAWebArchiveMenuItem",
+        "WAWebChatContextMenuItemEditList",
+        "WAWebChatContextMenuItemUnlock",
+        "WAWebDeleteMenuItem"
+      ],
+      "ChatsPanel": [
+        "WAWebLockedChatsDrawer",
+        "WAWebChatLockedEntryPoint",
+        "WAWebNotificationsM1Butterbar",
+        "WAWebChatlistCallingActivationBanner",
+        "WAWebAddFavoriteButton",
+        "WAWebChatlistItem"
+      ],
+      "ORG_DIRECTORY": ["WAWebChatlistPanelFunctionalLegacy"]
+    },
+    "blocks/chat-app/confirm-contacts.tsx": {
+      "ConfirmContacts": [
+        "WAWebBlockContactDialogV2",
+        "WAWebCheckmarkInfoModal",
+        "WAWebPsaBlockContactPopup",
+        "WAWebCAPIGroupAboutModal",
+        "WAWebOutContactSmsInviteConfirmModal",
+        "WAWebSafetyToolsModal",
+        "WAWebSharePhoneNumberModal",
+        "WAWebDeleteContactPopup",
+        "WAWebReportContactDialogV2",
+        "WAWebReportGroupDialogV2",
+        "WAWebFailedToSaveContactPopup",
+        "WAWebOutContactInviteConfirmDialog",
+        "WAWebOutContactInviteFailureDialog"
+      ]
+    },
+    "blocks/chat-app/confirm-dialog.tsx": {
+      "ConfirmDialog": [
+        "WAWebDeleteChatDialogV2",
+        "WAWebGuidePopup",
+        "WAWebClearChatPopup",
+        "WAWebChatContextMenuItemPin",
+        "WAWebChatLockArchivePopup",
+        "WAWebMarkAllChatsAsReadChatlistHeaderDropdownItem",
+        "WAWebScreenLockChatlistHeaderDropdownItem"
+      ]
+    },
+    "blocks/chat-app/confirm-groups.tsx": {
+      "ConfirmGroups": [
+        "WAWebGroupLinkResetConfirmationModal",
+        "WAWebRemoveLinkJoinedMembersModal",
+        "WAWebMembersRemovedAlert",
+        "WAWebGroupSafetyToolsModal",
+        "WAWebSuspendedGroupModalV2",
+        "WAWebLeaveAndReportGroupModal",
+        "WAWebExitAndDeleteGroupDialogV2"
+      ]
+    },
+    "blocks/chat-app/confirm-messages.tsx": {
+      "ConfirmMessages": [
+        "WAWebDeleteMessagesPopup",
+        "WAWebReportSpamPopup",
+        "WAWebReportPopupBase",
+        "WAWebReportToAdminPopup",
+        "WAWebPDFNErrorModals",
+        "WAWebMediaMissingModal",
+        "WAWebHarmfulFileWarningModal",
+        "WAWebMediaUnsupportedModal",
+        "WAWebMediaNotReadableModal",
+        "WAWebMessageHistoryBundleMessage",
+        "WAWebMessageMultiVcard",
+        "WAWebWebSearchPopup",
+        "WAWebSharableEventLinkDialogs"
+      ]
+    },
+    "blocks/chat-app/contact-info.tsx": {
+      "ContactInfo": [
+        "WAWebDetailImage",
+        "WAWebGroupInfoSubjectInput",
+        "WAWebGroupInfoCreatedBySection",
+        "WAWebChatInfoPhoneNumberVisibilityIndicator",
+        "WAWebContactInfoLinkedSocialAccounts",
+        "WAWebGroupInviteLinkDrawer",
+        "WAWebMemberLabelComponents",
+        "WAWebMuteRow",
+        "WAWebContactInfoCard",
+        "WAWebDeleteContactPopup"
+      ],
+      "EditContact": [
+        "WAWebContactEditDrawer",
+        "WAWebContactEditDrawerLayoutV2"
+      ]
+    },
+    "blocks/chat-app/conversation-footer.tsx": {
+      "ConversationFooter": ["WAWebSelectModeFooter"]
+    },
+    "blocks/chat-app/conversation-header.tsx": {
+      "ConversationHeader": [
+        "WAWebCheckmarkInfoModal",
+        "WAWebUserSubtitle",
+        "WAWebGroupCallDropdownWithTrigger",
+        "WAWebGroupCallParticipantSelector",
+        "WAWebContactMenuDropdown",
+        "WAWebScheduleMessageButton",
+        "WAWebExportChatMenuItem"
+      ],
+      "Presence": ["WAWebChatstateInfo"]
+    },
+    "blocks/chat-app/conversation.tsx": {
+      "Conversation": [
+        "WAWebIntroPanel",
+        "WAWebDragAndDrop",
+        "WAWebPinnedMessagesBanner",
+        "WAWebGroupDescriptionBanner",
+        "WAWebGroupCatchUpButton",
+        "WAWebJumpToButtons"
+      ]
+    },
+    "blocks/chat-app/data.tsx": {
+      "Chat": ["WAWebScheduledChatPreview", "WAWebReactionCellDetailThumb"],
+      "Message": ["WAWebMsgSendFailIcon", "WAWebInteractiveBubble"],
+      "editWindowPassed": ["WAWebMessageEditModal"],
+      "initialChats": [
+        "WAWebScheduledChatPreview",
+        "WAWebChatGroupSafetyCheckedMessagePreview",
+        "WAWebChatGroupSuspendedMessagePreview"
+      ]
+    },
+    "blocks/chat-app/forward-dialog.tsx": {
+      "ForwardDialog": ["WAWebMultiSelectChatList"]
+    },
+    "blocks/chat-app/group-permissions.tsx": {
+      "GroupPermissions": [
+        "WAWebNewGroupPermissionsSettings",
+        "WAWebMultiSelectDdm",
+        "WAWebGroupMembershipFormPermissionsRowText",
+        "WAWebExistingGroupPermissionsContent",
+        "WAWebGroupAdminSelection"
+      ]
+    },
+    "blocks/chat-app/left-drawers.tsx": {
+      "NewContactDrawer": [
+        "WAWebContactEditAddInfoButtons",
+        "WAWebFailedToSaveContactPopup"
+      ],
+      "StarredDrawer": ["WAWebStarredDrawerV2"]
+    },
+    "blocks/chat-app/list-dialogs.tsx": {
+      "ListDialogs": [
+        "WAWebLabelEditInput",
+        "WAWebCreateOrEditListDrawer",
+        "WAWebAddToListModal"
+      ]
+    },
+    "blocks/chat-app/lock-dialogs.tsx": {
+      "LockDialogs": ["WAWebChatLockSetupCodeModal"]
+    },
+    "blocks/chat-app/message-body.tsx": {
+      "GifPlayOverlay": ["WAWebMessageGif"],
+      "MessageBody": [
+        "WAWebMessageText",
+        "WAWebMediaVideoLinkPreview",
+        "WAWebMessageQuarantined",
+        "WAWebQuarantinedAttachmentInterstitial",
+        "WAWebCallLogIcceBubble",
+        "WAWebOneOnOneIcceCallBubble",
+        "WAWebMessageVcard",
+        "WAWebMessageLiveLocation",
+        "WAWebMessageComponent"
+      ]
+    },
+    "blocks/chat-app/message-dialogs.tsx": {
+      "MessageDialogs": [
+        "WAWebScheduledMsgLimitDialog",
+        "WAWebViewRepliesThreadsModal",
+        "WAWebExternalLinkPopup",
+        "WAWebSuspiciousLinkPopup",
+        "WAWebMessageEditModal",
+        "WAWebPinMessageModal",
+        "WAWebQuarantinedAttachmentInterstitial"
+      ]
+    },
+    "blocks/chat-app/message-menu.tsx": {
+      "MessageMenu": [
+        "WAWebMessageAuthorDropdownItem",
+        "WAWebReportToAdminPopup",
+        "WAWebKicNux",
+        "WAWebMessageRevoked",
+        "WAWebMessageContextMenu",
+        "WAWebMessageGroupedSticker",
+        "WAWebMediaStickerPack",
+        "WAWebShowExternalStickerFavoriteErrorToast"
+      ],
+      "ReactButton": ["WAWebMessageHoverBar"]
+    },
+    "blocks/chat-app/message-thread.tsx": {
+      "MessageThread": [
+        "WAWebConversationLoadMoreMessages",
+        "WAWebConversationSpam",
+        "WAWebMessageGroupNotification",
+        "WAWebMembersRemovedAlert",
+        "WAWebCagEventsAwarenessBanner",
+        "WAWebGroupSafetyToolsModal",
+        "WAWebMessageNotification",
+        "WAWebMessageSelectCheckbox",
+        "WAWebChatLastMsg",
+        "WAWebConversationPanelContextMenu"
+      ]
+    },
+    "blocks/chat-app/people-dialogs.tsx": {
+      "PeopleDialogs": [
+        "WAWebContactsModal",
+        "WAWebSelectModal",
+        "WAWebMemberLabelCreateUpdateModal",
+        "WAWebNameGroupModal",
+        "WAWebGroupHistoryNewMemberAddDialog",
+        "WAWebGroupHistoryNewMemberToggleRow",
+        "WAWebVcardModalDetails",
+        "WAWebVcardWidChoiceModal"
+      ]
+    },
+    "blocks/chat-app/side-panels.tsx": {
+      "SidePanels": [
+        "WAWebMediaGalleryView",
+        "WAWebMediaHubEmptyGalleryEntryPoint",
+        "WAWebGalaxyFlowsDrawer"
+      ]
+    },
+    "blocks/chat-app/sidebar.tsx": {
+      "ResizeHandle": ["WAWebChatlistResizeHandle"]
+    },
+    "blocks/chat-app/use-chat.tsx": {
+      "useChatState": [
+        "WAWebChatLockCodeModal",
+        "WAWebMessageEditModal",
+        "WAWebPinMessageModal",
+        "WAWebLockedChatsDrawer",
+        "WAWebVcardModalDetails",
+        "WAWebVcardWidChoiceModal",
+        "WAWebViewRepliesThreadsModal",
+        "WAWebContactEditDrawer",
+        "WAWebMultiSelectChatList",
+        "WAWebCartDrawer",
+        "WAWebJumpToButtons",
+        "WAWebLabelsDropdown",
+        "WAWebChatListFiltersNewListButton",
+        "WAWebSelectModeFooter",
+        "WAWebContactsModal",
+        "WAWebNameGroupModal",
+        "WAWebGroupHistoryNewMemberAddDialog",
+        "WAWebContactPhoneNumberFields",
+        "WAWebDragAndDrop",
+        "WAWebLimitSharingSettingRow",
+        "WAWebPrivacyNarrativeE2ESummary",
+        "WAWebKicNux",
+        "WAWebNewGroupPermissionsSettings"
+      ]
+    },
+    "blocks/communities-app/admin-dialogs.tsx": {
+      "AdminDialogs": [
+        "WAWebSubgroupJoinModal",
+        "WAWebNewSubgroupSuggestionDrawer",
+        "WAWebCommunitySettingsDrawer",
+        "WAWebCommunityPromoteDemotePopups",
+        "WAWebCommunityTransferOwnershipFlow",
+        "WAWebCommunityAdminSelfDemotePopup",
+        "WAWebRemoveFromCommunityConfirmationPopup",
+        "WAWebDeleteCommunityAndSubgroupsPopup"
+      ]
+    },
+    "blocks/communities-app/community-home.tsx": {
+      "CommunityHome": [
+        "WAWebCommunityHomeTopCard",
+        "WAWebCommunityHomeDescriptionSection",
+        "WAWebCommunityHomeJoinedSubgroups",
+        "WAWebCommunityHomeUnjoinedSubgroups",
+        "WAWebCommunityInfoMembersSection",
+        "WAWebEventsInChatDrawer",
+        "WAWebEventsDrawerEventCell",
+        "WAWebNewSubgroupSuggestionDrawer",
+        "WAWebCommunityHomeActionsSection"
+      ]
+    },
+    "blocks/communities-app/community-view.tsx": {
+      "CommunityView": [
+        "WAWebSubgroupSwitcherButton",
+        "WAWebMessageCommunityGeneralChatWelcome",
+        "WAWebMessageCommunityGeneralChatAutoAddDisabledNotification",
+        "WAWebMessageCommunityLinkGroupTitle",
+        "WAWebMessageCommunityLinkGroup",
+        "WAWebMessageCommunityEmptySubgroupWelcome",
+        "WAWebMessageCommunitySubgroupWelcomeTitle",
+        "WAWebMessageCommunitySubgroupWelcome",
+        "WAWebCommunitySpeakerIcon",
+        "WAWebCommunitySubgroupSwitcher",
+        "WAWebMessageCommunityCard",
+        "WAWebMessageCommunityWelcomeAdminTitle",
+        "WAWebMessageCommunityWelcomeAdmin",
+        "WAWebMessageCommunityWelcomeMember",
+        "WAWebMessageCommunityWelcomeSubgroup",
+        "WAWebCommunityAnnouncementsMsgBar",
+        "WAWebCommunityTabbedInfoDrawer",
+        "WAWebGroupInfoIntegritySection",
+        "WAWebSuspendedCommunityMsgBar",
+        "WAWebMidDrawerEmptyState"
+      ]
+    },
+    "blocks/communities-app/data.tsx": {
+      "Community": ["WAWebSuspendedCommunityMsgBar"],
+      "DEFAULT_DESCRIPTION": ["WAWebNewCommunityInfoDrawer"],
+      "Group": ["WAWebSubgroupJoinModal"],
+      "SUGGESTIONS": ["WAWebCommunitySubgroupSuggestion"]
+    },
+    "blocks/communities-app/group-dialogs.tsx": {
+      "GroupDialogs": [
+        "WAWebCommunitySubgroupsLimitReachedPopup",
+        "WAWebGroupsModal",
+        "WAWebCommunitySubgroupSuggestionsDrawer",
+        "WAWebCommunitySubgroupSuggestionsModals",
+        "WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit",
+        "WAWebCommunityLinkingFailedModal"
+      ]
+    },
+    "blocks/communities-app/join-dialogs.tsx": {
+      "JoinDialogs": ["WAWebGroupMembershipFormJoinStep"]
+    },
+    "blocks/communities-app/member-dialogs.tsx": {
+      "MemberDialogs": [
+        "WAWebReportSpamPopup",
+        "WAWebLeaveCommunityModalV2",
+        "WAWebCommunityLeaveErrorModals",
+        "WAWebLeaveCommunityAnnouncementGroupPopup",
+        "WAWebCagPhoneNumberPrivacyNux",
+        "WAWebPhoneNumberPrivacyNux",
+        "WAWebCommunityPopupNux"
+      ]
+    },
+    "blocks/communities-app/sidebar.tsx": {
+      "Sidebar": [
+        "WAWebCommunitySubgroupSuggestionsDrawer",
+        "WAWebNewCommunityInfoDrawer",
+        "WAWebNewCommunityNux",
+        "WAWebEmptyCommunityTabNux",
+        "WAWebCommunitySuspendedMessagePreview"
+      ]
+    },
+    "blocks/communities-app/use-communities.tsx": {
+      "useCommunitiesState": [
+        "WAWebNewCommunityNux",
+        "WAWebCommunityPopupNux",
+        "WAWebCommunitySubjectChangePopups",
+        "WAWebCagPhoneNumberPrivacyNux",
+        "WAWebCommunityTabbedInfoDrawer",
+        "WAWebCommunitySubgroupSuggestionsDrawer",
+        "WAWebCommunityAddGroupConfirmationPopup",
+        "WAWebGroupMembershipFormJoinStep"
+      ]
+    },
+    "blocks/settings-app/choice-dialogs.tsx": {
+      "ChoiceDialogs": ["WAWebLanguageDrawer"]
+    },
+    "blocks/settings-app/controls.tsx": {
+      "ChoiceDialog": ["WAWebSettingsPopup"],
+      "onSettingsGridKeyDown": ["WAWebSettingsListGrid"]
+    },
+    "blocks/settings-app/data.tsx": {
+      "BLUR_PRESETS": ["WAWebPrivacyModeBlurConfig"],
+      "PAGES": ["WAWebSettingsStepIcon", "WAWebSettingsPopupSteps"],
+      "VISIBILITY": ["WAWebPrivacyVisibilityEditDrawer"]
+    },
+    "blocks/settings-app/detail.tsx": {
+      "SettingsDetail": [
+        "WAWebTempBanScreen",
+        "WAWebDefenseModeLockedInterstitial"
+      ]
+    },
+    "blocks/settings-app/dialogs.tsx": {
+      "SettingsDialogs": [
+        "WAWebEphemeralNux",
+        "WAWebSupportOfflinePopUp",
+        "WAWebCallScreeningIntroDialog",
+        "WAWebSelectContactsExceptModal"
+      ]
+    },
+    "blocks/settings-app/help-dialog.tsx": {
+      "HelpDialog": [
+        "WAWebSendFeedbackModal",
+        "WAWebWhatsNewModal",
+        "WAWebSupportChatConfirmationModal",
+        "WDSDialogProfilePhoto",
+        "WAWebWallpaperDrawer"
+      ]
+    },
+    "blocks/settings-app/pages-general.tsx": {
+      "GeneralPages": [
+        "WAWebNotificationBanners",
+        "WAWebHistorySyncSettingItem",
+        "WAWebMeTabSpeechBubble",
+        "WAWebMediaUploadQualitySettings",
+        "WAWebAutoDownloadSettings",
+        "WAWebSettingsCheckList",
+        "WAWebHelpDrawer"
+      ]
+    },
+    "blocks/settings-app/pages-notifications.tsx": {
+      "NotificationPages": [
+        "WAWebNotReceivingNotificationsBanner",
+        "WAWebDirectMessagesNotificationsDrawer",
+        "WAWebGroupMessagesNotificationsDrawer",
+        "WAWebGranularNotificationsDrawer",
+        "WAWebCallsNotificationsDrawer",
+        "WAWebCallingNotificationsDropdown",
+        "WAWebCallingNotificationsSection",
+        "WAWebOfflineCallNotificationsToggle",
+        "WAWebMediaAutoDownloadQualitySettings",
+        "WAWebPrivacyVisibilityOption",
+        "WAWebStatusUpdatesNotificationsDrawer"
+      ]
+    },
+    "blocks/settings-app/pages-privacy.tsx": {
+      "PrivacyPages": [
+        "WAWebGroupAddPrivacyTipBanner",
+        "WAWebPrivacyTipBanner",
+        "WAWebDefaultEphemeralityDrawer",
+        "WAWebBlockedDrawer",
+        "WAWebEmptyState",
+        "WAWebPrivacyModeCustomizePanel",
+        "WAWebPrivacyModeBlurPresetDrawer",
+        "WAWebPrivacySettingsCallsDrawer",
+        "WAWebSecurityDrawer",
+        "WAWebScreenLockDrawer"
+      ]
+    },
+    "blocks/settings-app/use-settings.tsx": {
+      "useSettingsState": [
+        "WAWebSendFeedbackModal",
+        "WAWebWhatsNewModal",
+        "WAWebSupportChatConfirmationModal",
+        "WDSDialogProfilePhoto",
+        "WAWebWallpaperDrawer",
+        "WAWebDoNotDisturbSettings",
+        "WAWebCallingNotificationsDropdown",
+        "WAWebNotificationBanners",
+        "WAWebAutoDownloadSettings",
+        "WAWebMediaAutoDownloadQualitySettings",
+        "WAWebHistorySyncSettingItem",
+        "WAWebPrivacyModeCustomizePanel",
+        "WAWebPrivacyModeBlurPresetDrawer",
+        "WAWebPasscodeSetup",
+        "WAWebPasscodeRemoval",
+        "WAWebAppLockConfirmationDialog",
+        "WAWebSelectContactsExceptModal"
+      ]
+    },
+    "blocks/status-app/status-app.tsx": {
+      "StatusApp": [
+        "WAWebStatusLastPostPreview",
+        "WAWebStatusTabHeader",
+        "WAWebMidDrawerEmptyState",
+        "WAWebE2EInfoModalV2",
+        "WAWebStatusPrivacy",
+        "WAWebStatusSelectContactsModal"
+      ]
+    },
+    "ui/action-tile.tsx": {
+      "actionTileVariants": ["WDSActionTile", "WDSActionTileGroup"]
+    },
+    "ui/ai-message.tsx": {
+      "AIFeedbackDialog": ["WAWebBotFeedbackModal"],
+      "AIFileCard": ["WAWebBotFileCard"],
+      "AISuggestions": ["WAWebBotSuggestions"],
+      "AITaskCard": ["WAWebBotTaskCard"]
+    },
+    "ui/alert.tsx": {
+      "alertBannerVariants": ["WDSBanner"]
+    },
+    "ui/app-screens.tsx": {
+      "InactiveTabConflict": ["WAWebInactiveTabConflict"],
+      "LoadingScreen": ["WAWebLoadingScreen"],
+      "LogoutLoadingScreen": ["WAWebLogoutLoadingScreen"],
+      "SmsRegistration": [
+        "WAWebSmsRegistrationPhoneNumberInput",
+        "WAWebSmsRegistrationSubtitle",
+        "WAWebSmsRegistrationConfirmation"
+      ],
+      "TermsUpdateNotice": ["WAWebTosGatedModal"]
+    },
+    "ui/attach-menu.tsx": {
+      "AttachMenu": ["WAWebAttachMenuPopup"]
+    },
+    "ui/audio-composer.tsx": {
+      "AudioComposer": [
+        "WAWebPttRecorder",
+        "WDSIconIcViewOnce",
+        "WAWebPttComposer"
+      ]
+    },
+    "ui/avatar.tsx": {
+      "AvatarSpinner": ["WAWebAvatarSpinner"],
+      "FacePile": ["WAWebFacePile"],
+      "MultiParticipantCallImage": ["WAWebMultiParticipantCallImage"],
+      "avatarVariants": ["WDSProfilePhoto"]
+    },
+    "ui/button.tsx": {
+      "buttonVariants": ["WDSButton", "WDS*ButtonConfig"]
+    },
+    "ui/call.tsx": {
+      "CallLinkCard": ["WAWebVoipCreateCallLinksPopup"],
+      "CallLinkPreviewThumbnail": ["WAWebCallLinkPreviewThumbnail"],
+      "CallLogEntryCell": ["WAWebCallLogEntryCell", "WAWebChatCell"],
+      "CallLogEntryDetails": [
+        "WAWebCallLogEntryDetails",
+        "WAWebCallLogParticipantsList",
+        "WAWebCallLogDataUsageText"
+      ],
+      "CallLogIcon": ["WAWebCallLogIcon"],
+      "CallLogJoinOngoingCell": [
+        "WAWebCallLogJoinOngoingCell",
+        "WAWebVoipCallTransferJoinHereButton"
+      ],
+      "MessageNotificationCallLog": [
+        "WAWebMessageNotificationCallLog",
+        "WAWebCallLogIcceBubble",
+        "WAWebOneOnOneIcceCallBubble"
+      ],
+      "VoipCallsTabEmptyState": [
+        "WAWebVoipCallsTabRefreshedEmptyState",
+        "WAWebPrivacyNarrativeE2EMessage",
+        "WAWebVoipCallsTabEmptyState"
+      ],
+      "VoipCompactCallingPanel": ["WAWebVoipCompactCallingPanel"]
+    },
+    "ui/camera-capture.tsx": {
+      "CameraCapture": ["WAWebCaptureDrawer"]
+    },
+    "ui/chat-extras.tsx": {
+      "MentionPicker": ["WAWebMentionPickerPlugin"],
+      "MentionPill": ["WAWebMentionPill"],
+      "MultiSelectBar": ["WAWebMultiSelectBar"],
+      "PinnedMessagesBanner": ["WAWebPinnedMessagesBanner"]
+    },
+    "ui/chat-list.tsx": {
+      "ChatListItem": ["WAWebChatlistItem"],
+      "ChatListItemCallAction": [
+        "WAWebChatlistOngoingGroupCallJoin",
+        "WAWebChatlistMissedCallCallback",
+        "WAWebChatlistIncomingCallAccept",
+        "WAWebChatlistCallActionSlot"
+      ],
+      "ChatListItemCallPreview": ["WAWebChatlistOngoingCallLogPreviewText"]
+    },
+    "ui/chat-search-drawer.tsx": {
+      "ChatSearchDrawer": ["WAWebSearchZeroState", "WAWebChatSearchDrawer"]
+    },
+    "ui/chat-theme.tsx": {
+      "ChatThemeDrawer": [
+        "WAWebChatThemeDrawer",
+        "WAWebChatThemeMainStep",
+        "WAWebChatThemeAllStep",
+        "WAWebChatThemeGrid",
+        "WAWebChatThemeColorStep",
+        "WAWebChatThemeWallpaperStep"
+      ],
+      "ChatThemePreviewChip": ["WAWebChatThemePreviewChip"]
+    },
+    "ui/commerce.tsx": {
+      "CartQuantityControls": ["WAWebCartQuantityControls"],
+      "OrderDetails": ["WAWebNativeFlowOrderDetailsHeader"],
+      "OrderMessage": ["WAWebMessageBizOrder"],
+      "OrderStatusUpdateDrawer": ["WAWebOrderStatusUpdateDrawer"],
+      "PaymentStatus": ["WAWebPaymentStatus"],
+      "ProductCatalogListItem": ["WAWebProductCatalogListItem"],
+      "ProductCatalogProductThumb": ["WAWebProductCatalogProductThumb"]
+    },
+    "ui/composer.tsx": {
+      "Composer": [
+        "WAWebScheduleMessageButton",
+        "WAWebMessageEditComposer",
+        "WAWebRichTextField",
+        "WAWebComposeBoxPanelsMenu",
+        "WAWebComposeBox"
+      ],
+      "ComposerNotice": [
+        "WAWebAnnouncementsOnlyMsgBar",
+        "WAWebNonMemberGroupMsgBar",
+        "WAWebSuspendedOrTerminatedGroupMsgBarV2"
+      ]
+    },
+    "ui/contact-picker.tsx": {
+      "ContactPhoneNumberFields": [
+        "WAWebCountrySelectField",
+        "WAWebContactPhoneNumberFields"
+      ],
+      "PhoneLookup": ["WAWebContactPhoneNumberFields"],
+      "UnknownContactSection": ["WAWebUnknownContactSection"]
+    },
+    "ui/context-menu.tsx": {
+      "itemClass": ["WDSMenuItemColorConfig"]
+    },
+    "ui/conversation-panel.tsx": {
+      "ConversationMsgs": ["WAWebConversationMsgs"],
+      "ConversationPanel": ["WAWebConversationPanel"]
+    },
+    "ui/date-picker.tsx": {
+      "DatePicker": ["WDSDatePickerTextFieldTrigger"],
+      "DatePickerCalendar": ["WDSDatePickerCalendar"]
+    },
+    "ui/dialog.tsx": {
+      "DialogContent": ["WDSDialog"]
+    },
+    "ui/dialpad.tsx": {
+      "Dialpad": ["WAWebCallsTabDialerContext"]
+    },
+    "ui/dropdown-menu.tsx": {
+      "itemClass": ["WDSMenuItemColorConfig"]
+    },
+    "ui/emoji-order.ts": {
+      "EMOJI_ORDER": ["WAWebEmojiJsonWaEmojiCategory"]
+    },
+    "ui/emoji-picker.tsx": {
+      "EmojiPicker": ["WAWebEmojiPanel"],
+      "useEmojiPicker": ["WAWebEmojiPanelContent"]
+    },
+    "ui/empty-state.tsx": {
+      "BlockingScreen": [
+        "WAWebTempBanScreen",
+        "WAWebDefenseModeLockedInterstitial",
+        "WAWebSupportOfflinePopUp"
+      ],
+      "EmptyState": [
+        "WAWebEmptyState",
+        "WAWebEmptyStateModule",
+        "WAWebEmptyStateActionTile"
+      ]
+    },
+    "ui/expression-picker.tsx": {
+      "ExpressionPicker": ["WAWebExpressionsPanelPicker"]
+    },
+    "ui/flow.tsx": {
+      "FlowDrawer": ["WAFlows*", "WAWebGalaxyFlowsDrawer"],
+      "FlowResponseMessage": ["WAWebInteractiveGalaxyFlowResponseMessage"]
+    },
+    "ui/gif-picker.tsx": {
+      "GifPicker": ["WAWebGifPanel"]
+    },
+    "ui/interactive-message.tsx": {
+      "InteractiveMessage": ["WAWebInteractiveBubble"],
+      "InteractiveMessageCarousel": ["WAWebInteractiveMessageCarousel"],
+      "ListMsgModal": ["WAWebListMsgModal"],
+      "MessageBubbleActions": ["WAWebMessageBubbleActions"]
+    },
+    "ui/kbd.tsx": {
+      "Kbd": ["WDSShortcut"]
+    },
+    "ui/link-device.tsx": {
+      "CodeMatching": ["WAWebShortcakeCodeMatching"],
+      "LinkDeviceAutoLogoutToggle": ["WAWebLinkDeviceAutoLogoutToggle"],
+      "LinkDeviceInstructions": ["WAWebLinkDeviceInstructions"],
+      "LinkDevicePhoneNumberCodeCells": ["WAWebLinkDevicePhoneNumberCodeCells"],
+      "LinkDevicePhoneNumberEntryScreen": [
+        "WAWebLinkDevicePhoneNumberEntryScreen"
+      ],
+      "LinkDeviceQrcode": ["WAWebLinkDeviceQrcode"],
+      "LinkDeviceScreen": ["WAWebLinkDevice*", "WAWebShortcake*"]
+    },
+    "ui/list.tsx": {
+      "ListItem": ["WAWebDrawerItem"]
+    },
+    "ui/media-composer.tsx": {
+      "ComposerMedia": ["WAWebAttachMediaViewOnce"],
+      "MediaComposer": ["WAWebMediaEditor", "WAWebAttachMediaViewOnceNux"]
+    },
+    "ui/media-editor.tsx": {
+      "MediaEditorCanvas": ["WAWebMediaEditor*"]
+    },
+    "ui/media-viewer.tsx": {
+      "MediaGalleryEmpty": [
+        "WAWebMediaHubEmptyGalleryEntryPoint",
+        "WAWebMediaGalleryView"
+      ],
+      "MediaViewer": ["WDSIconIcZoomIn", "WDSIconIcZoomOut"],
+      "PipSharedVideoPlayer": [
+        "WAWebPipSharedVideoPlayer",
+        "WAWebPipVideoControls",
+        "WAWebPipButton",
+        "WAWebPipFullscreenToggleButton"
+      ]
+    },
+    "ui/message-attachments.tsx": {
+      "COPY_LINK_TOAST": ["WAWebCopyLinkToast"],
+      "ContactMessage": ["WAWebMessageVcard"],
+      "DeletedMessage": ["WAWebMessageRevoked"],
+      "ExternalLinkPopupContent": [
+        "WAWebExternalLinkPopup",
+        "WAWebSuspiciousLinkPopup",
+        "WAWebLongLinkPop"
+      ],
+      "GroupInviteMessage": ["WAWebGroupsV4InviteMsg"],
+      "LocationMessage": ["WAWebMessageLocation"],
+      "MediaLinkPreview": ["WAWebMediaLinkPreview"],
+      "MessageForwardedIndicator": ["WAWebMessageForwardedIndicator"],
+      "PollMessage": ["WAWebPollsMessageComponent"]
+    },
+    "ui/message-bubble.tsx": {
+      "EmojiMessage": [
+        "WAWebMessageStaticSingleEmoji",
+        "WAWebMessageMultiEmoji",
+        "WAWebMessageLargeEmoji"
+      ],
+      "GroupChatProfilePicture": ["WAWebGroupChatProfilePicture"],
+      "MessageBubble": ["WAWebTextBubbleRow"],
+      "MessageGroup": ["WAWebMessageWrapper"],
+      "MessageMedia": ["WAWebHdMark"],
+      "MessageMeta": [
+        "WAWebMessageMeta",
+        "WAWebMsgSendFailIcon",
+        "WAWebTextBubbleMeta",
+        "WAWebTextBubbleRow"
+      ],
+      "QuotedMsg": ["WAWebQuotedMsg"],
+      "ReactionsBubble": ["WAWebReactionsBubble"],
+      "Spoiler": ["WAWebSpoiler"],
+      "TextLineClamp": ["WAWebTextLineClamp"]
+    },
+    "ui/message-info-drawer.tsx": {
+      "MessageInfoDrawer": ["WAWebMessageInfoDrawer"]
+    },
+    "ui/message-media.tsx": {
+      "AlbumMessage": ["WAWebAlbumMessageComponent"],
+      "EventMessage": ["WAWebEventsMessageComponent"],
+      "MissingMediaKind": ["WAWebMediaMissingModal"],
+      "VideoNoteMessage": ["WAWebPtvMessageComponent"],
+      "VideoPlaybackSpeedButton": ["WAWebVideoPlaybackSpeedButton"],
+      "ViewOnceMessage": ["WAWebMessageViewOnce", "WAWebViewOnceSunset"]
+    },
+    "ui/message-notification.tsx": {
+      "GroupNotificationContextCard": [
+        "WAWebGroupNotificationContextCard",
+        "WAWebGroupNotificationContextCardActions"
+      ],
+      "MessageDateMarker": [
+        "WAWebMessageDateMarker",
+        "WAWebWrapperSystemBubble"
+      ],
+      "MessageNotification": [
+        "WAWebMessageNotification",
+        "WAWebSystemMessageWithSingleCTA",
+        "WAWebSystemMessageStyles",
+        "WAWebMessageWrapper",
+        "WAWebFormatCTAText"
+      ],
+      "MessageUnread": ["WAWebMessageUnread"]
+    },
+    "ui/message-status.tsx": {
+      "MessageStatus": ["WAWebMessageStatus", "WAWebChatMsgAck"],
+      "SEND_FAIL_REASONS": [
+        "WAWebMsgSendFailIcon",
+        "WAWebMediaMsgFailIcon",
+        "WAWebNewChatMsgCappingSendFailIcon"
+      ]
+    },
+    "ui/music-message.tsx": {
+      "MusicLyricsPanel": ["WAWebMusicLyricsPanel"],
+      "MusicMessage": ["WAWebMusicVinylCard"]
+    },
+    "ui/pdf-viewer.tsx": {
+      "PdfViewer": ["WAWebTPPdfViewer*"]
+    },
+    "ui/poll-composer.tsx": {
+      "PollComposer": [
+        "WAWebAttachMenuPopupItemQuiz",
+        "WAWebPollsCreatePollModal"
+      ]
+    },
+    "ui/popover.tsx": {
+      "PopoverContent": ["WAWebPopover"]
+    },
+    "ui/radio-group.tsx": {
+      "PrivacyVisibilityOption": [
+        "WAWebPrivacyVisibilityOption",
+        "WAWebCheckBoxRound"
+      ]
+    },
+    "ui/reaction-picker.tsx": {
+      "ReactionDetailsPane": [
+        "WAWebReactionDetailsPane",
+        "WAWebReactionDetailsListItem"
+      ],
+      "ReactionPicker": ["WAWebSendReactionsTray"]
+    },
+    "ui/reply-preview.tsx": {
+      "ReplyPreview": ["WAWebQuotedMsg"]
+    },
+    "ui/shortcuts-dialog.tsx": {
+      "ShortcutsDialog": ["WAWebKeyboardShortcutsPopup"]
+    },
+    "ui/status.tsx": {
+      "StatusImageRing": ["WAWebStatusImageRing"]
+    },
+    "ui/sticker-picker.tsx": {
+      "STICKER_CATEGORIES": ["WAWebStickerPanel"],
+      "StickerMessage": ["WAWebMessageStickerBubble"],
+      "StickerPicker": [
+        "WAWebStickerPanel",
+        "WAWebStickerPanelContentStickerItem",
+        "WAWebStickerStoreButton",
+        "WAWebStickerMakerEntryPoint",
+        "WAWebStickerSuggestionResults",
+        "WAWebStickersDetailsDrawerModal",
+        "WAWebStickerDetailsStickerPackInfo",
+        "WAWebStickerPackInfoDetailsDrawerModal",
+        "WAWebStickerPackDrawerButton"
+      ]
+    },
+    "ui/switch.tsx": {
+      "Switch": ["WDSSwitch"]
+    },
+    "ui/typing-indicator.tsx": {
+      "TypingIndicator": ["WAWebMessageBubbleTypingIndicator"]
+    },
+    "ui/voice-message.tsx": {
+      "VoiceMessage": ["WAWebPttAudioPlayer", "WAWebPttAudioMediaState"],
+      "Waveform": ["WAWebPttComposerWaveform"]
+    }
+  },
+  "notInCapture": [
+    "WAWebAccountTakeOverBanner",
+    "WAWebAfterReadDurationPopup",
+    "WAWebAppLockConfirmationDialog",
+    "WAWebAutoDownloadSettings",
+    "WAWebBlockedDrawer",
+    "WAWebCallLogDataUsageText",
+    "WAWebCallLogEntryDetails",
+    "WAWebCallLogParticipantsList",
+    "WAWebCallScreeningIntroDialog",
+    "WAWebCallingNotificationsDropdown",
+    "WAWebCallingNotificationsSection",
+    "WAWebCallsNotificationsDrawer",
+    "WAWebCartDrawer",
+    "WAWebChatInfoPhoneNumberVisibilityIndicator",
+    "WAWebChatThemeAllStep",
+    "WAWebChatThemeColorStep",
+    "WAWebChatThemeGrid",
+    "WAWebChatThemeMainStep",
+    "WAWebChatThemePreviewChip",
+    "WAWebChatThemeWallpaperStep",
+    "WAWebCommunityAddGroupConfirmationPopup",
+    "WAWebCommunityAdminSelfDemotePopup",
+    "WAWebCommunityHomeActionsSection",
+    "WAWebCommunityHomeDescriptionSection",
+    "WAWebCommunityHomeJoinedSubgroups",
+    "WAWebCommunityHomeTopCard",
+    "WAWebCommunityHomeUnjoinedSubgroups",
+    "WAWebCommunityInfoMembersSection",
+    "WAWebCommunityLeaveErrorModals",
+    "WAWebCommunityLinkingFailedModal",
+    "WAWebCommunityPromoteDemotePopups",
+    "WAWebCommunitySpeakerIcon",
+    "WAWebCommunitySubgroupSuggestion",
+    "WAWebCommunitySubgroupSuggestionsDrawer",
+    "WAWebCommunitySubgroupSuggestionsModalsSubgroupSuggestionsApproveLimit",
+    "WAWebCommunityTabbedInfoDrawer",
+    "WAWebCommunityTransferOwnershipFlow",
+    "WAWebContactInfoLinkedSocialAccounts",
+    "WAWebConversationPanelContextMenu",
+    "WAWebCopyLinkToast",
+    "WAWebDefenseModeLockedInterstitial",
+    "WAWebDeleteCommunityAndSubgroupsPopup",
+    "WAWebDeleteMessagesPopup",
+    "WAWebDirectMessagesNotificationsDrawer",
+    "WAWebDoNotDisturbSettings",
+    "WAWebEmptyCommunityTabNux",
+    "WAWebEmptyStateActionTile",
+    "WAWebEphemeralNux",
+    "WAWebEphemeralSettings",
+    "WAWebEventsDrawerEventCell",
+    "WAWebEventsInChatDrawer",
+    "WAWebExistingGroupPermissionsContent",
+    "WAWebGranularNotificationsDrawer",
+    "WAWebGroupAddPrivacyTipBanner",
+    "WAWebGroupAdminSelection",
+    "WAWebGroupHistoryNewMemberAddDialog",
+    "WAWebGroupHistoryNewMemberToggleRow",
+    "WAWebGroupInfoCreatedBySection",
+    "WAWebGroupInfoIntegritySection",
+    "WAWebGroupInfoSubjectInput",
+    "WAWebGroupLinkResetConfirmationModal",
+    "WAWebGroupMembershipFormJoinStep",
+    "WAWebGroupMembershipFormPermissionsRowText",
+    "WAWebGroupMessagesNotificationsDrawer",
+    "WAWebGroupSettingsConfirmationContent",
+    "WAWebHistorySyncSettingItem",
+    "WAWebIntroPanel",
+    "WAWebLanguageDrawer",
+    "WAWebLeaveAndReportGroupModal",
+    "WAWebLeaveCommunityModalV2",
+    "WAWebLimitSharingSettingRow",
+    "WAWebManagedAccountBanner",
+    "WAWebMeTabSpeechBubble",
+    "WAWebMediaAutoDownloadQualitySettings",
+    "WAWebMediaGalleryView",
+    "WAWebMediaHubEmptyGalleryEntryPoint",
+    "WAWebMediaUploadQualitySettings",
+    "WAWebMessageAuthorDropdownItem",
+    "WAWebMessageContextMenu",
+    "WAWebMessageInfoDrawer",
+    "WAWebMessageSelectCheckbox",
+    "WAWebMultiSelectDdm",
+    "WAWebMuteRow",
+    "WAWebNameGroupModal",
+    "WAWebNewCommunityNux",
+    "WAWebNewGroupPermissionsSettings",
+    "WAWebNewSubgroupSuggestionDrawer",
+    "WAWebNotificationBanners",
+    "WAWebOfflineCallNotificationsToggle",
+    "WAWebPasscodeRemoval",
+    "WAWebPasscodeSetup",
+    "WAWebPrivacyModeBlurPresetDrawer",
+    "WAWebPrivacyModeCustomizePanel",
+    "WAWebPrivacySettingsCallsDrawer",
+    "WAWebPrivacyTipBanner",
+    "WAWebPrivacyVisibilityOption",
+    "WAWebPttRecorder",
+    "WAWebRemoveFromCommunityConfirmationPopup",
+    "WAWebReportGroupDialogV2",
+    "WAWebSecurityDrawer",
+    "WAWebSelectContactsExceptModal",
+    "WAWebSelectModeFooter",
+    "WAWebSettingsCheckList",
+    "WAWebSettingsListGrid",
+    "WAWebSettingsPopupSteps",
+    "WAWebStatusLastPostPreview",
+    "WAWebStatusPrivacy",
+    "WAWebStatusSelectContactsModal",
+    "WAWebStatusTabHeader",
+    "WAWebStatusUpdatesNotificationsDrawer",
+    "WAWebStickerMakerEntryPoint",
+    "WAWebStickerStoreButton",
+    "WAWebVoipCallsTabAwarenessPromo",
+    "WAWebVoipCallsTabClearCallLogDialog",
+    "WAWebVoipCallsTabDrawerFavorites",
+    "WAWebVoipCallsTabNotificationsOffBanner",
+    "WAWebVoipCallsTabPermissionsOffBanner",
+    "WAWebVoipCallsTabRefreshedEmptyState",
+    "WAWebVoipCallsTabSelectCallsBar",
+    "WAWebWallpaperDrawer",
+    "WDSActionTileGroup",
+    "WDSDatePickerCalendar",
+    "WDSDatePickerTextFieldTrigger",
+    "WDSIconIcViewOnce"
+  ]
+}

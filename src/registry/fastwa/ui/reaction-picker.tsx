@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { Plus } from "lucide-react"
+import { IcAdd } from "@/registry/fastwa/icons/ic-add"
+import { IcMoodAdd } from "@/registry/fastwa/icons/ic-mood-add"
 
 import { cn } from "@/lib/utils"
 import { Emoji } from "@/registry/fastwa/ui/emoji"
@@ -61,7 +62,7 @@ function ReactionPicker({
           onClick={onMore}
           className="ml-0.5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-wa-highlight text-muted-foreground transition-colors hover:text-foreground"
         >
-          <Plus className="size-5" />
+          <IcAdd className="size-5" />
         </button>
       )}
     </div>
@@ -84,29 +85,38 @@ function ReactionTrigger({
       )}
       {...props}
     >
-      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <circle cx="11" cy="12" r="8" />
-        <path d="M8 14.5c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5M8.5 9.5h.01M13.5 9.5h.01" strokeLinecap="round" strokeWidth="2.2" />
-        <path d="M19.5 2v5M17 4.5h5" strokeLinecap="round" />
-      </svg>
+      <IcMoodAdd className="size-5" />
     </button>
   )
 }
 
-type Reactor = { id: string; name: React.ReactNode; avatar?: React.ReactNode; emoji: string; self?: boolean }
+type Reactor = {
+  id: string
+  name: React.ReactNode
+  avatar?: React.ReactNode
+  emoji: string
+  self?: boolean
+}
 
 /**
- * Who reacted (WAWebReactionDetailsPane): "{n} reactions" title, an All tab
+ * Who reacted: "{n} reactions" title, an All tab
  * plus one tab per emoji, and a list where your own row reads
- * "Click to remove" (WAWebReactionDetailsListItem).
+ * "Click to remove".
  */
-function ReactionDetails({
+function ReactionDetailsPane({
   className,
   reactors,
+  tab,
+  onTabChange,
   onRemove,
   ...props
-}: React.ComponentProps<"div"> & { reactors: Reactor[]; onRemove?: (r: Reactor) => void }) {
-  const [tab, setTab] = React.useState<string | null>(null)
+}: React.ComponentProps<"div"> & {
+  reactors: Reactor[]
+  /** Emoji of the open tab, null for All. */
+  tab: string | null
+  onTabChange: (tab: string | null) => void
+  onRemove?: (r: Reactor) => void
+}) {
   const counts = React.useMemo(() => {
     const m = new Map<string, number>()
     for (const r of reactors) m.set(r.emoji, (m.get(r.emoji) ?? 0) + 1)
@@ -114,8 +124,14 @@ function ReactionDetails({
   }, [reactors])
   const shown = tab ? reactors.filter((r) => r.emoji === tab) : reactors
   return (
-    <div data-slot="reaction-details" className={cn("flex w-[340px] flex-col", className)} {...props}>
-      <p className="px-3 pt-4 text-base select-text">{reactors.length === 1 ? "1 reaction" : `${reactors.length} reactions`}</p>
+    <div
+      data-slot="reaction-details-pane"
+      className={cn("flex w-[340px] flex-col", className)}
+      {...props}
+    >
+      <p className="px-3 pt-4 text-base select-text">
+        {reactors.length === 1 ? "1 reaction" : `${reactors.length} reactions`}
+      </p>
       <div role="tablist" className="flex gap-1 px-2 pt-2">
         {[null, ...counts.map(([e]) => e)].map((e) => {
           const selected = tab === e
@@ -125,14 +141,18 @@ function ReactionDetails({
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setTab(e)}
+              onClick={() => onTabChange(e)}
               className={cn(
                 "flex h-10 cursor-pointer items-center gap-1 border-b-[3px] px-3 text-sm transition-colors",
-                selected ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                selected
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               {e ? <Emoji emoji={e} size={18} /> : "All"}
-              <span>{e ? counts.find(([x]) => x === e)![1] : reactors.length}</span>
+              <span>
+                {e ? counts.find(([x]) => x === e)![1] : reactors.length}
+              </span>
             </button>
           )
         })}
@@ -147,10 +167,16 @@ function ReactionDetails({
               onClick={() => onRemove?.(r)}
               className="flex w-full items-center gap-3 px-4 py-2 text-left enabled:cursor-pointer enabled:hover:bg-wa-highlight"
             >
-              <span className="size-10 shrink-0 [&>*]:!size-full">{r.avatar}</span>
+              <span className="size-10 shrink-0 [&>*]:!size-full">
+                {r.avatar}
+              </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-base">{r.name}</span>
-                {r.self && <span className="text-sm text-muted-foreground">Click to remove</span>}
+                {r.self && (
+                  <span className="text-sm text-muted-foreground">
+                    Click to remove
+                  </span>
+                )}
               </span>
               <Emoji emoji={r.emoji} size={22} />
             </button>
@@ -161,5 +187,10 @@ function ReactionDetails({
   )
 }
 
-export { ReactionPicker, ReactionTrigger, ReactionDetails, DEFAULT_REACTIONS }
+export {
+  ReactionPicker,
+  ReactionTrigger,
+  ReactionDetailsPane,
+  DEFAULT_REACTIONS,
+}
 export type { Reactor }

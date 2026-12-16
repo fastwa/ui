@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { IcCheck } from "@/registry/fastwa/icons/ic-check"
+import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
 
 import { cn } from "@/lib/utils"
 
@@ -27,7 +28,9 @@ function ContextMenuTrigger(
 function ContextMenuGroup(
   props: React.ComponentProps<typeof ContextMenuPrimitive.Group>
 ) {
-  return <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />
+  return (
+    <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />
+  )
 }
 
 function ContextMenuPortal(
@@ -56,17 +59,17 @@ function ContextMenuRadioGroup(
 }
 
 const contentClass = cn(
-  "z-50 max-h-(--radix-context-menu-content-available-height) min-w-[200px] overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-2 text-popover-foreground shadow-wa-menu",
+  "z-50 max-h-(--radix-context-menu-content-available-height) min-w-[150px] overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-1 text-popover-foreground shadow-wa-menu ring-1 ring-border",
   "origin-(--radix-context-menu-content-transform-origin) data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
   "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
 )
 
 const itemClass = cn(
-  "relative flex h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-foreground outline-hidden select-none",
+  "relative flex min-h-9 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-foreground outline-hidden select-none",
   "focus:bg-wa-highlight data-[highlighted]:bg-wa-highlight",
-  // Destructive rows highlight red (WAWebDropdownItem danger).
-  "data-[variant=destructive]:focus:bg-wa-negative-deemphasized data-[variant=destructive]:data-[highlighted]:bg-wa-negative-deemphasized",
-  "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+  // Destructive rows only turn red while highlighted.
+  "data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:data-[highlighted]:bg-destructive/10",
+  "data-[disabled]:pointer-events-none data-[disabled]:text-wa-disabled",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg:not([class*='text-'])]:text-muted-foreground"
 )
 
@@ -82,11 +85,15 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
-      className={cn(itemClass, "data-[inset]:pl-11 data-[state=open]:bg-wa-highlight", className)}
+      className={cn(
+        itemClass,
+        "data-[inset]:pl-11 data-[state=open]:bg-wa-highlight",
+        className
+      )}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <IcChevronRight className="ml-auto" />
     </ContextMenuPrimitive.SubTrigger>
   )
 }
@@ -136,7 +143,7 @@ function ContextMenuItem({
       className={cn(
         itemClass,
         "data-[inset]:pl-11",
-        "data-[variant=destructive]:text-wa-negative-emphasized data-[variant=destructive]:*:[svg]:!text-wa-negative-emphasized",
+        "data-[variant=destructive]:data-[highlighted]:text-wa-negative-emphasized data-[variant=destructive]:data-[highlighted]:*:[svg]:!text-wa-negative-emphasized",
         className
       )}
       {...props}
@@ -160,7 +167,7 @@ function ContextMenuCheckboxItem({
       {children}
       <span className="pointer-events-none absolute right-3 flex size-5 items-center justify-center">
         <ContextMenuPrimitive.ItemIndicator>
-          <CheckIcon className="!text-primary" />
+          <IcCheck className="!text-primary" />
         </ContextMenuPrimitive.ItemIndicator>
       </span>
     </ContextMenuPrimitive.CheckboxItem>
@@ -199,7 +206,10 @@ function ContextMenuLabel({
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
       data-inset={inset}
-      className={cn("px-3 py-2 text-xs font-medium text-muted-foreground data-[inset]:pl-11", className)}
+      className={cn(
+        "px-3 py-2 text-xs font-medium text-muted-foreground data-[inset]:pl-11",
+        className
+      )}
       {...props}
     />
   )
@@ -225,7 +235,10 @@ function ContextMenuShortcut({
   return (
     <span
       data-slot="context-menu-shortcut"
-      className={cn("ml-auto text-xs tracking-wide text-muted-foreground", className)}
+      className={cn(
+        "ml-auto text-xs tracking-wide text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )

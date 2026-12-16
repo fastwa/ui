@@ -1,19 +1,33 @@
 "use client"
 
 import * as React from "react"
-import { ChevronLeft, ChevronRight, Pause, Play, SendHorizontal, Volume2, VolumeX, X } from "lucide-react"
+import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
+import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
+import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcPauseFilled } from "@/registry/fastwa/icons/ic-pause-filled"
+import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
+import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
+import { IcVolumeOff } from "@/registry/fastwa/icons/ic-volume-off"
+import { IcVolumeUp } from "@/registry/fastwa/icons/ic-volume-up"
 
 import { cn } from "@/lib/utils"
 
-/* Geometry ported from WAWebStatusImageRing: a circle of r=50 in a
+/* Ring geometry: a circle of r=50 in a
  * (100 + stroke) viewBox, 10-unit gaps, segments starting at 12 o'clock.
  * Unread segments come first (clockwise from the top), read ones last. */
 const RING_R = 50
 const RING_GAP = 10
 
-function ringDasharray(dash: number, gap: number, count: number, total: number) {
-  return Array.from({ length: count }, (_, i) =>
-    `${dash} ${i === count - 1 ? total - count * (gap + dash) + gap : gap}`
+function ringDasharray(
+  dash: number,
+  gap: number,
+  count: number,
+  total: number
+) {
+  return Array.from(
+    { length: count },
+    (_, i) =>
+      `${dash} ${i === count - 1 ? total - count * (gap + dash) + gap : gap}`
   ).join(" ")
 }
 
@@ -32,7 +46,8 @@ function RingSegments({
 }) {
   const circumference = Math.PI * RING_R * 2
   let gap = RING_GAP
-  if (circumference - RING_GAP * totalDashes < 1) gap = circumference / totalDashes / 1.2
+  if (circumference - RING_GAP * totalDashes < 1)
+    gap = circumference / totalDashes / 1.2
   const dash = (circumference - gap * totalDashes) / totalDashes
   const start = circumference / 4 - gap / 2
   const c = (2 * RING_R + stroke) / 2
@@ -45,20 +60,24 @@ function RingSegments({
       strokeLinecap="round"
       strokeWidth={stroke}
       strokeDashoffset={start + dashesToOffsetBy * (gap + dash)}
-      strokeDasharray={totalDashes !== 1 ? ringDasharray(dash, gap, dashesToDraw, circumference) : undefined}
+      strokeDasharray={
+        totalDashes !== 1
+          ? ringDasharray(dash, gap, dashesToDraw, circumference)
+          : undefined
+      }
       className={className}
     />
   )
 }
 
 /**
- * Segmented status ring around an avatar (WAWebStatusImageRing).
+ * Segmented status ring around an avatar.
  *
  * `size` is the avatar size; the ring sits `inset` px outside it (4 in the
  * status panel, 2 in the chat list), with the stroke inside that gap. The
  * avatar is centred and forced to fill its slot, so any Avatar size works.
  */
-function StatusRing({
+function StatusImageRing({
   className,
   total,
   seen = 0,
@@ -86,15 +105,26 @@ function StatusRing({
   const unread = Math.max(0, total - seen)
   const read = total - unread
   const box = 2 * RING_R + stroke
-  const unreadCls = closeFriends ? "stroke-[var(--status-ring-unread-close-friends,#c15add)]" : "stroke-wa-activity"
+  const unreadCls = closeFriends
+    ? "stroke-[var(--status-ring-unread-close-friends,#c15add)]"
+    : "stroke-wa-activity"
   return (
     <div
-      data-slot="status-ring"
-      className={cn("relative inline-flex shrink-0 items-center justify-center", className)}
+      data-slot="status-image-ring"
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center",
+        className
+      )}
       style={{ width: outer, height: outer, ...style }}
       {...props}
     >
-      <svg width={outer} height={outer} viewBox={`0 0 ${box} ${box}`} className="pointer-events-none absolute inset-0" aria-hidden>
+      <svg
+        width={outer}
+        height={outer}
+        viewBox={`0 0 ${box} ${box}`}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+      >
         {total <= 1 ? (
           <RingSegments
             totalDashes={1}
@@ -106,10 +136,22 @@ function StatusRing({
         ) : (
           <g data-testid="status-ring-broken">
             {unread > 0 && (
-              <RingSegments totalDashes={total} dashesToDraw={unread} dashesToOffsetBy={total} stroke={stroke} className={unreadCls} />
+              <RingSegments
+                totalDashes={total}
+                dashesToDraw={unread}
+                dashesToOffsetBy={total}
+                stroke={stroke}
+                className={unreadCls}
+              />
             )}
             {read > 0 && (
-              <RingSegments totalDashes={total} dashesToDraw={read} dashesToOffsetBy={read} stroke={stroke} className="stroke-wa-status-seen" />
+              <RingSegments
+                totalDashes={total}
+                dashesToDraw={read}
+                dashesToOffsetBy={read}
+                stroke={stroke}
+                className="stroke-wa-status-seen"
+              />
             )}
           </g>
         )}
@@ -168,6 +210,14 @@ export type StatusUpdate = {
   duration?: number
 }
 
+/** Pause, sound and reply text of a StatusViewer. */
+function useStatusViewer() {
+  const [paused, setPaused] = React.useState(false)
+  const [muted, setMuted] = React.useState(true)
+  const [reply, setReply] = React.useState("")
+  return { paused, setPaused, muted, setMuted, reply, setReply }
+}
+
 /**
  * Full-screen status viewer with segmented progress bars, auto-advance,
  * pause on hold, prev/next and a reply field.
@@ -176,9 +226,16 @@ function StatusViewer({
   className,
   updates,
   author,
-  index: indexProp,
-  defaultIndex = 0,
+  index,
   onIndexChange,
+  state: {
+    paused,
+    setPaused,
+    muted: mutedVideo,
+    setMuted: setMutedVideo,
+    reply,
+    setReply,
+  },
   onClose,
   onEnd,
   onReply,
@@ -187,19 +244,15 @@ function StatusViewer({
   updates: StatusUpdate[]
   /** Avatar + name + time. */
   author: React.ReactNode
-  index?: number
-  defaultIndex?: number
-  onIndexChange?: (i: number) => void
+  index: number
+  onIndexChange: (i: number) => void
+  /** From `useStatusViewer()`. */
+  state: ReturnType<typeof useStatusViewer>
   onClose?: () => void
   /** Called after the last update. */
   onEnd?: () => void
   onReply?: (text: string) => void
 }) {
-  const [inner, setInner] = React.useState(defaultIndex)
-  const index = indexProp ?? inner
-  const [paused, setPaused] = React.useState(false)
-  const [mutedVideo, setMutedVideo] = React.useState(true)
-  const [reply, setReply] = React.useState("")
   const update = updates[index]
   const duration = update?.duration ?? 5000
 
@@ -211,10 +264,9 @@ function StatusViewer({
         onEnd?.()
         return
       }
-      if (indexProp === undefined) setInner(next)
-      onIndexChange?.(next)
+      onIndexChange(next)
     },
-    [index, updates.length, onEnd, indexProp, onIndexChange]
+    [index, updates.length, onEnd, onIndexChange]
   )
 
   React.useEffect(() => {
@@ -227,21 +279,27 @@ function StatusViewer({
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [go, onClose])
+  }, [go, onClose, setPaused])
 
   const holdPause = reply.length > 0 || paused
 
   return (
     <div
       data-slot="status-viewer"
-      className={cn("dark relative flex h-full w-full flex-col items-center bg-[#0a0a0a] text-white", className)}
+      className={cn(
+        "dark relative flex h-full w-full flex-col items-center bg-[#0a0a0a] text-white",
+        className
+      )}
       {...props}
     >
       <div className="relative flex h-full w-full max-w-[min(480px,100%)] flex-col">
         {/* progress */}
         <div className="z-10 flex gap-1 px-3 pt-3">
           {updates.map((u, i) => (
-            <span key={u.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
+            <span
+              key={u.id}
+              className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35"
+            >
               {i < index && <span className="block h-full w-full bg-white" />}
               {i === index && (
                 <span
@@ -261,17 +319,40 @@ function StatusViewer({
         {/* header */}
         <div className="z-10 flex items-center gap-2 px-3 py-3">
           <div className="min-w-0 flex-1">{author}</div>
-          <button type="button" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-            {paused ? <Play className="size-5 fill-current" /> : <Pause className="size-5 fill-current" />}
+          <button
+            type="button"
+            aria-label={paused ? "Play" : "Pause"}
+            onClick={() => setPaused((p) => !p)}
+            className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+          >
+            {paused ? (
+              <IcPlayArrowFilled className="size-5" />
+            ) : (
+              <IcPauseFilled className="size-5" />
+            )}
           </button>
           {update?.type === "video" && (
-            <button type="button" aria-label={mutedVideo ? "Unmute" : "Mute"} onClick={() => setMutedVideo((m) => !m)} className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-              {mutedVideo ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+            <button
+              type="button"
+              aria-label={mutedVideo ? "Unmute" : "Mute"}
+              onClick={() => setMutedVideo((m) => !m)}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+            >
+              {mutedVideo ? (
+                <IcVolumeOff className="size-5" />
+              ) : (
+                <IcVolumeUp className="size-5" />
+              )}
             </button>
           )}
           {onClose && (
-            <button type="button" aria-label="Close" onClick={onClose} className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">
-              <X className="size-6" />
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-white/10"
+            >
+              <IcClose className="size-6" />
             </button>
           )}
         </div>
@@ -291,13 +372,35 @@ function StatusViewer({
               {update.text}
             </div>
           ) : update?.type === "video" ? (
-            <video key={update.id} src={update.src} autoPlay muted={mutedVideo} playsInline className="max-h-full max-w-full" />
+            <video
+              key={update.id}
+              src={update.src}
+              autoPlay
+              muted={mutedVideo}
+              playsInline
+              className="max-h-full max-w-full"
+            />
           ) : update?.src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={update.id} src={update.src} alt="" className="max-h-full max-w-full object-contain" />
+            <img
+              key={update.id}
+              src={update.src}
+              alt=""
+              className="max-h-full max-w-full object-contain"
+            />
           ) : null}
-          <button type="button" aria-label="Previous" onClick={() => go(-1)} className="absolute inset-y-0 left-0 w-1/3 cursor-pointer" />
-          <button type="button" aria-label="Next" onClick={() => go(1)} className="absolute inset-y-0 right-0 w-1/3 cursor-pointer" />
+          <button
+            type="button"
+            aria-label="Previous"
+            onClick={() => go(-1)}
+            className="absolute inset-y-0 left-0 w-1/3 cursor-pointer"
+          />
+          <button
+            type="button"
+            aria-label="Next"
+            onClick={() => go(1)}
+            className="absolute inset-y-0 right-0 w-1/3 cursor-pointer"
+          />
         </div>
 
         {update?.caption && (
@@ -321,21 +424,36 @@ function StatusViewer({
               placeholder="Reply…"
               className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm text-white outline-none placeholder:text-white/60 focus:bg-white/15"
             />
-            <button type="submit" aria-label="Send reply" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <SendHorizontal className="size-5" />
+            <button
+              type="submit"
+              aria-label="Send reply"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground"
+            >
+              <IcSendFilled className="size-5" />
             </button>
           </form>
         )}
       </div>
 
-      <button type="button" aria-label="Previous" onClick={() => go(-1)} disabled={index === 0} className="absolute top-1/2 left-6 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-0 md:flex">
-        <ChevronLeft className="size-6" />
+      <button
+        type="button"
+        aria-label="Previous"
+        onClick={() => go(-1)}
+        disabled={index === 0}
+        className="absolute top-1/2 left-6 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-0 md:flex"
+      >
+        <IcChevronLeft className="size-6" />
       </button>
-      <button type="button" aria-label="Next" onClick={() => go(1)} className="absolute top-1/2 right-6 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20 md:flex">
-        <ChevronRight className="size-6" />
+      <button
+        type="button"
+        aria-label="Next"
+        onClick={() => go(1)}
+        className="absolute top-1/2 right-6 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20 md:flex"
+      >
+        <IcChevronRight className="size-6" />
       </button>
     </div>
   )
 }
 
-export { StatusRing, StatusListItem, StatusViewer }
+export { StatusImageRing, StatusListItem, StatusViewer, useStatusViewer }

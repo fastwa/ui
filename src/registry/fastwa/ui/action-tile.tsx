@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { Spinner } from "@/registry/fastwa/ui/spinner"
 
 /**
- * Ported from WDSActionTile / WDSActionTileGroup: an icon over a short label.
+ * An icon over a short label.
  *
  * - `icon`: 60×48 pill on surface-highlight (contact / group / community info:
  *   "Add members", "Invite", "Audio"…).
@@ -13,7 +13,7 @@ import { Spinner } from "@/registry/fastwa/ui/spinner"
  * - `outline`: 92×72 bordered tile with the icon inside (contact info header).
  */
 const actionTileVariants = cva(
-  "group/action-tile relative flex shrink cursor-pointer flex-col items-center box-border outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-40 aria-busy:cursor-wait focus-visible:ring-2 focus-visible:ring-ring",
+  "group/action-tile relative flex shrink cursor-pointer flex-col items-center box-border outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-[0.38] aria-busy:cursor-wait focus-visible:ring-2 focus-visible:ring-ring",
   {
     variants: {
       variant: {
@@ -33,7 +33,8 @@ const actionTileIconVariants = cva(
     variants: {
       variant: {
         icon: "h-12 w-[60px] rounded-full bg-wa-highlight text-wa-action group-active/action-tile:scale-[.94] [&_svg]:size-6",
-        circle: "size-12 rounded-full bg-wa-highlight text-foreground group-active/action-tile:scale-95 [&_svg]:size-5",
+        circle:
+          "size-12 rounded-full bg-wa-highlight text-foreground group-active/action-tile:scale-95 [&_svg]:size-5",
         outline: "text-wa-action-emphasized [&_svg]:size-6",
       },
       tone: {
@@ -69,19 +70,32 @@ function ActionTile({
       className={cn(actionTileVariants({ variant }), className)}
       {...props}
     >
-      <span data-slot="action-tile-icon" className={cn(actionTileIconVariants({ variant, tone }))}>
+      <span
+        data-slot="action-tile-icon"
+        className={cn(actionTileIconVariants({ variant, tone }))}
+      >
         {variant !== "outline" && (
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] group-hover/action-tile:bg-foreground/[.06] group-active/action-tile:bg-foreground/10"
           />
         )}
-        <span className={cn("flex transition-[opacity,filter] duration-[120ms]", loading && "opacity-0 blur-[2px]")}>
+        <span
+          className={cn(
+            "flex transition-[opacity,filter] duration-[120ms]",
+            loading && "opacity-0 blur-[2px]"
+          )}
+        >
           {icon}
         </span>
         {loading && (
           <span className="absolute inset-0 flex items-center justify-center duration-[120ms] animate-in fade-in-0">
-            <Spinner size={20} strokeWidth={5} aria-hidden className="text-current" />
+            <Spinner
+              size={20}
+              strokeWidth={5}
+              aria-hidden
+              className="text-current"
+            />
           </span>
         )}
       </span>
@@ -100,10 +114,18 @@ function ActionTileGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       role="group"
       data-slot="action-tile-group"
-      className={cn("box-border flex w-full justify-center gap-x-4 px-4", className)}
+      className={cn(
+        "box-border flex w-full justify-center gap-x-4 px-4",
+        className
+      )}
       {...props}
     />
   )
 }
 
-export { ActionTile, ActionTileGroup, actionTileVariants, actionTileIconVariants }
+export {
+  ActionTile,
+  ActionTileGroup,
+  actionTileVariants,
+  actionTileIconVariants,
+}

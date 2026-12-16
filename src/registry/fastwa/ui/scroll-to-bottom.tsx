@@ -1,5 +1,6 @@
 import * as React from "react"
-import { AtSign, ChevronDown } from "lucide-react"
+import { IcAlternateEmail } from "@/registry/fastwa/icons/ic-alternate-email"
+import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
 
 import { cn } from "@/lib/utils"
 
@@ -14,7 +15,7 @@ function ScrollToBottom({
     <div className="pointer-events-none absolute right-5 bottom-[84px] z-10 flex flex-col items-center gap-2">
       {mention && (
         <span className="pointer-events-auto flex size-[42px] items-center justify-center rounded-full bg-wa-composer text-wa-action-emphasized shadow-wa-floating">
-          <AtSign className="size-5" />
+          <IcAlternateEmail className="size-5" />
         </span>
       )}
       <button
@@ -27,7 +28,7 @@ function ScrollToBottom({
         )}
         {...props}
       >
-        <ChevronDown className="size-6" />
+        <IcExpandMore className="size-6" />
         {unread != null && unread > 0 && (
           <span className="absolute -top-2 left-1/2 flex h-5 min-w-5 -translate-x-1/2 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
             {unread > 99 ? "99+" : unread}
