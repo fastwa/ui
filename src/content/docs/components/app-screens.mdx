@@ -1,6 +1,6 @@
 ---
 title: App Screens
-description: "Whole-window states: history loading, logging out, open in another window, SMS registration, terms update, Get the app."
+description: "Whole-window states: history loading, logging out, open in another window, SMS registration, and terms update."
 ---
 
 <Preview name="app-screens" />
@@ -17,6 +17,17 @@ import { LoadingScreen } from "@/components/ui/app-screens"
 
 ```tsx
 <LoadingScreen progress={64} stage="downloading" />
+```
+
+`stage` goes from `starting`, the splash with the logo, to `connecting`, `downloading` and `organizing`.
+
+Pass your own `logo`, an svg drawn with `currentColor`. It gets the size, the color and the animation of the stage.
+
+```tsx
+<LoadingScreen
+  stage="starting"
+  logo={<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" /></svg>}
+/>
 ```
 
 ### SMS registration

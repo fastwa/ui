@@ -394,6 +394,25 @@
   }
 }
 
+@keyframes wa-logo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes wa-logo-shimmer {
+  from {
+    inset-inline-start: calc(50% - 180px);
+  }
+  to {
+    inset-inline-start: calc(50% - 36px);
+  }
+}
+
 @keyframes wa-pulse-ring {
   0% {
     transform: scale(1);

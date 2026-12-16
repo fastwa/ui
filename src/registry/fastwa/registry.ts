@@ -41,6 +41,14 @@ const theme: RegistryItem = {
       "34%": { transform: "translateY(0.61px) scale(1.14)" },
       "51%": { transform: "translateY(-1.22px)" },
     },
+    "@keyframes wa-logo-breathe": {
+      "0%, 100%": { transform: "scale(1)" },
+      "50%": { transform: "scale(1.04)" },
+    },
+    "@keyframes wa-logo-shimmer": {
+      from: { "inset-inline-start": "calc(50% - 180px)" },
+      to: { "inset-inline-start": "calc(50% - 36px)" },
+    },
     "@keyframes wa-pulse-ring": {
       "0%": { transform: "scale(1)", opacity: "0.6" },
       "100%": { transform: "scale(1.6)", opacity: "0" },
