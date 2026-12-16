@@ -94,7 +94,7 @@ export async function GET(
         }}
       >
         <div style={{ display: "flex", fontSize: 26, color: "#21c063" }}>
-          {home ? "shadcn registry" : (page.section ?? "Fastwa UI")}
+          {home ? "shadcn registry" : (page.section ?? SITE_NAME)}
         </div>
         <div
           style={{

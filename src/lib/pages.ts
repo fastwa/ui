@@ -3,9 +3,9 @@ import type { Metadata } from "next"
 import { docs } from "@/lib/content"
 import { blocks, docsNav, SITE_URL } from "@/lib/registry"
 
-export const SITE_NAME = "Fastwa UI"
+export const SITE_NAME = "fastwa/ui"
 export const SITE_TITLE =
-  "Fastwa UI - Messaging components for React and Tailwind CSS"
+  "fastwa/ui - Messaging components for React and Tailwind CSS"
 export const SITE_DESCRIPTION =
   "Chat, calls, status and emoji components for React and Tailwind CSS, styled after WhatsApp Web. Add them with the shadcn CLI and own the code."
 
