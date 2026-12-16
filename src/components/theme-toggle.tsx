@@ -6,22 +6,20 @@ import { IcBrightnessMedium } from "@/registry/fastwa/lib/icons"
 
 import { Button } from "@/registry/fastwa/ui/button"
 
-/** The saved theme, or the system's. Same rule as the script in the root layout. */
-function readTheme() {
-  const saved = document.cookie.match(/(?:^|; )theme=([^;]*)/)
-  if (saved) return decodeURIComponent(saved[1])
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-}
+const root = () => document.documentElement
 
 export function ThemeToggle() {
-  // Strict Mode clears the attribute on its remount in development. A no-op in production.
+  // The script in the root layout already did this before the first paint. In
+  // development, Strict Mode clears the attribute, so it is applied again.
   React.useLayoutEffect(() => {
-    document.documentElement.setAttribute("data-theme", readTheme())
+    const saved = document.cookie.match(/(?:^|; )theme=([^;]*)/)
+    if (saved) root().setAttribute("data-theme", decodeURIComponent(saved[1]))
   }, [])
 
   const toggle = () => {
-    const theme = readTheme() === "dark" ? "light" : "dark"
-    document.documentElement.setAttribute("data-theme", theme)
+    const theme =
+      root().getAttribute("data-theme") === "dark" ? "light" : "dark"
+    root().setAttribute("data-theme", theme)
     document.cookie = `theme=${encodeURIComponent(theme)}; path=/; max-age=31536000; SameSite=Lax`
   }
 
