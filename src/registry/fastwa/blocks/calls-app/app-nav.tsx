@@ -7,12 +7,7 @@ import { IcCommunities } from "@/registry/fastwa/icons/ic-communities"
 import { IcFilter } from "@/registry/fastwa/icons/ic-filter"
 import { IcStatus } from "@/registry/fastwa/icons/ic-status"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
-import {
-  NavBar,
-  NavBarGroup,
-  NavBarItem,
-  NavBarSeparator,
-} from "@/registry/fastwa/ui/nav-bar"
+import { NavBar, NavBarGroup, NavBarItem } from "@/registry/fastwa/ui/nav-bar"
 
 export function AppNav() {
   return (
@@ -38,10 +33,11 @@ export function AppNav() {
         <NavBarItem label="Media">
           <IcFilter />
         </NavBarItem>
-        <NavBarSeparator />
-        <Avatar size="sm">
-          <AvatarFallback color="green">ME</AvatarFallback>
-        </Avatar>
+        <NavBarItem label="You">
+          <Avatar size="xs">
+            <AvatarFallback color="green">ME</AvatarFallback>
+          </Avatar>
+        </NavBarItem>
       </NavBarGroup>
     </NavBar>
   )

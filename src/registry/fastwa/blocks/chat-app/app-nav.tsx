@@ -1,12 +1,10 @@
 "use client"
 
 import { IcCall } from "@/registry/fastwa/icons/ic-call"
+import { IcChannels } from "@/registry/fastwa/icons/ic-channels"
 import { IcChatFilled } from "@/registry/fastwa/icons/ic-chat-filled"
 import { IcCommunities } from "@/registry/fastwa/icons/ic-communities"
-import { IcEvent } from "@/registry/fastwa/icons/ic-event"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcGradeFilled } from "@/registry/fastwa/icons/ic-grade-filled"
-import { IcSettings } from "@/registry/fastwa/icons/ic-settings"
+import { IcFilter } from "@/registry/fastwa/icons/ic-filter"
 import { IcStatus } from "@/registry/fastwa/icons/ic-status"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
@@ -15,24 +13,11 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/registry/fastwa/ui/popover"
-import {
-  NavBar,
-  NavBarGroup,
-  NavBarItem,
-  NavBarSeparator,
-} from "@/registry/fastwa/ui/nav-bar"
+import { NavBar, NavBarGroup, NavBarItem } from "@/registry/fastwa/ui/nav-bar"
 import { useChat } from "./use-chat"
 
 export function AppNav() {
-  const {
-    chats,
-    callsNux,
-    setCallsNux,
-    setConfirm,
-    starredOpen,
-    setNewChat,
-    setStarredOpen,
-  } = useChat()
+  const { chats, callsNux, setCallsNux } = useChat()
   return (
     <NavBar>
       <NavBarGroup>
@@ -75,35 +60,22 @@ export function AppNav() {
         <NavBarItem label="Status" aria-label="Updates in Status" badge>
           <IcStatus />
         </NavBarItem>
-        <NavBarItem
-          label="Events"
-          aria-label="Updates in Events"
-          onClick={() => setConfirm({ kind: "eventLink", state: "error" })}
-        >
-          <IcEvent />
+        <NavBarItem label="Channels" badge>
+          <IcChannels />
         </NavBarItem>
         <NavBarItem label="Communities">
           <IcCommunities />
         </NavBarItem>
       </NavBarGroup>
       <NavBarGroup>
-        <NavBarItem
-          label="Starred messages"
-          active={starredOpen}
-          onClick={() => {
-            setNewChat(false)
-            setStarredOpen((o) => !o)
-          }}
-        >
-          {starredOpen ? <IcGradeFilled /> : <IcGrade />}
+        <NavBarItem label="Media">
+          <IcFilter />
         </NavBarItem>
-        <NavBarItem label="Settings">
-          <IcSettings />
+        <NavBarItem label="You">
+          <Avatar size="xs">
+            <AvatarFallback color="green">ME</AvatarFallback>
+          </Avatar>
         </NavBarItem>
-        <NavBarSeparator />
-        <Avatar size="sm">
-          <AvatarFallback color="green">ME</AvatarFallback>
-        </Avatar>
       </NavBarGroup>
     </NavBar>
   )

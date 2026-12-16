@@ -28,7 +28,7 @@ function NavBarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="nav-bar-group"
-      className={cn("flex flex-col items-center gap-2", className)}
+      className={cn("flex flex-col items-center gap-1", className)}
       {...props}
     />
   )
@@ -38,7 +38,7 @@ function NavBarSeparator({ className, ...props }: React.ComponentProps<"hr">) {
   return (
     <hr
       data-slot="nav-bar-separator"
-      className={cn("my-1 w-6 border-t border-border", className)}
+      className={cn("my-2 w-10 border-t border-border", className)}
       {...props}
     />
   )
@@ -53,6 +53,7 @@ function NavBarItem({
   children,
   ...props
 }: React.ComponentProps<"button"> & {
+  /** Current page. Pass the filled version of the icon with it. */
   active?: boolean
   label: string
   /** Number = counter, true = dot. */
@@ -69,20 +70,20 @@ function NavBarItem({
           data-slot="nav-bar-item"
           data-active={active || undefined}
           className={cn(
-            "relative flex size-10 cursor-pointer items-center justify-center rounded-full text-wa-action transition-colors outline-none",
-            "hover:bg-wa-badge-muted-dot data-[active]:bg-wa-badge-muted-dot",
+            "relative flex size-10 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors outline-none",
+            "hover:bg-wa-highlight data-[active]:bg-wa-active-row data-[active]:text-foreground",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            "[&_svg]:size-6",
+            "[&>svg]:size-6",
             className
           )}
           {...props}
         >
-          {children}
+          <Slot.Slottable>{children}</Slot.Slottable>
           {badge === true && (
-            <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-wa-nav-bar bg-primary" />
+            <span className="absolute top-[3.5px] right-0.5 size-2 rounded-full bg-primary" />
           )}
           {typeof badge === "number" && badge > 0 && (
-            <span className="absolute -top-0.5 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-wa-nav-bar bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums">
+            <span className="absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-wa-nav-bar bg-primary px-0.5 text-xs leading-none font-semibold text-primary-foreground tabular-nums">
               {badge > 99 ? "99+" : badge}
             </span>
           )}
