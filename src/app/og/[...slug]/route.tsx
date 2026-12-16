@@ -1,7 +1,12 @@
+import { readFile } from "node:fs/promises"
+import path from "node:path"
 import { ImageResponse } from "next/og"
 
-import { brandIcon } from "@/lib/brand-icon"
+import { BIRD_PATH, BRAND_COLOR } from "@/lib/brand"
+import { OG, ogArt } from "@/lib/og-art"
 import { imagePath, pages, SITE_NAME } from "@/lib/pages"
+import { blocks, components, tokenCount } from "@/lib/registry"
+import * as icons from "@/registry/fastwa/lib/icons"
 
 const byImage = new Map(pages.map((p) => [imagePath(p.path), p]))
 
@@ -11,10 +16,102 @@ export function generateStaticParams() {
   }))
 }
 
-const clamp = (text: string, max: number) =>
-  text.length <= max ? text : `${text.slice(0, max).replace(/\W+\w*$/, "")}…`
+const font = (file: string) =>
+  readFile(
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "src/assets/fonts", file)
+  )
 
-/** Link preview of every page, one PNG per entry of `pages`, rendered at build time. */
+const svgUrl = (svg: string) =>
+  `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
+
+const FACTS_WIDTH = 409
+const LINE = "1px solid rgba(255, 255, 255, 0.28)"
+const MONO = { fontFamily: "Geist Mono" }
+
+function Logo({ height }: { height: number }) {
+  const width = Math.round((height * 384) / 175)
+  return (
+    <div tw="flex items-center text-white" style={{ fontSize: height * 0.94 }}>
+      <svg width={width} height={height} viewBox="0 100 384 175">
+        <path d={BIRD_PATH} fill={BRAND_COLOR} />
+      </svg>
+      <div
+        tw="flex"
+        style={{ marginLeft: height * 0.45, letterSpacing: height * -0.03 }}
+      >
+        {SITE_NAME}
+      </div>
+    </div>
+  )
+}
+
+/** Title block of the drawing, with what the registry has at build time. */
+function Facts(props: { style: React.CSSProperties }) {
+  const rows = [
+    ["Blocks", blocks.length],
+    ["Icons", Object.keys(icons).length],
+    ["Tokens", tokenCount],
+    ["Themes", 2],
+  ]
+  const label = { ...MONO, fontSize: 12, color: "#8d9191" }
+  return (
+    <div
+      tw="absolute flex text-white"
+      style={{
+        ...MONO,
+        width: FACTS_WIDTH,
+        background: "#0b0c0c",
+        ...props.style,
+      }}
+    >
+      <div tw="flex flex-col" style={{ width: 240 }}>
+        <div
+          tw="flex items-center justify-between px-3"
+          style={{ height: 30, borderBottom: LINE, fontSize: 15 }}
+        >
+          <span style={label}>Title</span>
+          {SITE_NAME}
+        </div>
+        <div tw="flex flex-1 flex-col justify-center px-3">
+          {rows.map(([name, value]) => (
+            <div
+              key={name}
+              tw="flex justify-between"
+              style={{ fontSize: 13, lineHeight: "21px" }}
+            >
+              <span style={{ ...label, lineHeight: "21px" }}>{name}</span>
+              {value}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div tw="flex flex-col" style={{ width: 168, borderLeft: LINE }}>
+        <div
+          tw="flex items-center justify-between px-3"
+          style={{ height: 30, borderBottom: LINE, fontSize: 15 }}
+        >
+          <span style={label}>License</span>
+          MIT
+        </div>
+        <div tw="flex flex-1 flex-col px-3 pt-2">
+          <span style={label}>Components</span>
+          <div
+            tw="flex flex-1 items-center justify-end"
+            style={{ fontSize: 72 }}
+          >
+            {components.length - 1}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Link preview of every page, one PNG per entry of `pages`, rendered at build
+ * time. The home page is the drawing alone; the others add section, title and
+ * description under it.
+ */
 export async function GET(
   _: Request,
   { params }: RouteContext<"/og/[...slug]">
@@ -22,106 +119,108 @@ export async function GET(
   const page = byImage.get(`/og/${(await params).slug.join("/")}`)
   if (!page) return new Response("Not found", { status: 404 })
   const home = page.path === "/"
-  const bubble = { display: "flex", borderRadius: 22, height: 54 }
+  const [geist, geistMono] = await Promise.all([
+    font("Geist-Regular.ttf"),
+    font("GeistMono-Regular.ttf"),
+  ])
+
   return new ImageResponse(
     <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        background: "#161717",
-        padding: 64,
-        color: "#fafafa",
-      }}
+      tw="flex h-full w-full"
+      style={{ fontFamily: "Geist", background: "#0b0c0c" }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 20,
-            fontSize: 36,
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={brandIcon} width={88} height={88} alt="" />
-          {SITE_NAME}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-            width: 360,
-          }}
-        >
-          <div
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={svgUrl(ogArt(home))}
+        width={OG.width}
+        height={OG.height}
+        alt=""
+        tw="absolute"
+      />
+      {home ? (
+        <>
+          <Facts
             style={{
-              ...bubble,
-              width: 250,
-              background: "#242626",
-              borderTopLeftRadius: 4,
+              top: OG.top,
+              left: OG.right - FACTS_WIDTH,
+              height: 134,
+              borderLeft: LINE,
+              borderBottom: LINE,
+            }}
+          />
+          <div tw="absolute flex" style={{ left: 64, bottom: 64 }}>
+            <Logo height={60} />
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            tw="absolute flex justify-end"
+            style={{ top: 54, left: 64, width: OG.right - 64 - 24 }}
+          >
+            <Logo height={34} />
+          </div>
+          <Facts
+            style={{
+              top: 260,
+              left: OG.right - FACTS_WIDTH,
+              height: 134,
+              borderLeft: LINE,
+              borderTop: LINE,
             }}
           />
           <div
-            style={{
-              ...bubble,
-              width: 300,
-              background: "#144d37",
-              borderTopRightRadius: 4,
-              alignSelf: "flex-end",
-            }}
-          />
-          <div
-            style={{
-              ...bubble,
-              width: 190,
-              background: "#21c063",
-              borderTopRightRadius: 4,
-              alignSelf: "flex-end",
-            }}
-          />
-        </div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          borderTop: "1px solid #2e3030",
-          paddingTop: 36,
-        }}
-      >
-        <div style={{ display: "flex", fontSize: 26, color: "#21c063" }}>
-          {home ? "shadcn registry" : (page.section ?? SITE_NAME)}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 12,
-            fontSize: 76,
-            lineHeight: 1.1,
-            letterSpacing: -2,
-          }}
-        >
-          {home ? "Messaging components" : page.title}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 20,
-            fontSize: 30,
-            lineHeight: 1.4,
-            color: "#a3a5a5",
-          }}
-        >
-          {home
-            ? page.description.split(". ")[0] + "."
-            : clamp(page.description, 130)}
-        </div>
-      </div>
+            tw="absolute flex flex-col"
+            style={{ left: 64, top: 426, width: 1072 }}
+          >
+            <div
+              tw="flex"
+              style={{
+                ...MONO,
+                height: 20,
+                fontSize: 20,
+                lineHeight: "20px",
+                letterSpacing: 2,
+                color: "#9ca0a0",
+              }}
+            >
+              {(page.section ?? SITE_NAME).toUpperCase()}
+            </div>
+            <div
+              tw="text-white"
+              style={{
+                display: "block",
+                lineClamp: 1,
+                marginTop: 16,
+                fontSize: 60,
+                lineHeight: "68px",
+              }}
+            >
+              {page.title}
+            </div>
+            <div
+              style={{
+                display: "block",
+                lineClamp: 1,
+                marginTop: 8,
+                fontSize: 24,
+                lineHeight: "40px",
+                color: "#9ca0a0",
+              }}
+            >
+              {page.description}
+            </div>
+          </div>
+        </>
+      )}
     </div>,
-    { width: 1200, height: 630 }
+    {
+      width: OG.width,
+      height: OG.height,
+      fonts: [
+        { name: "Geist", data: geist },
+        { name: "Geist Mono", data: geistMono },
+      ],
+    }
   )
 }

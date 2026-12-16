@@ -62,6 +62,8 @@ export function pageMetadata(path: string): Metadata {
   const page = getPage(path)
   const home = path === "/"
   const title = home ? SITE_TITLE : page.title
+  // Previews show the site name apart, so the title says the section instead.
+  const preview = page.section ? `${title} - ${page.section}` : title
   const description = page.summary ?? page.description
   const images = [
     { url: imagePath(path), width: 1200, height: 630, alt: page.title },
@@ -76,7 +78,7 @@ export function pageMetadata(path: string): Metadata {
       }),
     },
     openGraph: {
-      title,
+      title: preview,
       description,
       url: path,
       type: path.startsWith("/docs") ? "article" : "website",
@@ -84,7 +86,12 @@ export function pageMetadata(path: string): Metadata {
       locale: "en_US",
       images,
     },
-    twitter: { card: "summary_large_image", title, description, images },
+    twitter: {
+      card: "summary_large_image",
+      title: preview,
+      description,
+      images,
+    },
   }
 }
 

@@ -223,6 +223,9 @@ const colors = (match: (key: string) => boolean) => ({
     .map((k) => [`--${k}`, light[k], dark[k] ?? ""]),
 })
 
+/** Variables that the theme defines in each mode. */
+export const tokenCount = Object.keys(light).length
+
 /** Tables of the Theming page. */
 export const tokenGroups = {
   shadcn: colors((k) => !k.startsWith("wa-") && k !== "radius"),
