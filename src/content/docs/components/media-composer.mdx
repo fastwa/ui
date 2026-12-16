@@ -28,6 +28,89 @@ const composer = useMediaComposer({ items, stickerPacks })
 
 Edited photos reach `onSend` already rendered, as `file` and in `src`.
 
+### Your own layout
+
+Pass the parts as children to keep only the tools you want, in your order. `useMediaComposer` and the props stay the same:
+
+```tsx
+import * as React from "react"
+
+import {
+  type ComposerMedia,
+  MediaComposer,
+  MediaComposerCaption,
+  MediaComposerClose,
+  MediaComposerCropTool,
+  MediaComposerDone,
+  MediaComposerFooter,
+  MediaComposerHeader,
+  MediaComposerOptions,
+  MediaComposerPreview,
+  MediaComposerProblem,
+  MediaComposerSend,
+  MediaComposerTextTool,
+  MediaComposerToolbar,
+  useMediaComposer,
+} from "@/components/ui/media-composer"
+```
+
+```tsx
+const [items, setItems] = React.useState<ComposerMedia[]>([{ id: "1", type: "image", src: "/photo.jpg" }])
+const composer = useMediaComposer({ items })
+
+<MediaComposer state={composer} items={items} onItemsChange={setItems} onSend={sendMedia} onClose={close}>
+  <MediaComposerHeader>
+    <MediaComposerClose />
+    <MediaComposerToolbar>
+      <MediaComposerCropTool />
+      <MediaComposerTextTool />
+    </MediaComposerToolbar>
+    <MediaComposerDone />
+  </MediaComposerHeader>
+  <MediaComposerPreview />
+  <MediaComposerProblem />
+  <MediaComposerOptions>
+    <MediaComposerCaption placeholder="Describe the photo" maxLength={200} />
+  </MediaComposerOptions>
+  <MediaComposerFooter>
+    <MediaComposerSend className="ms-auto" />
+  </MediaComposerFooter>
+</MediaComposer>
+```
+
+`MediaComposerOptions` shows the options of the open tool, and its children while no tool is open. Keep it when you keep the tools.
+
+| Area | Parts |
+| --- | --- |
+| Header | `MediaComposerHeader`, `MediaComposerClose`, `MediaComposerUndo`, `MediaComposerRedo`, `MediaComposerDone`, `MediaComposerCopy`, `MediaComposerDownload`, `MediaComposerFileName` |
+| Tools | `MediaComposerToolbar`, `MediaComposerCropTool`, `MediaComposerFilterTool`, `MediaComposerPaintTool`, `MediaComposerTextTool`, `MediaComposerShapesTool`, `MediaComposerBlurTool`, `MediaComposerEmojiTool`, `MediaComposerStickerTool`, `MediaComposerQuality` |
+| Photo | `MediaComposerFilters`, `MediaComposerPreview`, `MediaComposerProblem`, `MediaComposerOptions`, `MediaComposerCaption`, `MediaComposerViewOnce` |
+| Footer | `MediaComposerFooter`, `MediaComposerFilmstrip`, `MediaComposerAddFile`, `MediaComposerSchedule`, `MediaComposerSend` |
+
+### Your own tool
+
+`MediaComposerTool` is a toolbar button, and `useMediaComposerContext` gives it the active photo. Each `change()` is one undo step:
+
+```tsx
+import { MediaComposerTool, useMediaComposerContext } from "@/components/ui/media-composer"
+```
+
+```tsx
+function BlackAndWhite() {
+  const { edits, change } = useMediaComposerContext()
+  const on = edits.filter === "bw"
+  return (
+    <MediaComposerTool
+      label="Black and white"
+      active={on}
+      onClick={() => change({ ...edits, filter: on ? "none" : "bw" })}
+    >
+      B&W
+    </MediaComposerTool>
+  )
+}
+```
+
 ### The canvas on its own
 
 `MediaEditorCanvas` and `exportMedia()`, in `media-editor.tsx`, are the editing engine without the screen around it. Edits are plain data (`MediaEdits`), drawn by the same code in the preview and in the exported file.

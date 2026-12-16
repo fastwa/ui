@@ -12,12 +12,13 @@ const NO_AS_CHILD = new Set([
   "ChatSearchResult",
   "ContactPickerItem",
   "GifPickerItem",
+  "MediaComposerSend",
   "VideoPlaybackSpeedButton",
 ])
 /** File and range fields that the component drives itself. */
 const OWN_FIELDS = new Set([
   "FlowMediaPicker",
-  "MediaComposer",
+  "MediaComposerAddFile",
   "PipSharedVideoPlayer",
 ])
 
