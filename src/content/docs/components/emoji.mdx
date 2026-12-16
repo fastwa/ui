@@ -1,0 +1,29 @@
+---
+title: Emoji
+description: "Sprite-sheet emoji: EmojiSpriteProvider, Emoji and EmojiText (40px sheets + hexcode map). Copy the sheets to public/emoji/40."
+---
+
+<Preview name="emoji" />
+
+## Installation
+
+<Install name="emoji" />
+
+## Usage
+
+```tsx
+import { Emoji, EmojiSpriteProvider, EmojiText } from "@/components/ui/emoji"
+```
+
+```tsx
+<EmojiSpriteProvider baseUrl="/emoji/40">
+  <Emoji emoji="👍🏽" size={32} />
+  <EmojiText size={20}>Ship it 🚀</EmojiText>
+</EmojiSpriteProvider>
+```
+
+Without the provider both draw the system emoji font. See [Emoji sprites](/docs/emoji) for the images to copy.
+
+## Dependencies
+
+<Dependencies name="emoji" />

@@ -1,0 +1,35 @@
+---
+title: Icons
+description: "The web client's own icon set (WDS): 332 glyphs drawn with currentColor, Filled variants included. Install them all, or one at a time by name."
+---
+
+<Preview name="icons" />
+
+## Installation
+
+<Install name="icons" />
+
+### Only the icons you need
+
+Every icon is also an item of its own. Components already bring the ones they use.
+
+<PackageCommand args="shadcn@latest add @fastwa/ic-search @fastwa/ic-shield-person" />
+
+## Usage
+
+```tsx
+import { IcSearch } from "@/components/icons/ic-search"
+```
+
+```tsx
+<IcSearch className="size-5 text-primary" />
+<IcSearch aria-label="Search" />
+```
+
+Icons are 24px and take the text color. They are hidden from assistive technology unless you pass an `aria-label`.
+
+With `@fastwa/icons` installed, everything is also available from one index:
+
+```tsx
+import { IcReply, IcShieldPerson } from "@/components/icons"
+```

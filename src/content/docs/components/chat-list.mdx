@@ -1,0 +1,52 @@
+---
+title: Chat List
+description: 72px chat rows with title, time, preview and trailing actions. Row call shortcuts (Join / Call back / Accept), ongoing-call preview and a loading row skeleton.
+---
+
+<Preview name="chat-list" />
+
+## Installation
+
+<Install name="chat-list" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import {
+  ChatList,
+  ChatListItem,
+  ChatListItemActions,
+  ChatListItemAvatar,
+  ChatListItemBody,
+  ChatListItemPreview,
+  ChatListItemRow,
+  ChatListItemTime,
+  ChatListItemTitle,
+} from "@/components/ui/chat-list"
+```
+
+```tsx
+<ChatList>
+  <ChatListItem active unread onClick={openChat}>
+    <ChatListItemAvatar>
+      <Avatar size="md"><AvatarFallback color="pink">MC</AvatarFallback></Avatar>
+    </ChatListItemAvatar>
+    <ChatListItemBody>
+      <ChatListItemRow>
+        <ChatListItemTitle>Marina Costa</ChatListItemTitle>
+        <ChatListItemTime>10:41</ChatListItemTime>
+      </ChatListItemRow>
+      <ChatListItemRow>
+        <ChatListItemPreview>See you at 3pm</ChatListItemPreview>
+        <ChatListItemActions><Badge>2</Badge></ChatListItemActions>
+      </ChatListItemRow>
+    </ChatListItemBody>
+  </ChatListItem>
+</ChatList>
+```
+
+## Dependencies
+
+<Dependencies name="chat-list" />

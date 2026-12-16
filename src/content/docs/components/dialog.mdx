@@ -1,0 +1,51 @@
+---
+title: Dialog
+description: Modal dialog with 28px radius, four WDS widths and dimmer overlay.
+---
+
+<Preview name="dialog" />
+
+## Installation
+
+<Install name="dialog" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogTrigger asChild>
+    <Button variant="outline">Clear chat</Button>
+  </DialogTrigger>
+  <DialogContent size="md">
+    <DialogHeader>
+      <DialogTitle>Clear this chat?</DialogTitle>
+      <DialogDescription>Messages are removed from all your devices.</DialogDescription>
+    </DialogHeader>
+    <DialogFooter>
+      <Button variant="borderless" onClick={() => setOpen(false)}>Cancel</Button>
+      <Button variant="destructive" onClick={clearChat}>Clear chat</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+## Dependencies
+
+<Dependencies name="dialog" />

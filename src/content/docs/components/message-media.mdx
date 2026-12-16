@@ -1,0 +1,46 @@
+---
+title: Message Media
+description: Album grid, view-once, round video note, event and pending-download overlay.
+---
+
+<Preview name="message-media" />
+
+## Installation
+
+<Install name="message-media" />
+
+## Usage
+
+```tsx
+import { MessageBubble } from "@/components/ui/message-bubble"
+import { AlbumMessage, ViewOnceMessage } from "@/components/ui/message-media"
+```
+
+```tsx
+<MessageBubble direction="outgoing" tail>
+  <ViewOnceMessage time="10:42" status="delivered" />
+</MessageBubble>
+<MessageBubble direction="incoming" tail>
+  <AlbumMessage images={[{ id: "1", src: "/1.jpg" }, { id: "2", src: "/2.jpg" }]} onOpen={openPhoto} />
+</MessageBubble>
+```
+
+### Video notes
+
+`playing` is yours, so only one note needs to play at a time:
+
+```tsx
+import * as React from "react"
+
+import { VideoNoteMessage } from "@/components/ui/message-media"
+```
+
+```tsx
+const [playing, setPlaying] = React.useState(false)
+
+<VideoNoteMessage src="/note.mp4" duration="0:12" playing={playing} onPlayingChange={setPlaying} />
+```
+
+## Dependencies
+
+<Dependencies name="message-media" />

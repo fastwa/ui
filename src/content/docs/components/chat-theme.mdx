@@ -1,0 +1,31 @@
+---
+title: Chat Theme
+description: "Per-chat theme side panel: two-row theme grid with miniature tiles, doodles toggle, bubble colour and wallpaper steps; colours are light-dark() pairs."
+---
+
+<Preview name="chat-theme" />
+
+## Installation
+
+<Install name="chat-theme" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { ConversationPanel } from "@/components/ui/conversation-panel"
+import { ChatThemeDrawer, type ChatThemeStep, chatThemeStyle, DEFAULT_CHAT_THEME } from "@/components/ui/chat-theme"
+```
+
+```tsx
+const [theme, setTheme] = React.useState(DEFAULT_CHAT_THEME)
+const [step, setStep] = React.useState<ChatThemeStep>("main")
+
+<ChatThemeDrawer value={theme} onValueChange={setTheme} step={step} onStepChange={setStep} onClose={close} />
+<ConversationPanel style={chatThemeStyle(theme)} pattern={theme.doodles}>{messages}</ConversationPanel>
+```
+
+## Dependencies
+
+<Dependencies name="chat-theme" />

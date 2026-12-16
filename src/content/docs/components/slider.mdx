@@ -1,0 +1,28 @@
+---
+title: Slider
+description: Seek / volume slider.
+---
+
+<Preview name="slider" />
+
+## Installation
+
+<Install name="slider" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Slider } from "@/components/ui/slider"
+```
+
+```tsx
+const [volume, setVolume] = React.useState([60])
+
+<Slider value={volume} onValueChange={setVolume} max={100} aria-label="Volume" />
+```
+
+## Dependencies
+
+<Dependencies name="slider" />

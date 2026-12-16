@@ -1,0 +1,47 @@
+---
+title: Status
+description: Segmented status ring with the original geometry, status rows and full-screen status viewer.
+---
+
+<Preview name="status" />
+
+## Installation
+
+<Install name="status" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { StatusListItem, StatusImageRing } from "@/components/ui/status"
+```
+
+```tsx
+<StatusListItem
+  ring={<StatusImageRing total={3} seen={1}><Avatar><AvatarFallback color="pink">MC</AvatarFallback></Avatar></StatusImageRing>}
+  name="Marina Costa"
+  time="Today at 09:12"
+  onClick={openStatus}
+/>
+```
+
+### Viewer
+
+You hold the index; `useStatusViewer` keeps pause, sound and the reply text:
+
+```tsx
+import * as React from "react"
+
+import { StatusViewer, useStatusViewer } from "@/components/ui/status"
+```
+
+```tsx
+const [index, setIndex] = React.useState(0)
+const viewer = useStatusViewer()
+
+<StatusViewer state={viewer} index={index} onIndexChange={setIndex} updates={updates} author="Marina Costa" onEnd={close} onClose={close} />
+```
+
+## Dependencies
+
+<Dependencies name="status" />

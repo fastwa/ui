@@ -1,0 +1,38 @@
+---
+title: Media Viewer
+description: Full-screen image/video viewer with zoom and thumbnails.
+---
+
+<Preview name="media-viewer" />
+
+## Installation
+
+<Install name="media-viewer" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { MediaViewer } from "@/components/ui/media-viewer"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+const [index, setIndex] = React.useState(0)
+const [zoom, setZoom] = React.useState(1)
+
+<MediaViewer
+  open={open}
+  onOpenChange={setOpen}
+  items={[{ id: "1", type: "image", src: "/1.jpg" }]}
+  index={index}
+  onIndexChange={setIndex}
+  zoom={zoom}
+  onZoomChange={setZoom}
+/>
+```
+
+## Dependencies
+
+<Dependencies name="media-viewer" />

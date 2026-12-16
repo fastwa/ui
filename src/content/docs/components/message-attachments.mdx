@@ -1,0 +1,38 @@
+---
+title: Message Attachments
+description: Document, link preview, contact card, poll, location, deleted and forwarded messages.
+---
+
+<Preview name="message-attachments" />
+
+## Installation
+
+<Install name="message-attachments" />
+
+## Usage
+
+```tsx
+import { DocumentMessage } from "@/components/ui/message-attachments"
+import { MessageBubble, MessageMeta } from "@/components/ui/message-bubble"
+```
+
+```tsx
+<MessageBubble direction="incoming" tail>
+  <DocumentMessage name="Spec-v3.pdf" size="1.2 MB" pages={14} onDownload={download} />
+  <MessageMeta row time="10:33" />
+</MessageBubble>
+```
+
+### Contacts
+
+```tsx
+import { ContactMessage, ContactMessageAction } from "@/components/ui/message-attachments"
+```
+
+```tsx
+<ContactMessage name="Juliana Prado" actions={<ContactMessageAction onClick={openChat}>Message</ContactMessageAction>} />
+```
+
+## Dependencies
+
+<Dependencies name="message-attachments" />

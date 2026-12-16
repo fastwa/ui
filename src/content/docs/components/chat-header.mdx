@@ -1,0 +1,36 @@
+---
+title: Chat Header
+description: Conversation header and panel title.
+---
+
+<Preview name="chat-header" />
+
+## Installation
+
+<Install name="chat-header" />
+
+## Usage
+
+```tsx
+import { IcSearch } from "@/components/icons/ic-search"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { ChatHeader, ChatHeaderActions, ChatHeaderInfo, ChatHeaderSubtitle, ChatHeaderTitle } from "@/components/ui/chat-header"
+```
+
+```tsx
+<ChatHeader>
+  <Avatar><AvatarFallback color="pink">MC</AvatarFallback></Avatar>
+  <ChatHeaderInfo onClick={openInfo}>
+    <ChatHeaderTitle>Marina Costa</ChatHeaderTitle>
+    <ChatHeaderSubtitle>online</ChatHeaderSubtitle>
+  </ChatHeaderInfo>
+  <ChatHeaderActions>
+    <Button variant="ghost" size="icon" aria-label="Search"><IcSearch /></Button>
+  </ChatHeaderActions>
+</ChatHeader>
+```
+
+## Dependencies
+
+<Dependencies name="chat-header" />

@@ -1,0 +1,30 @@
+---
+title: Context Menu
+description: Right-click menu for chat rows and messages.
+---
+
+<Preview name="context-menu" />
+
+## Installation
+
+<Install name="context-menu" />
+
+## Usage
+
+```tsx
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu"
+```
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="rounded-xl border p-8">Right click here</ContextMenuTrigger>
+  <ContextMenuContent>
+    <ContextMenuItem onSelect={archive}>Archive chat</ContextMenuItem>
+    <ContextMenuItem variant="destructive" onSelect={deleteChat}>Delete chat</ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
+```
+
+## Dependencies
+
+<Dependencies name="context-menu" />

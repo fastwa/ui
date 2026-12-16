@@ -1,0 +1,47 @@
+---
+title: Chat Extras
+description: Mention list that opens over the composer while typing @, selection toolbar, pinned message bar and bubble menu trigger.
+---
+
+<Preview name="chat-extras" />
+
+## Installation
+
+<Install name="chat-extras" />
+
+## Usage
+
+`ComposerMentions` wraps a composer and opens the list over the "@" being typed. Arrows move, Enter or Tab picks, Escape closes.
+
+```tsx
+import * as React from "react"
+
+import { ComposerMentions, useMentions } from "@/components/ui/chat-extras"
+import { Composer } from "@/components/ui/composer"
+```
+
+```tsx
+const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+const [text, setText] = React.useState("")
+const mentions = useMentions()
+const people = [{ id: "1", name: "Ana Ribeiro" }, { id: "2", name: "Pedro Lima" }]
+
+<ComposerMentions state={mentions} textareaRef={textareaRef} value={text} onValueChange={setText} items={people} mentionAll>
+  <Composer textareaRef={textareaRef} value={text} onValueChange={setText} onSend={send} />
+</ComposerMentions>
+```
+
+### Pinned messages and selection
+
+```tsx
+import { PinnedMessagesBanner, MultiSelectBar } from "@/components/ui/chat-extras"
+```
+
+```tsx
+<PinnedMessagesBanner total={2} current={0} onUnpin={unpin}>Sprint review at 3pm</PinnedMessagesBanner>
+<MultiSelectBar count={3} onCancel={cancel} />
+```
+
+## Dependencies
+
+<Dependencies name="chat-extras" />

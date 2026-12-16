@@ -1,0 +1,31 @@
+---
+title: Chip
+description: Filter chips and single-select chip group.
+---
+
+<Preview name="chip" />
+
+## Installation
+
+<Install name="chip" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { ChipGroup, ChipGroupItem } from "@/components/ui/chip"
+```
+
+```tsx
+const [filter, setFilter] = React.useState("all")
+
+<ChipGroup type="single" value={filter} onValueChange={(next) => next && setFilter(next)} aria-label="Chat filters">
+  <ChipGroupItem value="all">All</ChipGroupItem>
+  <ChipGroupItem value="unread">Unread</ChipGroupItem>
+</ChipGroup>
+```
+
+## Dependencies
+
+<Dependencies name="chip" />

@@ -1,0 +1,34 @@
+---
+title: Message Info Drawer
+description: "Message info side panel: message preview on the wallpaper, read by / delivered to sections and participant rows."
+---
+
+<Preview name="message-info-drawer" />
+
+## Installation
+
+<Install name="message-info-drawer" />
+
+## Usage
+
+```tsx
+import { MessageBubble, MessageContent } from "@/components/ui/message-bubble"
+import { MessageInfoDrawer, MessageInfoItem, MessageInfoPreview, MessageInfoSection } from "@/components/ui/message-info-drawer"
+```
+
+```tsx
+<MessageInfoDrawer onClose={close}>
+  <MessageInfoPreview>
+    <MessageBubble direction="outgoing" tail>
+      <MessageContent time="10:41" status="read">Looks great!</MessageContent>
+    </MessageBubble>
+  </MessageInfoPreview>
+  <MessageInfoSection status="read" title="Read by">
+    <MessageInfoItem name="Ana" time="Today at 10:42" />
+  </MessageInfoSection>
+</MessageInfoDrawer>
+```
+
+## Dependencies
+
+<Dependencies name="message-info-drawer" />

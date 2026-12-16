@@ -1,0 +1,72 @@
+---
+title: State
+description: Components hold no state. The parent passes it, as a controlled pair of props or through the hook that comes with the component.
+---
+
+The kit follows the same split as shadcn/ui: components render, parents decide. Nothing is hidden inside a component, so you can save a draft, open a picker on a given tab or clear a search without asking the component for permission.
+
+## Controlled props
+
+Simple state is a pair of props, named like Radix: `value` and `onValueChange`, `open` and `onOpenChange`, `tab` and `onTabChange`.
+
+```tsx
+const [text, setText] = React.useState("")
+
+<Composer value={text} onValueChange={setText} onSend={send} />
+```
+
+## Hooks
+
+Some components need many values at once. They come with a hook that you call in the parent, and take its result in one `state` prop:
+
+```tsx
+const picker = useEmojiPicker()
+
+<EmojiPicker state={picker} onSelect={insert} />
+```
+
+What the hook returns is plain data and setters. Read it, change it, or replace part of it:
+
+```tsx
+<Button onClick={() => picker.setQuery("heart")}>Hearts</Button>
+<EmojiPicker state={{ ...picker, setQuery: (query) => picker.setQuery(query.slice(0, 20)) }} onSelect={insert} />
+```
+
+| Component | Hook |
+| --- | --- |
+| [Emoji Picker](/docs/components/emoji-picker) | `useEmojiPicker` |
+| [Sticker Picker](/docs/components/sticker-picker) | `useStickerPicker` |
+| [Media Composer](/docs/components/media-composer) | `useMediaComposer` |
+| [Voice Message](/docs/components/voice-message) | `useVoicePlayer` |
+| [PDF Viewer](/docs/components/pdf-viewer) | `usePdfViewer` |
+| [Camera Capture](/docs/components/camera-capture) | `useCamera` |
+| [Status](/docs/components/status) | `useStatusViewer` |
+| [Contact Picker](/docs/components/contact-picker) | `useContactPicker` |
+| [Date Picker](/docs/components/date-picker) | `useDatePicker`, `useDatePickerCalendar` |
+| [Chat Extras](/docs/components/chat-extras) | `useMentions` |
+| [Interactive Message](/docs/components/interactive-message) | `useCopy` |
+
+## Where to call the hook
+
+State lives as long as the component that calls the hook. When something should start over each time it opens, or belongs to one item of a list, give it a small component of its own:
+
+```tsx
+function VoiceNote({ duration }: { duration: number }) {
+  const player = useVoicePlayer({ duration })
+  return <VoiceMessage state={player} time="10:02" />
+}
+```
+
+## Your own element
+
+Buttons and links take `asChild`, so a router link can take their place and keep the styles:
+
+```tsx
+<MessageBubbleAction asChild>
+  <Link href="/orders/1">Review and pay</Link>
+</MessageBubbleAction>
+```
+
+## Exceptions
+
+`EmojiSpriteProvider` loads the sprite map, as providers do. The waveform of a voice message measures its own width to know how many bars fit. Neither affects your data.

@@ -1,0 +1,94 @@
+---
+title: Interactive Message
+description: "Template, button, list, coupon / OTP and carousel messages: header, body, footer, stacked actions, option list dialog and scrolling cards."
+---
+
+<Preview name="interactive-message" />
+
+## Installation
+
+<Install name="interactive-message" />
+
+## Usage
+
+```tsx
+import {
+  InteractiveBody,
+  InteractiveHeader,
+  InteractiveMessage,
+  MessageBubbleAction,
+  MessageBubbleActions,
+  MessageBubbleLinkAction,
+} from "@/components/ui/interactive-message"
+```
+
+```tsx
+<InteractiveMessage direction="incoming" tail>
+  <InteractiveHeader title="Confirm your appointment" />
+  <InteractiveBody footer="Studio Nove" time="10:02">Can you make it on Friday?</InteractiveBody>
+  <MessageBubbleActions>
+    <MessageBubbleAction kind="reply" onClick={confirmVisit}>Yes, confirm</MessageBubbleAction>
+    <MessageBubbleLinkAction href="https://example.com">Visit website</MessageBubbleLinkAction>
+  </MessageBubbleActions>
+</InteractiveMessage>
+```
+
+### Actions
+
+A quick reply that was already sent is `disabled`, which turns it gray. `kind="reply"` adds the reply icon of interactive messages; leave `kind` out for template quick replies, which have none.
+
+Pass `asChild` to render your own element, such as a router link:
+
+```tsx
+import Link from "next/link"
+
+import { MessageBubbleAction } from "@/components/ui/interactive-message"
+```
+
+```tsx
+<MessageBubbleAction asChild>
+  <Link href="/orders/1">Review and pay</Link>
+</MessageBubbleAction>
+```
+
+### Copying a code
+
+`useCopy` writes to the clipboard and reports `copied` for two seconds:
+
+```tsx
+import { MessageBubbleCopyAction, useCopy } from "@/components/ui/interactive-message"
+```
+
+```tsx
+const { copied, copy } = useCopy()
+
+<MessageBubbleCopyAction copied={copied} onClick={() => copy("WELCOME20")}>Copy code</MessageBubbleCopyAction>
+```
+
+### List messages
+
+```tsx
+import * as React from "react"
+
+import { ListMsgModal, MessageBubbleAction } from "@/components/ui/interactive-message"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+const [choice, setChoice] = React.useState("")
+
+<MessageBubbleAction kind="list" onClick={() => setOpen(true)}>Shipping options</MessageBubbleAction>
+<ListMsgModal
+  open={open}
+  onOpenChange={setOpen}
+  title="Shipping options"
+  sections={[{ title: "Delivery", rows: [{ id: "express", title: "Express", description: "Today" }] }]}
+  value={choice}
+  onValueChange={setChoice}
+  onSend={sendChoice}
+/>
+```
+
+## Dependencies
+
+<Dependencies name="interactive-message" />

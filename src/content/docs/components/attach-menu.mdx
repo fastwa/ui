@@ -1,0 +1,28 @@
+---
+title: Attach Menu
+description: Composer '+' menu with coloured attachment types.
+---
+
+<Preview name="attach-menu" />
+
+## Installation
+
+<Install name="attach-menu" />
+
+## Usage
+
+```tsx
+import { IcAdd } from "@/components/icons/ic-add"
+import { AttachMenu } from "@/components/ui/attach-menu"
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+<AttachMenu onSelect={(option) => attach(option)}>
+  <Button variant="ghost" size="icon" aria-label="Attach"><IcAdd /></Button>
+</AttachMenu>
+```
+
+## Dependencies
+
+<Dependencies name="attach-menu" />

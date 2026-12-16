@@ -1,0 +1,79 @@
+---
+title: Installation
+description: Add the registry to a Next.js project with Tailwind CSS v4, then install the theme and the components you need.
+---
+
+## New project
+
+<Steps>
+<Step title="Create a project">
+
+<PackageCommand args="shadcn@latest init" />
+
+This sets up Tailwind CSS, the `cn()` helper and `components.json`. An existing shadcn project works too.
+
+</Step>
+<Step title="Register the namespace">
+
+Add `@fastwa` to `components.json` so the CLI knows where the items live:
+
+<RegistryConfig />
+
+</Step>
+<Step title="Install the theme">
+
+<PackageCommand args="shadcn@latest add @fastwa/theme" />
+
+This writes the light and dark tokens and the `wa-*` utilities into your global CSS.
+
+</Step>
+<Step title="Add components">
+
+<PackageCommand args="shadcn@latest add @fastwa/message-bubble @fastwa/composer" />
+
+Dependencies such as Radix UI and other registry items are installed along the way.
+
+</Step>
+<Step title="Use them">
+
+```tsx title="app/page.tsx"
+import { MessageBubble, MessageContent } from "@/components/ui/message-bubble"
+
+export default function Page() {
+  return (
+    <div className="bg-wa-chat-wallpaper p-4">
+      <MessageBubble direction="outgoing" tail>
+        <MessageContent time="10:41">Hello!</MessageContent>
+      </MessageBubble>
+    </div>
+  )
+}
+```
+
+</Step>
+</Steps>
+
+## Binary assets
+
+Registry items only carry text files. Two features need images that you copy once from this repository into `public/`:
+
+```bash
+# emoji sprite sheets, used by emoji, emoji-picker, reaction-picker…
+cp -r <fastwa-ui>/public/emoji/40/*.webp public/emoji/40/
+
+# doodle wallpaper, used by conversation-panel
+mkdir -p public/wallpaper && cp <fastwa-ui>/public/wallpaper/doodle.webp public/wallpaper/
+```
+
+<Callout>Both fall back gracefully when missing: emoji use the system font and the chat panel shows a plain wallpaper color.</Callout>
+
+## Working on the registry
+
+The registry is served from this app. Its files are build output, so they are not in git: `npm run dev` and `npm run build` generate one JSON file per item in `public/r` before they start Next.js.
+
+```bash
+npm run dev               # docs and registry on http://localhost:3000
+npm run registry:build    # only the registry, after changing a component
+```
+
+Set `NEXT_PUBLIC_SITE_URL` when you deploy somewhere else, so the commands and links in these docs point at your host.

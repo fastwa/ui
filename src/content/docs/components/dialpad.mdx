@@ -1,0 +1,30 @@
+---
+title: Dialpad
+description: "Call a number side panel: back header, outlined number field, 3×4 keypad with letters and backspace, and a match row with voice / video buttons."
+---
+
+<Preview name="dialpad" />
+
+## Installation
+
+<Install name="dialpad" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Dialpad, DialpadMatch } from "@/components/ui/dialpad"
+```
+
+```tsx
+const [number, setNumber] = React.useState("")
+
+<Dialpad value={number} onValueChange={setNumber} onBack={close}>
+  <DialpadMatch number={number} onVoiceCall={call} onVideoCall={call} />
+</Dialpad>
+```
+
+## Dependencies
+
+<Dependencies name="dialpad" />

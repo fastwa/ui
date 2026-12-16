@@ -1,0 +1,33 @@
+---
+title: Tooltip
+description: Inverse-surface tooltip with 4px radius and optional WDS caret (arrow prop).
+---
+
+<Preview name="tooltip" />
+
+## Installation
+
+<Install name="tooltip" />
+
+## Usage
+
+```tsx
+import { IcNewChat } from "@/components/icons/ic-new-chat"
+import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+```
+
+```tsx
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="ghost" size="icon" aria-label="New chat"><IcNewChat /></Button>
+    </TooltipTrigger>
+    <TooltipContent arrow>New chat</TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+```
+
+## Dependencies
+
+<Dependencies name="tooltip" />

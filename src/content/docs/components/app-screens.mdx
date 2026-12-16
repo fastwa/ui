@@ -1,0 +1,42 @@
+---
+title: App Screens
+description: "Whole-window states: history loading, logging out, open in another window, SMS registration, terms update, Get the app."
+---
+
+<Preview name="app-screens" />
+
+## Installation
+
+<Install name="app-screens" />
+
+## Usage
+
+```tsx
+import { LoadingScreen } from "@/components/ui/app-screens"
+```
+
+```tsx
+<LoadingScreen progress={64} stage="downloading" />
+```
+
+### SMS registration
+
+The form has two screens. You keep the fields and decide when the message was sent:
+
+```tsx
+import * as React from "react"
+
+import { SmsRegistration } from "@/components/ui/app-screens"
+```
+
+```tsx
+const [country, setCountry] = React.useState("BR")
+const [phone, setPhone] = React.useState("")
+const [sent, setSent] = React.useState(false)
+
+<SmsRegistration country={country} onCountryChange={setCountry} phone={phone} onPhoneChange={setPhone} sent={sent} onSentChange={setSent} onSubmit={requestSms} />
+```
+
+## Dependencies
+
+<Dependencies name="app-screens" />

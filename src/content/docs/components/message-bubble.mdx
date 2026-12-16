@@ -1,0 +1,53 @@
+---
+title: Message Bubble
+description: Incoming/outgoing bubbles with tail, group sender avatar, meta, quote, media and reactions.
+---
+
+<Preview name="message-bubble" />
+
+## Installation
+
+<Install name="message-bubble" />
+
+## Usage
+
+```tsx
+import { MessageAuthor, MessageBubble, MessageContent, QuotedMsg, ReactionsBubble } from "@/components/ui/message-bubble"
+```
+
+```tsx
+<MessageBubble direction="incoming" tail>
+  <MessageAuthor className="text-wa-avatar-pink-foreground">Ana</MessageAuthor>
+  <MessageContent time="10:40">Just pushed the new prototype</MessageContent>
+  <ReactionsBubble count={2}>❤️👍</ReactionsBubble>
+</MessageBubble>
+<MessageBubble direction="outgoing" tail>
+  <QuotedMsg author="Ana">Just pushed the new prototype</QuotedMsg>
+  <MessageContent time="10:41" status="read">Looks great!</MessageContent>
+</MessageBubble>
+```
+
+### Long messages and spoilers
+
+`TextLineClamp` folds text past `lines`, and `Spoiler` hides it until it is opened. Both are controlled, so keep one state per message:
+
+```tsx
+import * as React from "react"
+
+import { MessageContent, TextLineClamp, Spoiler } from "@/components/ui/message-bubble"
+```
+
+```tsx
+const [expanded, setExpanded] = React.useState(false)
+const [revealed, setRevealed] = React.useState(false)
+
+<MessageContent time="10:42">
+  <TextLineClamp lines={6} open={expanded} onOpenChange={setExpanded}>
+    The killer is <Spoiler open={revealed} onOpenChange={setRevealed}>the butler</Spoiler>.
+  </TextLineClamp>
+</MessageContent>
+```
+
+## Dependencies
+
+<Dependencies name="message-bubble" />

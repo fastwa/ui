@@ -1,0 +1,29 @@
+---
+title: Poll Composer
+description: Create poll dialog with growing options and multiple-answers switch.
+---
+
+<Preview name="poll-composer" />
+
+## Installation
+
+<Install name="poll-composer" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { EMPTY_POLL, PollComposer } from "@/components/ui/poll-composer"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+const [poll, setPoll] = React.useState(EMPTY_POLL)
+
+<PollComposer open={open} onOpenChange={setOpen} value={poll} onValueChange={setPoll} onSubmit={sendPoll} />
+```
+
+## Dependencies
+
+<Dependencies name="poll-composer" />

@@ -1,0 +1,44 @@
+---
+title: Illustrations
+description: The artwork and inline SVGs that came with the capture, and where the kit uses them.
+---
+
+## Doodle wallpaper
+
+A 540×960 webp with alpha. [Chat Panel](/docs/components/conversation-panel) uses it as a CSS mask filled with `--wa-chat-doodle` over `--wa-chat-wallpaper`, so the same file works in light and dark mode. Pass `pattern={false}` to hide it or `doodleUrl` to swap it.
+
+<Preview name="conversation-panel" />
+
+```css
+/* what ConversationPanel renders */
+section::before {
+  background: var(--wa-chat-doodle);
+  mask-image: url(/wallpaper/doodle.webp);
+  mask-size: 400px auto;
+  mask-repeat: repeat;
+}
+```
+
+## Tooltip caret
+
+WhatsApp Web draws tooltip carets as a soft tab rather than a sharp triangle. Pass `arrow` to `TooltipContent` or `PopoverContent`.
+
+<Frame>
+  <svg viewBox="0 0 21 8" width={126} height={48} aria-hidden className="fill-wa-inverse">
+    <path fillRule="evenodd" clipRule="evenodd" d="M0 0C4 0 7.819 8 10.5 8C13.1815 8 17.0005 0 21 0H0Z" />
+  </svg>
+</Frame>
+
+```tsx
+<path d="M0 0C4 0 7.819 8 10.5 8C13.1815 8 17.0005 0 21 0H0Z" /> {/* viewBox 0 0 21 8 */}
+```
+
+## Annotation cursors
+
+A pen and an I-beam from the PDF viewer, dark with a white outline so they read on any image. The [Media Composer](/docs/components/media-composer) draw and text tools use them. Pick the pencil or the text tool and hover the image:
+
+<Preview name="media-composer" />
+
+## Not included
+
+<Callout>The capture also contained the WhatsApp and Meta AI logos. They are trademarks, so the kit leaves them out. Empty-state and onboarding illustrations load separately and were not in the capture.</Callout>

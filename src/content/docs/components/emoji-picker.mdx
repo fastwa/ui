@@ -1,0 +1,44 @@
+---
+title: Emoji Picker
+description: Emoji picker with categories in the web client's order, search, recents and skin tones per emoji (hold or right click); renders sprite sheets when wrapped in EmojiSpriteProvider.
+---
+
+<Preview name="emoji-picker" />
+
+## Installation
+
+<Install name="emoji-picker" />
+
+## Usage
+
+```tsx
+import { EmojiPicker, useEmojiPicker } from "@/components/ui/emoji-picker"
+```
+
+```tsx
+const picker = useEmojiPicker()
+
+<EmojiPicker state={picker} onSelect={(emoji) => insert(emoji)} />
+```
+
+Hold or right click an emoji to choose its skin tone. Recents and tones are kept in `localStorage`.
+
+### State
+
+`useEmojiPicker` returns plain data and setters: `query` and `setQuery`, `category` and `setCategory`, `recent`, `tones` and `reset()`. Call the hook in a component that mounts with the picker, or call `reset()` each time the picker opens.
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { EmojiPicker, useEmojiPicker } from "@/components/ui/emoji-picker"
+```
+
+```tsx
+const picker = useEmojiPicker({ variant: "reaction" })
+
+<Button onClick={() => picker.setQuery("heart")}>Hearts</Button>
+<EmojiPicker state={picker} onSelect={react} />
+```
+
+## Dependencies
+
+<Dependencies name="emoji-picker" />

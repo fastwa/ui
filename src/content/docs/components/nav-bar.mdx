@@ -1,0 +1,49 @@
+---
+title: Nav Bar
+description: Vertical icon navigation bar with tooltips and badges.
+---
+
+<Preview name="nav-bar" />
+
+## Installation
+
+<Install name="nav-bar" />
+
+## Usage
+
+```tsx
+import { IcCall } from "@/components/icons/ic-call"
+import { IcChatFilled } from "@/components/icons/ic-chat-filled"
+import { NavBar, NavBarGroup, NavBarItem } from "@/components/ui/nav-bar"
+import { TooltipProvider } from "@/components/ui/tooltip"
+```
+
+```tsx
+<TooltipProvider>
+  <NavBar>
+    <NavBarGroup>
+      <NavBarItem label="Chats" active badge={4}><IcChatFilled /></NavBarItem>
+      <NavBarItem label="Calls"><IcCall /></NavBarItem>
+    </NavBarGroup>
+  </NavBar>
+</TooltipProvider>
+```
+
+### As a link
+
+```tsx
+import Link from "next/link"
+
+import { IcSettings } from "@/components/icons/ic-settings"
+import { NavBarItem } from "@/components/ui/nav-bar"
+```
+
+```tsx
+<NavBarItem label="Settings" asChild>
+  <Link href="/settings"><IcSettings /></Link>
+</NavBarItem>
+```
+
+## Dependencies
+
+<Dependencies name="nav-bar" />

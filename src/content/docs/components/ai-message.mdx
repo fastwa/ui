@@ -1,0 +1,35 @@
+---
+title: AI Message
+description: "Assistant replies: tables, task and file cards, sources, suggested prompts, feedback and the AI disclaimer."
+---
+
+<Preview name="ai-message" />
+
+## Installation
+
+<Install name="ai-message" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { AIFeedback, AITable } from "@/components/ui/ai-message"
+import { MessageBubble } from "@/components/ui/message-bubble"
+```
+
+```tsx
+const [vote, setVote] = React.useState<"good" | "bad">()
+
+<MessageBubble direction="incoming" tail>
+  <div className="flex flex-col gap-3 p-2.5">
+    <p>The train is faster, and the bus is usually cheaper.</p>
+    <AITable columns={["", "Train", "Bus"]} rows={[["Price", "From €25", "From €9"]]} />
+    <AIFeedback value={vote} onValueChange={setVote} />
+  </div>
+</MessageBubble>
+```
+
+## Dependencies
+
+<Dependencies name="ai-message" />

@@ -1,0 +1,30 @@
+---
+title: Audio Composer
+description: Voice note recording bar.
+---
+
+<Preview name="audio-composer" />
+
+## Installation
+
+<Install name="audio-composer" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { AudioComposer } from "@/components/ui/audio-composer"
+```
+
+```tsx
+const [paused, setPaused] = React.useState(false)
+
+<AudioComposer seconds={12} levels={[0.2, 0.7, 0.4]} paused={paused} onPauseToggle={() => setPaused((p) => !p)} onDiscard={discard} onSend={send} />
+```
+
+The recorder only draws the bar. Record with `MediaRecorder` and feed it `seconds` and `levels`.
+
+## Dependencies
+
+<Dependencies name="audio-composer" />

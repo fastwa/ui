@@ -1,0 +1,28 @@
+---
+title: Shortcuts Dialog
+description: Keyboard shortcuts dialog.
+---
+
+<Preview name="shortcuts-dialog" />
+
+## Installation
+
+<Install name="shortcuts-dialog" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { ShortcutsDialog } from "@/components/ui/shortcuts-dialog"
+```
+
+```tsx
+const [open, setOpen] = React.useState(false)
+
+<ShortcutsDialog open={open} onOpenChange={setOpen} platform="mac" />
+```
+
+## Dependencies
+
+<Dependencies name="shortcuts-dialog" />

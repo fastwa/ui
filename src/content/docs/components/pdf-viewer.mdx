@@ -1,0 +1,30 @@
+---
+title: PDF Viewer
+description: "In-app PDF viewer shell: paging, zoom, find bar, floating page panel and text selection menu. Bring your own page renderer (pdf.js)."
+---
+
+<Preview name="pdf-viewer" />
+
+## Installation
+
+<Install name="pdf-viewer" />
+
+## Usage
+
+`usePdfViewer` keeps the page, zoom and find bar. Draw each page with pdf.js or any other renderer:
+
+```tsx
+import { PdfViewer, usePdfViewer } from "@/components/ui/pdf-viewer"
+```
+
+```tsx
+const viewer = usePdfViewer({ pageCount: 12, onSearch: findInDocument })
+
+<PdfViewer state={viewer} className="h-[640px]" renderPage={(page, scale) => <PdfPage page={page} scale={scale} />} />
+```
+
+`viewer.goTo(3)` scrolls to a page and `viewer.zoomBy(1)` zooms in, from anywhere in your component. Leave `onSearch` out to remove the find bar.
+
+## Dependencies
+
+<Dependencies name="pdf-viewer" />

@@ -1,0 +1,33 @@
+---
+title: Voice Message
+description: Voice note player with waveform seek and playback speed.
+---
+
+<Preview name="voice-message" />
+
+## Installation
+
+<Install name="voice-message" />
+
+## Usage
+
+Each voice note has its own player, so call `useVoicePlayer` in the component that renders it:
+
+```tsx
+import { MessageBubble } from "@/components/ui/message-bubble"
+import { useVoicePlayer, VoiceMessage } from "@/components/ui/voice-message"
+```
+
+```tsx
+const player = useVoicePlayer({ duration: 18 })
+
+<MessageBubble direction="incoming" tail>
+  <VoiceMessage state={player} src="/note.ogg" time="10:02" />
+</MessageBubble>
+```
+
+Without `src` the clock still runs, which is enough for a preview. `player.seekTo(5)` and `player.toggle()` work from outside.
+
+## Dependencies
+
+<Dependencies name="voice-message" />

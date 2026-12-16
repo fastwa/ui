@@ -1,0 +1,30 @@
+---
+title: Camera Capture
+description: "Take photo: mirrored webcam preview, shutter, retake, send, and blocked / missing camera states."
+---
+
+<Preview name="camera-capture" />
+
+## Installation
+
+<Install name="camera-capture" />
+
+## Usage
+
+`useCamera` opens the webcam when the component mounts and turns it off when it unmounts, so call both together:
+
+```tsx
+import { CameraCapture, useCamera } from "@/components/ui/camera-capture"
+```
+
+```tsx
+const camera = useCamera()
+
+<CameraCapture state={camera} onSend={sendPhoto} onClose={close} className="h-[520px]" />
+```
+
+If the hook lives in a component that stays mounted, hold the camera back with `useCamera({ enabled: open })`.
+
+## Dependencies
+
+<Dependencies name="camera-capture" />

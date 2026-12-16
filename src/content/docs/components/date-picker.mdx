@@ -1,0 +1,46 @@
+---
+title: Date Picker
+description: Calendar with month navigation and a validated dd/mm/yyyy text field with a calendar popover.
+---
+
+<Preview name="date-picker" />
+
+## Installation
+
+<Install name="date-picker" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { DatePicker, useDatePicker } from "@/components/ui/date-picker"
+```
+
+```tsx
+const [date, setDate] = React.useState<Date | null>(null)
+const picker = useDatePicker({ value: date, onValueChange: setDate })
+
+<DatePicker state={picker} label="Send on" disablePast />
+```
+
+### Calendar on its own
+
+`useDatePickerCalendar` keeps the month on screen:
+
+```tsx
+import * as React from "react"
+
+import { DatePickerCalendar, useDatePickerCalendar } from "@/components/ui/date-picker"
+```
+
+```tsx
+const [day, setDay] = React.useState<Date | null>(null)
+const calendar = useDatePickerCalendar(day)
+
+<DatePickerCalendar {...calendar} value={day} onValueChange={setDay} />
+```
+
+## Dependencies
+
+<Dependencies name="date-picker" />

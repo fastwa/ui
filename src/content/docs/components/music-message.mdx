@@ -1,0 +1,28 @@
+---
+title: Music Message
+description: Shared song with a record that slides out of its sleeve while playing, and synced lyrics.
+---
+
+<Preview name="music-message" />
+
+## Installation
+
+<Install name="music-message" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { MusicMessage } from "@/components/ui/music-message"
+```
+
+```tsx
+const [playing, setPlaying] = React.useState(false)
+
+<MusicMessage title="Aquarela" artist="Toquinho" status={playing ? "playing" : "idle"} onToggle={() => setPlaying((p) => !p)} />
+```
+
+## Dependencies
+
+<Dependencies name="music-message" />

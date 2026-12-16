@@ -1,0 +1,40 @@
+---
+title: Message Notification
+description: Date divider, unread divider, e2e/business/info notices.
+---
+
+<Preview name="message-notification" />
+
+## Installation
+
+<Install name="message-notification" />
+
+## Usage
+
+```tsx
+import { MessageDateMarker, MessageNotification, MessageUnread } from "@/components/ui/message-notification"
+```
+
+```tsx
+<MessageDateMarker>Today</MessageDateMarker>
+<MessageNotification variant="e2e" action="Learn more" onClick={openSecurity}>
+  Messages and calls are end-to-end encrypted.
+</MessageNotification>
+<MessageNotification>Ana added you</MessageNotification>
+<MessageUnread>3 unread messages</MessageUnread>
+```
+
+`action` adds the bold text at the end, and `onClick` turns the whole notice into a button, as the web client does.
+
+### Variants
+
+| Variant | For |
+| --- | --- |
+| `info` | Group changes, pinned messages, disappearing messages |
+| `e2e` | The encryption notice. Brings its own lock |
+| `managed` | Chats that are not end-to-end encrypted, such as a business that uses a service from Meta |
+| `business` | Other business account notices |
+
+## Dependencies
+
+<Dependencies name="message-notification" />

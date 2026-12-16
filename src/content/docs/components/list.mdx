@@ -1,0 +1,63 @@
+---
+title: List
+description: Settings / contact-info list cells, with plain or round (primary / muted) leading icons.
+---
+
+<Preview name="list" />
+
+## Installation
+
+<Install name="list" />
+
+## Usage
+
+```tsx
+import { IcLock } from "@/components/icons/ic-lock"
+import {
+  List,
+  ListItem,
+  ListItemContent,
+  ListItemDescription,
+  ListItemIcon,
+  ListItemTitle,
+  ListItemTrailing,
+  ListSection,
+} from "@/components/ui/list"
+```
+
+```tsx
+<List>
+  <ListSection title="Account">
+    <ListItem onClick={openPrivacy}>
+      <ListItemIcon><IcLock /></ListItemIcon>
+      <ListItemContent>
+        <ListItemTitle>Privacy</ListItemTitle>
+        <ListItemDescription>Last seen, read receipts</ListItemDescription>
+      </ListItemContent>
+      <ListItemTrailing chevron />
+    </ListItem>
+  </ListSection>
+</List>
+```
+
+### As a link
+
+```tsx
+import Link from "next/link"
+
+import { ListItem, ListItemContent, ListItemTitle } from "@/components/ui/list"
+```
+
+```tsx
+<ListItem asChild>
+  <Link href="/settings/privacy">
+    <ListItemContent>
+      <ListItemTitle>Privacy</ListItemTitle>
+    </ListItemContent>
+  </Link>
+</ListItem>
+```
+
+## Dependencies
+
+<Dependencies name="list" />

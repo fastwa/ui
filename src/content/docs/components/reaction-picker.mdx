@@ -1,0 +1,38 @@
+---
+title: Reaction Picker
+description: Quick reaction bar, hover trigger and who-reacted pane.
+---
+
+<Preview name="reaction-picker" />
+
+## Installation
+
+<Install name="reaction-picker" />
+
+## Usage
+
+```tsx
+import { ReactionPicker } from "@/components/ui/reaction-picker"
+```
+
+```tsx
+<ReactionPicker selected="❤️" onSelect={react} onMore={openPicker} />
+```
+
+### Who reacted
+
+```tsx
+import * as React from "react"
+
+import { ReactionDetailsPane } from "@/components/ui/reaction-picker"
+```
+
+```tsx
+const [tab, setTab] = React.useState<string | null>(null)
+
+<ReactionDetailsPane tab={tab} onTabChange={setTab} reactors={[{ id: "1", emoji: "👍", name: "Ana" }]} onRemove={removeReaction} />
+```
+
+## Dependencies
+
+<Dependencies name="reaction-picker" />

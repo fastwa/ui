@@ -1,0 +1,28 @@
+---
+title: Toast
+description: Inverse-surface toasts (sonner) with accent actions.
+---
+
+<Preview name="toast" />
+
+## Installation
+
+<Install name="toast" />
+
+## Usage
+
+Render one `Toaster` near the root of the app, then call `toast` from anywhere:
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { toast, Toaster } from "@/components/ui/toast"
+```
+
+```tsx
+<Toaster />
+<Button onClick={() => toast("Chat archived", { action: { label: "Undo", onClick: undo } })}>Archive</Button>
+```
+
+## Dependencies
+
+<Dependencies name="toast" />

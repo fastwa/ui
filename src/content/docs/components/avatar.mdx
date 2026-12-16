@@ -1,0 +1,44 @@
+---
+title: Avatar
+description: Profile photo with WDS color placeholders, status rings and an online indicator.
+---
+
+<Preview name="avatar" />
+
+## Installation
+
+<Install name="avatar" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage, getAvatarColor } from "@/components/ui/avatar"
+```
+
+```tsx
+<Avatar size="md">
+  <AvatarImage src="/marina.jpg" alt="" />
+  <AvatarFallback color={getAvatarColor("Marina Costa")}>MC</AvatarFallback>
+</Avatar>
+```
+
+### Placeholders
+
+Without children, `AvatarFallback` shows the person icon. `getAvatarColor` always gives the same color to the same id or name, as the web client does.
+
+```tsx
+import { IcGroupFilled } from "@/components/icons/ic-group-filled"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+```
+
+```tsx
+<Avatar>
+  <AvatarFallback color="green">
+    <IcGroupFilled />
+  </AvatarFallback>
+</Avatar>
+```
+
+## Dependencies
+
+<Dependencies name="avatar" />

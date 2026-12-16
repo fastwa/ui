@@ -1,0 +1,32 @@
+---
+title: Side Panel
+description: Drawer panel with header, profile hero and sections.
+---
+
+<Preview name="side-panel" />
+
+## Installation
+
+<Install name="side-panel" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { SidePanel, SidePanelBody, SidePanelHeader, SidePanelProfile, SidePanelSection } from "@/components/ui/side-panel"
+```
+
+```tsx
+<SidePanel side="right">
+  <SidePanelHeader title="Contact info" onClose={close} />
+  <SidePanelBody>
+    <SidePanelSection>
+      <SidePanelProfile avatar={<Avatar size="xl"><AvatarFallback color="pink">MC</AvatarFallback></Avatar>} title="Marina Costa" subtitle="+55 11 90000-0001" />
+    </SidePanelSection>
+  </SidePanelBody>
+</SidePanel>
+```
+
+## Dependencies
+
+<Dependencies name="side-panel" />

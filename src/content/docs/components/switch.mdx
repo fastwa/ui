@@ -1,0 +1,31 @@
+---
+title: Switch
+description: Toggle switch.
+---
+
+<Preview name="switch" />
+
+## Installation
+
+<Install name="switch" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Switch } from "@/components/ui/switch"
+```
+
+```tsx
+const [on, setOn] = React.useState(true)
+
+<label className="flex items-center justify-between gap-4">
+  Read receipts
+  <Switch checked={on} onCheckedChange={setOn} />
+</label>
+```
+
+## Dependencies
+
+<Dependencies name="switch" />

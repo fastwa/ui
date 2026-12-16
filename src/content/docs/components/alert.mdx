@@ -1,0 +1,29 @@
+---
+title: Alert
+description: Inline info / warning / negative banners.
+---
+
+<Preview name="alert" />
+
+## Installation
+
+<Install name="alert" />
+
+## Usage
+
+```tsx
+import { Alert, AlertContent, AlertDescription, AlertTitle } from "@/components/ui/alert"
+```
+
+```tsx
+<Alert variant="warning" onDismiss={dismiss}>
+  <AlertContent>
+    <AlertTitle>Phone not connected</AlertTitle>
+    <AlertDescription>Make sure your phone has an active internet connection.</AlertDescription>
+  </AlertContent>
+</Alert>
+```
+
+## Dependencies
+
+<Dependencies name="alert" />

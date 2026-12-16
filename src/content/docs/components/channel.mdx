@@ -1,0 +1,26 @@
+---
+title: Channel
+description: "Updates tab: channel rows, suggestions with Follow, channel posts and verified badge."
+---
+
+<Preview name="channel" />
+
+## Installation
+
+<Install name="channel" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { ChannelListItem, ChannelPost } from "@/components/ui/channel"
+```
+
+```tsx
+<ChannelListItem avatar={<Avatar><AvatarFallback color="teal">FN</AvatarFallback></Avatar>} name="Fastwa News" verified preview="Version 2 is out" time="09:30" unread={2} onClick={openChannel} />
+<ChannelPost time="09:30" reactions={[["👍", 120]]} onShare={share}>Version 2 is out</ChannelPost>
+```
+
+## Dependencies
+
+<Dependencies name="channel" />

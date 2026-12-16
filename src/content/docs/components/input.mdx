@@ -1,0 +1,28 @@
+---
+title: Input
+description: Outlined text field.
+---
+
+<Preview name="input" />
+
+## Installation
+
+<Install name="input" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Input } from "@/components/ui/input"
+```
+
+```tsx
+const [name, setName] = React.useState("")
+
+<Input aria-label="Name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+```
+
+## Dependencies
+
+<Dependencies name="input" />

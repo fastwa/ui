@@ -1,0 +1,30 @@
+---
+title: Popover
+description: Elevated popover with optional WDS caret.
+---
+
+<Preview name="popover" />
+
+## Installation
+
+<Install name="popover" />
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+```
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">Call options</Button>
+  </PopoverTrigger>
+  <PopoverContent arrow>Choose who joins the call.</PopoverContent>
+</Popover>
+```
+
+## Dependencies
+
+<Dependencies name="popover" />

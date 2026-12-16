@@ -7,7 +7,8 @@
 }
 
 .docs-code code {
-  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-family:
+    ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   counter-reset: line;
 }
 
@@ -15,7 +16,7 @@
   color: var(--shiki-light);
 }
 
-.dark .docs-code .shiki span {
+[data-theme="dark"] .docs-code .shiki span {
   color: var(--shiki-dark);
 }
 

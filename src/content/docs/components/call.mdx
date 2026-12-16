@@ -1,0 +1,46 @@
+---
+title: Call
+description: Call log rows, call info panel, call-link card, calls empty state, compact call bar, call link, active call screen, participant tiles, controls, incoming call and call message.
+---
+
+<Preview name="call" />
+
+## Installation
+
+<Install name="call" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CallLogEntryCell } from "@/components/ui/call"
+```
+
+```tsx
+<CallLogEntryCell avatar={<Avatar size="md"><AvatarFallback color="pink">MC</AvatarFallback></Avatar>} name="Marina Costa" direction="missed" time="Today, 10:02" onCall={call} />
+```
+
+### Call screen
+
+```tsx
+import * as React from "react"
+
+import { CallGrid, CallHeader, CallScreen, DefaultCallControls, ParticipantTile } from "@/components/ui/call"
+```
+
+```tsx
+const [muted, setMuted] = React.useState(false)
+const [cameraOff, setCameraOff] = React.useState(false)
+
+<CallScreen>
+  <CallHeader title="Marina Costa" status="02:14" encrypted />
+  <CallGrid>
+    <ParticipantTile name="Marina Costa" speaking />
+  </CallGrid>
+  <DefaultCallControls muted={muted} cameraOff={cameraOff} onToggleMute={() => setMuted((m) => !m)} onToggleCamera={() => setCameraOff((c) => !c)} onEnd={endCall} />
+</CallScreen>
+```
+
+## Dependencies
+
+<Dependencies name="call" />

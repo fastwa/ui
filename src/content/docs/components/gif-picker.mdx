@@ -1,0 +1,30 @@
+---
+title: GIF Picker
+description: GIF search with suggestion chips and masonry grid.
+---
+
+<Preview name="gif-picker" />
+
+## Installation
+
+<Install name="gif-picker" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { GifPicker } from "@/components/ui/gif-picker"
+```
+
+```tsx
+const [query, setQuery] = React.useState("")
+
+<GifPicker gifs={gifs} query={query} onQueryChange={setQuery} onSearch={searchTenor} onSelect={sendGif} attribution="Powered by Tenor" />
+```
+
+`onSearch` gets the trimmed query 300ms after the last change, ready for a request.
+
+## Dependencies
+
+<Dependencies name="gif-picker" />

@@ -1,0 +1,38 @@
+---
+title: Chat Search Drawer
+description: In-conversation message search with highlighted results.
+---
+
+<Preview name="chat-search-drawer" />
+
+## Installation
+
+<Install name="chat-search-drawer" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { ChatSearchDrawer } from "@/components/ui/chat-search-drawer"
+```
+
+```tsx
+const [query, setQuery] = React.useState("")
+const [confirming, setConfirming] = React.useState(false)
+
+<ChatSearchDrawer
+  title="Product Team"
+  query={query}
+  onQueryChange={setQuery}
+  results={[{ id: "1", date: "Today 10:41", text: "The prototype is live", author: "Ana" }]}
+  recent={["prototype"]}
+  onClearRecent={clearRecent}
+  confirmingClear={confirming}
+  onConfirmingClearChange={setConfirming}
+/>
+```
+
+## Dependencies
+
+<Dependencies name="chat-search-drawer" />

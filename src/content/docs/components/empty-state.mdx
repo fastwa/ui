@@ -1,0 +1,26 @@
+---
+title: Empty State
+description: Empty states and full-panel account notices (temporary ban, strict account settings).
+---
+
+<Preview name="empty-state" />
+
+## Installation
+
+<Install name="empty-state" />
+
+## Usage
+
+```tsx
+import { IcArchive } from "@/components/icons/ic-archive"
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+```
+
+```tsx
+<EmptyState icon={<IcArchive />} title="No archived chats" description="Archived chats appear here." action={<Button size="sm" onClick={viewAll}>View all chats</Button>} />
+```
+
+## Dependencies
+
+<Dependencies name="empty-state" />

@@ -1,0 +1,28 @@
+---
+title: Checkbox
+description: Square and circular (selection) checkbox.
+---
+
+<Preview name="checkbox" />
+
+## Installation
+
+<Install name="checkbox" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Checkbox } from "@/components/ui/checkbox"
+```
+
+```tsx
+const [checked, setChecked] = React.useState(false)
+
+<Checkbox checked={checked} onCheckedChange={(next) => setChecked(next === true)} aria-label="Select chat" shape="circle" />
+```
+
+## Dependencies
+
+<Dependencies name="checkbox" />

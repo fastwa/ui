@@ -1,0 +1,28 @@
+---
+title: Sticker Picker
+description: Sticker picker (recent, favorites, packs, categories, sticker menu, details and pack info) and sticker message.
+---
+
+<Preview name="sticker-picker" />
+
+## Installation
+
+<Install name="sticker-picker" />
+
+## Usage
+
+```tsx
+import { StickerPicker, useStickerPicker } from "@/components/ui/sticker-picker"
+```
+
+```tsx
+const picker = useStickerPicker({ packs: stickerPacks })
+
+<StickerPicker state={picker} packs={stickerPacks} onSelect={sendSticker} />
+```
+
+`picker.favorites` and `picker.recent` start empty. Pass `favorites` and `recent` to the hook to restore saved ones.
+
+## Dependencies
+
+<Dependencies name="sticker-picker" />

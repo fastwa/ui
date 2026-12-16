@@ -1,0 +1,41 @@
+---
+title: Dropdown Menu
+description: Rounded context/overflow menu.
+---
+
+<Preview name="dropdown-menu" />
+
+## Installation
+
+<Install name="dropdown-menu" />
+
+## Usage
+
+```tsx
+import { IcMoreVert } from "@/components/icons/ic-more-vert"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+```
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" size="icon" aria-label="Menu"><IcMoreVert /></Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent align="end">
+    <DropdownMenuItem onSelect={newGroup}>New group</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant="destructive" onSelect={logOut}>Log out</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Dependencies
+
+<Dependencies name="dropdown-menu" />

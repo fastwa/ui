@@ -1,0 +1,41 @@
+---
+title: Expression Picker
+description: Emoji / GIF / Stickers tray above the composer.
+---
+
+<Preview name="expression-picker" />
+
+## Installation
+
+<Install name="expression-picker" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { EmojiPicker, useEmojiPicker } from "@/components/ui/emoji-picker"
+import { ExpressionPicker, type ExpressionTab } from "@/components/ui/expression-picker"
+import { GifPicker } from "@/components/ui/gif-picker"
+import { StickerPicker, useStickerPicker } from "@/components/ui/sticker-picker"
+```
+
+```tsx
+const [tab, setTab] = React.useState<ExpressionTab>("emoji")
+const [query, setQuery] = React.useState("")
+const emoji = useEmojiPicker()
+const stickers = useStickerPicker({ packs: stickerPacks })
+
+<ExpressionPicker
+  tab={tab}
+  onTabChange={setTab}
+  onClose={close}
+  emoji={<EmojiPicker state={emoji} onSelect={insert} />}
+  gif={<GifPicker gifs={gifs} query={query} onQueryChange={setQuery} onSelect={sendGif} />}
+  sticker={<StickerPicker state={stickers} packs={stickerPacks} onSelect={sendSticker} />}
+/>
+```
+
+## Dependencies
+
+<Dependencies name="expression-picker" />

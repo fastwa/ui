@@ -1,0 +1,62 @@
+---
+title: Link Device
+description: "Sign-in screens: QR code with expired / offline states, numbered steps, phone number form, 8-character code and code matching."
+---
+
+<Preview name="link-device" />
+
+## Installation
+
+<Install name="link-device" />
+
+## Usage
+
+```tsx
+import Link from "next/link"
+
+import { LinkDeviceCard, LinkDeviceQrcode, LinkDeviceScreen, LinkDeviceInstructions, LinkDeviceTitle } from "@/components/ui/link-device"
+```
+
+```tsx
+<LinkDeviceScreen>
+  <LinkDeviceCard>
+    <LinkDeviceTitle>Scan to log in</LinkDeviceTitle>
+    <LinkDeviceInstructions steps={["Open WhatsApp on your phone", "Tap Linked devices, then Link a device", "Scan the QR code"]} />
+    <LinkDeviceQrcode state="ready" onReload={reloadCode}>{qrSvg}</LinkDeviceQrcode>
+  </LinkDeviceCard>
+</LinkDeviceScreen>
+```
+
+### Phone number
+
+`LinkDevicePhoneNumberEntryScreen` validates on submit and calls `onInvalidNumber` when the number is too short or too long. Show the problem with `error`:
+
+```tsx
+import * as React from "react"
+
+import { LinkDevicePhoneNumberEntryScreen } from "@/components/ui/link-device"
+```
+
+```tsx
+const [country, setCountry] = React.useState("BR")
+const [number, setNumber] = React.useState("")
+const [error, setError] = React.useState("")
+
+<LinkDevicePhoneNumberEntryScreen
+  countries={[{ code: "BR", name: "Brazil", dial: "55" }]}
+  country={country}
+  onCountryChange={setCountry}
+  number={number}
+  onNumberChange={(next) => {
+    setNumber(next)
+    setError("")
+  }}
+  error={error}
+  onInvalidNumber={() => setError("A valid phone number is required.")}
+  onSubmit={(phone) => requestCode(phone.e164)}
+/>
+```
+
+## Dependencies
+
+<Dependencies name="link-device" />

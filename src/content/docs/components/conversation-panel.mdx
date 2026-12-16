@@ -1,0 +1,35 @@
+---
+title: Conversation Panel
+description: Conversation area with the doodle wallpaper (mask tinted by theme), scrollable message list and empty state. Copy public/wallpaper/doodle.webp.
+---
+
+<Preview name="conversation-panel" />
+
+## Installation
+
+<Install name="conversation-panel" />
+
+## Usage
+
+```tsx
+import { ConversationMsgs, ConversationPanel } from "@/components/ui/conversation-panel"
+import { MessageBubble, MessageContent } from "@/components/ui/message-bubble"
+```
+
+```tsx
+<ConversationPanel className="h-[480px]">
+  <ConversationMsgs>
+    <MessageBubble direction="incoming" tail>
+      <MessageContent time="10:41">Hello!</MessageContent>
+    </MessageBubble>
+  </ConversationMsgs>
+</ConversationPanel>
+```
+
+### Wallpaper
+
+The doodle comes from `public/wallpaper/doodle.webp`, which you copy once (see [Binary assets](/docs/installation#binary-assets)). Pass `pattern={false}` to hide it.
+
+## Dependencies
+
+<Dependencies name="conversation-panel" />

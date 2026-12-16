@@ -1,0 +1,43 @@
+---
+title: Commerce
+description: Catalogue and cart rows, quantity control, order and payment cards for bubbles, order summary and order status form.
+---
+
+<Preview name="commerce" />
+
+## Installation
+
+<Install name="commerce" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { ProductCatalogListItem, CartQuantityControls } from "@/components/ui/commerce"
+```
+
+```tsx
+const [quantity, setQuantity] = React.useState(1)
+
+<ProductCatalogListItem name="Stoneware mug" description="300 ml" price="$18.00" trailing={<CartQuantityControls value={quantity} onValueChange={setQuantity} />} />
+```
+
+### Updating an order
+
+```tsx
+import * as React from "react"
+
+import { OrderStatusUpdateDrawer } from "@/components/ui/commerce"
+```
+
+```tsx
+const [status, setStatus] = React.useState("Processing")
+const [note, setNote] = React.useState("")
+
+<OrderStatusUpdateDrawer current="Processing" status={status} onStatusChange={setStatus} note={note} onNoteChange={setNote} onSubmit={updateOrder} />
+```
+
+## Dependencies
+
+<Dependencies name="commerce" />

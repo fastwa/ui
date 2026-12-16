@@ -1,0 +1,36 @@
+---
+title: Flow
+description: "WhatsApp Flows: multi-screen forms in a side panel, with navbar, progress, footer, text inputs, dropdown, radio / checkbox lists, chips, opt-in, navigation list, media upload and the response bubble."
+---
+
+<Preview name="flow" />
+
+## Installation
+
+<Install name="flow" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { FlowDropdown, FlowFooter, FlowNavbar, FlowDrawer, FlowProgress, FlowScreen, FlowTextInput } from "@/components/ui/flow"
+```
+
+```tsx
+const [name, setName] = React.useState("")
+const [unit, setUnit] = React.useState("")
+
+<FlowDrawer onClose={close}>
+  <FlowNavbar title="Book an appointment" onClose={close} />
+  <FlowProgress step={1} total={2} />
+  <FlowScreen onSubmit={submit} footer={<FlowFooter label="Continue" />}>
+    <FlowTextInput label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
+    <FlowDropdown label="Location" options={[{ id: "north", title: "North" }]} value={unit} onValueChange={setUnit} />
+  </FlowScreen>
+</FlowDrawer>
+```
+
+## Dependencies
+
+<Dependencies name="flow" />

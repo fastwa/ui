@@ -1,0 +1,28 @@
+---
+title: Search Input
+description: Pill search field with focus back-arrow and clear button.
+---
+
+<Preview name="search-input" />
+
+## Installation
+
+<Install name="search-input" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { SearchInput } from "@/components/ui/search-input"
+```
+
+```tsx
+const [query, setQuery] = React.useState("")
+
+<SearchInput value={query} onValueChange={setQuery} placeholder="Search or start a new chat" />
+```
+
+## Dependencies
+
+<Dependencies name="search-input" />

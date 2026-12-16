@@ -1,0 +1,47 @@
+---
+title: Composer
+description: Pill message composer with auto-grow, attach, emoji and mic/send.
+---
+
+<Preview name="composer" />
+
+## Installation
+
+<Install name="composer" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Composer } from "@/components/ui/composer"
+```
+
+```tsx
+const [text, setText] = React.useState("")
+
+<Composer value={text} onValueChange={setText} onSend={send} onAttach={openFiles} onVoice={startRecording} />
+```
+
+The composer empties the field by calling `onValueChange("")` after `onSend`.
+
+### Content above the field
+
+`above` takes a [Reply Preview](/docs/components/reply-preview) or anything else that belongs to the message being written:
+
+```tsx
+import * as React from "react"
+
+import { Composer } from "@/components/ui/composer"
+import { ReplyPreview } from "@/components/ui/reply-preview"
+```
+
+```tsx
+const [text, setText] = React.useState("")
+
+<Composer value={text} onValueChange={setText} onSend={send} above={<ReplyPreview author="Ana" onClose={cancelReply}>See you at 3pm</ReplyPreview>} />
+```
+
+## Dependencies
+
+<Dependencies name="composer" />

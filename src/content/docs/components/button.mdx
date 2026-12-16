@@ -1,0 +1,42 @@
+---
+title: Button
+description: "Pill button: filled, tonal, gray, outline, borderless, ghost and destructive and over-media variants in five sizes, with a loading state."
+---
+
+<Preview name="button" />
+
+## Installation
+
+<Install name="button" />
+
+## Usage
+
+```tsx
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+<Button>Send</Button>
+<Button variant="outline" size="sm">Forward</Button>
+<Button loading>Sending</Button>
+```
+
+### As a link
+
+Pass `asChild` to give the styles to another element, such as a router link:
+
+```tsx
+import Link from "next/link"
+
+import { Button } from "@/components/ui/button"
+```
+
+```tsx
+<Button asChild>
+  <Link href="/chats">Open chats</Link>
+</Button>
+```
+
+## Dependencies
+
+<Dependencies name="button" />

@@ -1,0 +1,59 @@
+---
+title: Theming
+description: CSS variables for light and dark mode, mapped from the WDS tokens found in the capture.
+---
+
+## Convention
+
+Colors are CSS variables in `:root` and `.dark`, exposed to Tailwind through `@theme inline`. A variable named `--wa-wash` becomes the utilities `bg-wa-wash`, `text-wa-wash` and so on. Dark mode is the `.dark` class on `html`.
+
+```css
+:root {
+  --primary: #1daa61;
+  --wa-bubble-outgoing: #d9fdd3;
+}
+
+.dark {
+  --primary: #21c063;
+  --wa-bubble-outgoing: #144d37;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-wa-bubble-outgoing: var(--wa-bubble-outgoing);
+}
+```
+
+### shadcn
+
+Standard shadcn variables, so any shadcn component picks up the WDS palette.
+
+<TokenTable group="shadcn" />
+
+### Surfaces
+
+Action, surface and state colors.
+
+<TokenTable group="surfaces" />
+
+### Conversation
+
+Wallpaper and message bubbles.
+
+<TokenTable group="conversation" />
+
+### Avatars
+
+The 11-color placeholder palette used by `Avatar` and `getAvatarColor()`.
+
+<TokenTable group="avatars" />
+
+## Shadows and motion
+
+<TokenTable group="motion" />
+
+Radius: `--radius: 0.75rem`. Bubbles use 7.5px corners, menus 16px and dialogs 28px.
+
+## Typography
+
+WDS uses a proprietary typeface, so the theme falls back to the classic WhatsApp Web stack: `"Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, Ubuntu, Cantarell, "Fira Sans", sans-serif`. The WDS body sizes line up with Tailwind's `text-base`, `text-sm` and `text-xs`.

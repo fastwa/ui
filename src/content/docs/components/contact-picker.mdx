@@ -1,0 +1,30 @@
+---
+title: Contact Picker
+description: New chat / new group / forward picker with search, chips, alphabetical sections and confirm FAB.
+---
+
+<Preview name="contact-picker" />
+
+## Installation
+
+<Install name="contact-picker" />
+
+## Usage
+
+`useContactPicker` holds the selection and the search. Spread it into the picker:
+
+```tsx
+import { ContactPicker, useContactPicker } from "@/components/ui/contact-picker"
+```
+
+```tsx
+const picker = useContactPicker()
+
+<ContactPicker {...picker} contacts={[{ id: "1", name: "Ana Ribeiro" }, { id: "2", name: "Pedro Lima" }]} onConfirm={createGroup} />
+```
+
+For a list where one click chooses someone, pass `multiple={false}` and `onPick`.
+
+## Dependencies
+
+<Dependencies name="contact-picker" />

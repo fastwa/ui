@@ -1,0 +1,39 @@
+---
+title: Emoji sprites
+description: 3,787 emoji rendered from the sprite sheets in the capture, with the system font as fallback.
+---
+
+<Preview name="emoji" />
+
+## Setup
+
+Wrap your app in `EmojiSpriteProvider`. [Emoji Picker](/docs/components/emoji-picker), [Reaction Picker](/docs/components/reaction-picker), message reactions, channel posts, `<Emoji>` and `<EmojiText>` then draw sprites. Without the provider they render the system emoji font.
+
+```tsx title="app/layout.tsx"
+import { EmojiSpriteProvider } from "@/components/ui/emoji"
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <EmojiSpriteProvider baseUrl="/emoji/40">{children}</EmojiSpriteProvider>
+}
+```
+
+<Callout title="Copy the sheets">
+
+The CLI installs `public/emoji/40/map.json`. The 152 `.webp` sheets are binary, so copy them yourself (see [Binary assets](/docs/installation#binary-assets)).
+
+</Callout>
+
+## How the sheets work
+
+Each sheet is 200×200 with 40px cells in a 5×5 grid; the last one is 4 columns wide. `map.json` maps a lowercase hexcode without `FE0F` (for example `1f44d-1f3fb`) to `[sheet, col, row]`. `<Emoji>` scales the sheet with `background-size`, so any size stays crisp down to about 16px.
+
+## Sheet order
+
+The capture had no emoji table, so the map was rebuilt and checked against the sheets:
+
+1. emoji up to Unicode 14, sorted by the UTF-16 string of the fully-qualified sequence, without ♀ ♂ ⚕
+2. two non-Unicode flags
+3. Unicode 15.0
+4. Unicode 15.1, with the Sark flag after the running sequences
+5. Unicode 16.0
+6. three non-Unicode stickers (two F1 cars and a ball)

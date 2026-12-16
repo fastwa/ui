@@ -1,0 +1,35 @@
+---
+title: Tabs
+description: Underline, icon and pill tabs.
+---
+
+<Preview name="tabs" />
+
+## Installation
+
+<Install name="tabs" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+```
+
+```tsx
+const [tab, setTab] = React.useState("media")
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList>
+    <TabsTrigger value="media">Media</TabsTrigger>
+    <TabsTrigger value="docs">Docs</TabsTrigger>
+  </TabsList>
+  <TabsContent value="media">Photos and videos</TabsContent>
+  <TabsContent value="docs">Documents</TabsContent>
+</Tabs>
+```
+
+## Dependencies
+
+<Dependencies name="tabs" />

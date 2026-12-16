@@ -1,0 +1,37 @@
+---
+title: Media Composer
+description: "Send-media screen: full photo editor with undo / redo, quality, captions, view once, drag-and-drop filmstrip, add / paste / drop files and send."
+---
+
+<Preview name="media-composer" />
+
+## Installation
+
+<Install name="media-composer" />
+
+## Usage
+
+`useMediaComposer` keeps the tool, selection and undo history. The files and their edits stay in your `items`:
+
+```tsx
+import * as React from "react"
+
+import { type ComposerMedia, MediaComposer, useMediaComposer } from "@/components/ui/media-composer"
+```
+
+```tsx
+const [items, setItems] = React.useState<ComposerMedia[]>([{ id: "1", type: "image", src: "/photo.jpg" }])
+const composer = useMediaComposer({ items, stickerPacks })
+
+<MediaComposer state={composer} items={items} onItemsChange={setItems} stickerPacks={stickerPacks} onSend={sendMedia} onClose={close} />
+```
+
+Edited photos reach `onSend` already rendered, as `file` and in `src`.
+
+### The canvas on its own
+
+`MediaEditorCanvas` and `exportMedia()`, in `media-editor.tsx`, are the editing engine without the screen around it. Edits are plain data (`MediaEdits`), drawn by the same code in the preview and in the exported file.
+
+## Dependencies
+
+<Dependencies name="media-composer" />

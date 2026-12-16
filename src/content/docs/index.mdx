@@ -1,0 +1,38 @@
+---
+title: Introduction
+description: Messaging components that you copy into your app and own. This is not a package you install from npm.
+---
+
+Fastwa UI is a set of chat interface components modeled on the WhatsApp Web design system (WDS): its colors, radii, shadows, motion curves and layout metrics. The components are built with React, Tailwind CSS v4 and Radix UI, and are distributed through a [shadcn registry](/docs/installation), so the CLI writes their source straight into your project.
+
+## Open code
+
+Every component lands in `components/ui` as a plain `.tsx` file. You can read it, restyle it or rewrite it. No wrapper library hides how a bubble tail is drawn or how the emoji tray finds its sprite.
+
+- Variants use `class-variance-authority`, and class names are merged with `cn()`.
+- Primitives (menus, dialogs, tooltips, sliders) come from Radix UI.
+- Icons are the web client's own set, in [Icons](/docs/components/icons); toasts come from `sonner`.
+
+## You hold the state
+
+Components render what you pass and call you back. None of them keeps a value you can't see, so the search text, the open tab and the selected files are yours to read, save or change. See [State](/docs/state).
+
+## What is inside
+
+- [Components](/docs/components): primitives, overlays, the conversation (list, bubbles, composer), media, expressions (emoji, stickers, GIFs, reactions), calls, status and channels.
+- [Blocks](/blocks): complete Chats, Calls, Status, Communities and Settings screens wired with demo data.
+- A [theme](/docs/theming) with light and dark tokens mapped onto the shadcn variables.
+
+## Design tokens
+
+The theme maps the WDS semantic colors onto the standard shadcn variables (`--background`, `--primary`, `--muted-foreground`…), so any shadcn component you already use picks them up. Messaging-specific values (bubbles, wallpaper, the 11-color avatar palette) live under the `wa-*` prefix, for example `bg-wa-bubble-outgoing`.
+
+## For language models
+
+Every page is also plain Markdown: add `.md` to its address, as in [/docs/theming.md](/docs/theming.md). [llms.txt](/llms.txt) lists them all.
+
+## Assets and licensing
+
+The emoji sprite sheets and the doodle wallpaper were taken from a WhatsApp Web network capture. They are WhatsApp artwork, so check your licensing before you ship them in a product. The kit does not include WhatsApp or Meta logos and is not affiliated with either company.
+
+<Callout title="Demo data">Every name, number and message in the examples is fictional.</Callout>

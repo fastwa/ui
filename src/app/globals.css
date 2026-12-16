@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* `data-theme` on <html> is the site's theme. `.dark` keeps one part dark, like the call screen. */
+@custom-variant dark (&:is([data-theme="dark"] *, .dark *));
 
 :root {
   color-scheme: light;
@@ -70,9 +71,10 @@
   --wa-bubble-outgoing: #d9fdd3;
   --wa-bubble-system: rgba(255, 255, 255, 0.9);
   --wa-bubble-e2e: #fff0d4;
-  --wa-bubble-e2e-foreground: rgba(0, 0, 0, 0.6);
-  --wa-bubble-business: #d5fded;
-  --wa-bubble-business-foreground: rgba(0, 0, 0, 0.6);
+  --wa-bubble-business: rgba(213, 253, 237, 0.95);
+  --wa-bubble-business-foreground: rgba(17, 27, 33, 0.96);
+  --wa-bubble-managed: #cbf2ee;
+  --wa-bubble-managed-foreground: #54656f;
   --wa-bubble-meta: rgba(0, 0, 0, 0.6);
   --wa-bubble-overlay: rgba(194, 189, 184, 0.15);
   --wa-bubble-state-incoming: rgba(194, 189, 184, 0.15);
@@ -102,20 +104,21 @@
   --radius: 0.75rem;
 }
 
+[data-theme="dark"],
 .dark {
   color-scheme: dark;
   --background: #161717;
   --foreground: #fafafa;
-  --card: #242626;
+  --card: #1d1f1f;
   --card-foreground: #fafafa;
-  --popover: #242626;
+  --popover: #1d1f1f;
   --popover-foreground: #fafafa;
   --primary: #21c063;
   --primary-foreground: #0a0a0a;
   --secondary: #242626;
   --secondary-foreground: #fafafa;
   --muted: #242626;
-  --muted-foreground: #959393;
+  --muted-foreground: rgba(255, 255, 255, 0.6);
   --accent: rgba(255, 255, 255, 0.1);
   --accent-foreground: #fafafa;
   --destructive: #fb5061;
@@ -137,14 +140,14 @@
   --wa-link: #21c063;
   --wa-read: #53bdeb;
   --wa-disabled: #424445;
-  --wa-inverse: #f4f4f4;
+  --wa-inverse: #eeeeee;
   --wa-inverse-foreground: #0a0a0a;
   --wa-highlight: rgba(255, 255, 255, 0.1);
   --wa-pressed: rgba(255, 255, 255, 0.2);
-  --wa-wash: #0a0a0a;
-  --wa-elevated-emphasized: #424445;
+  --wa-wash: #161717;
+  --wa-elevated-emphasized: #242626;
   --wa-outline: #757778;
-  --wa-dimmer: rgba(0, 0, 0, 0.4);
+  --wa-dimmer: rgba(0, 0, 0, 0.32);
   --wa-active-row: rgba(255, 255, 255, 0.1);
   --wa-filter-selected: #103529;
   --wa-badge-muted: rgba(255, 255, 255, 0.1);
@@ -169,9 +172,10 @@
   --wa-bubble-outgoing: #144d37;
   --wa-bubble-system: #1d1f1f;
   --wa-bubble-e2e: #1d1f1f;
-  --wa-bubble-e2e-foreground: #ffd279;
-  --wa-bubble-business: #1d1f1f;
-  --wa-bubble-business-foreground: #06cf9c;
+  --wa-bubble-business: #182229;
+  --wa-bubble-business-foreground: #55fad9;
+  --wa-bubble-managed: #182229;
+  --wa-bubble-managed-foreground: #42c7b8;
   --wa-bubble-meta: rgba(255, 255, 255, 0.6);
   --wa-bubble-overlay: rgba(0, 0, 0, 0.2);
   --wa-bubble-state-incoming: rgba(255, 255, 255, 0.08);
@@ -266,9 +270,10 @@
   --color-wa-bubble-outgoing: var(--wa-bubble-outgoing);
   --color-wa-bubble-system: var(--wa-bubble-system);
   --color-wa-bubble-e2e: var(--wa-bubble-e2e);
-  --color-wa-bubble-e2e-foreground: var(--wa-bubble-e2e-foreground);
   --color-wa-bubble-business: var(--wa-bubble-business);
   --color-wa-bubble-business-foreground: var(--wa-bubble-business-foreground);
+  --color-wa-bubble-managed: var(--wa-bubble-managed);
+  --color-wa-bubble-managed-foreground: var(--wa-bubble-managed-foreground);
   --color-wa-bubble-meta: var(--wa-bubble-meta);
   --color-wa-bubble-overlay: var(--wa-bubble-overlay);
   --color-wa-bubble-state-incoming: var(--wa-bubble-state-incoming);
@@ -299,14 +304,20 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: "Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, Ubuntu, Cantarell, "Fira Sans", sans-serif;
+  --font-sans:
+    "Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, Ubuntu,
+    Cantarell, "Fira Sans", sans-serif;
   --shadow-wa-bubble: 0 1px 0.5px rgba(11, 20, 26, 0.13);
-  --shadow-wa-menu: 0 2px 5px rgba(11, 20, 26, 0.26), 0 2px 10px rgba(11, 20, 26, 0.16);
-  --shadow-wa-dialog: 0 17px 50px rgba(11, 20, 26, 0.19), 0 12px 15px rgba(11, 20, 26, 0.24);
+  --shadow-wa-menu: 0 12px 16px -4px rgba(10, 10, 10, 0.1);
+  --shadow-wa-dialog:
+    0 17px 50px rgba(11, 20, 26, 0.19), 0 12px 15px rgba(11, 20, 26, 0.24);
   --shadow-wa-tooltip: 0 0 20px rgba(0, 0, 0, 0.2), 0 1px rgba(0, 0, 0, 0.04);
-  --shadow-wa-floating: 0px 8px 20px 0px rgba(0, 0, 0, 0.2), 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+  --shadow-wa-floating:
+    0px 8px 20px 0px rgba(0, 0, 0, 0.2), 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
   --ease-wa-emphasized: cubic-bezier(0.1, 0.82, 0.25, 1);
   --ease-wa-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-wa-toast: 0 10px 26px rgba(0, 0, 0, 0.2);
+  --ease-wa-press: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
@@ -315,6 +326,7 @@
     scrollbar-width: thin;
     scrollbar-color: rgb(0 0 0 / 0.2) transparent;
   }
+  [data-theme="dark"] *,
   .dark * {
     scrollbar-color: rgb(255 255 255 / 0.16) transparent;
   }
@@ -325,6 +337,7 @@
   *::-webkit-scrollbar-thumb {
     background-color: rgb(0 0 0 / 0.2);
   }
+  [data-theme="dark"] *::-webkit-scrollbar-thumb,
   .dark *::-webkit-scrollbar-thumb {
     background-color: rgb(255 255 255 / 0.16);
   }
@@ -345,24 +358,66 @@
 
 /* WDS spinner (rotate 2s + dash 1.5s) */
 @keyframes wa-spinner-rotate {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes wa-spinner-dash {
-  0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
-  50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
-  100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
 }
 /* Voice note / call ringing pulse */
+@keyframes wa-typing {
+  0%,
+  69%,
+  100% {
+    transform: translateY(0);
+  }
+  11% {
+    transform: translateY(-2.44px);
+  }
+  34% {
+    transform: translateY(0.61px) scale(1.14);
+  }
+  51% {
+    transform: translateY(-1.22px);
+  }
+}
+
 @keyframes wa-pulse-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
 }
 /* Status progress bar */
 @keyframes wa-progress-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 @keyframes wa-progress-indeterminate {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(300%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
 }

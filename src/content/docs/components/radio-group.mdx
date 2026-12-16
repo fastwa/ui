@@ -1,0 +1,31 @@
+---
+title: Radio Group
+description: WDS radio buttons and full-row visibility options.
+---
+
+<Preview name="radio-group" />
+
+## Installation
+
+<Install name="radio-group" />
+
+## Usage
+
+```tsx
+import * as React from "react"
+
+import { RadioGroup, PrivacyVisibilityOption } from "@/components/ui/radio-group"
+```
+
+```tsx
+const [audience, setAudience] = React.useState("contacts")
+
+<RadioGroup value={audience} onValueChange={setAudience} aria-label="Who can see my last seen">
+  <PrivacyVisibilityOption value="everyone" title="Everyone" />
+  <PrivacyVisibilityOption value="contacts" title="My contacts" description="People saved on your phone" />
+</RadioGroup>
+```
+
+## Dependencies
+
+<Dependencies name="radio-group" />

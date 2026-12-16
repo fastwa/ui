@@ -1,0 +1,29 @@
+---
+title: Action Tile
+description: "WDS action tiles: icon over a label as a pill (Add members, Invite…), a circle (Calls empty state) or an outlined tile (contact info), with pressed scale and loading state."
+---
+
+<Preview name="action-tile" />
+
+## Installation
+
+<Install name="action-tile" />
+
+## Usage
+
+```tsx
+import { IcPersonAdd } from "@/components/icons/ic-person-add"
+import { IcSearch } from "@/components/icons/ic-search"
+import { ActionTile, ActionTileGroup } from "@/components/ui/action-tile"
+```
+
+```tsx
+<ActionTileGroup>
+  <ActionTile icon={<IcPersonAdd />} label="Add members" onClick={addMembers} />
+  <ActionTile icon={<IcSearch />} label="Search" onClick={search} />
+</ActionTileGroup>
+```
+
+## Dependencies
+
+<Dependencies name="action-tile" />
