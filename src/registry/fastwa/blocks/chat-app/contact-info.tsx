@@ -1,27 +1,29 @@
 "use client"
 
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcAccountCircleOff } from "@/registry/fastwa/icons/ic-account-circle-off"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcAlternateEmail } from "@/registry/fastwa/icons/ic-alternate-email"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcLabel } from "@/registry/fastwa/icons/ic-label"
-import { IcLink } from "@/registry/fastwa/icons/ic-link"
-import { IcMood } from "@/registry/fastwa/icons/ic-mood"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcPerson } from "@/registry/fastwa/icons/ic-person"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
-import { IcTune } from "@/registry/fastwa/icons/ic-tune"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import {
+  IcAccountCircleOff,
+  IcAdd,
+  IcAlternateEmail,
+  IcBlock,
+  IcCall,
+  IcClose,
+  IcDelete,
+  IcEdit,
+  IcGrade,
+  IcGroupFilled,
+  IcInfo,
+  IcLabel,
+  IcLink,
+  IcMood,
+  IcNotificationsOff,
+  IcPerson,
+  IcRefresh,
+  IcSearch,
+  IcShieldVerified,
+  IcThumbDown,
+  IcTune,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 import {
   Alert,
   AlertContent,

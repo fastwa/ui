@@ -1,6 +1,7 @@
 import type { Registry, RegistryItem } from "shadcn/schema"
 
 import { blocks } from "./blocks/_registry.ts"
+import { lib } from "./lib/_registry.ts"
 import { ui } from "./ui/_registry.ts"
 
 /** Colors, radii and shadows come from `scripts/registry/theme.json`. */
@@ -64,9 +65,9 @@ const theme: RegistryItem = {
   },
 }
 
-/** What `npm run registry:build` publishes, plus one item per icon. */
+/** What `npm run registry:build` publishes. */
 export const registry: Registry = {
   name: "fastwa",
   homepage: "https://ui.fastwa.org",
-  items: [theme, ...ui, ...blocks],
+  items: [theme, ...lib, ...ui, ...blocks],
 }

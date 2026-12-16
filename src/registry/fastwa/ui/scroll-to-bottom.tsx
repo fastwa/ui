@@ -1,6 +1,5 @@
 import * as React from "react"
-import { IcAlternateEmail } from "@/registry/fastwa/icons/ic-alternate-email"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
+import { IcAlternateEmail, IcExpandMore } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

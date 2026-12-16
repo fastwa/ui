@@ -1,8 +1,10 @@
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcReply } from "@/registry/fastwa/icons/ic-reply"
+import {
+  IcContentCopy,
+  IcDelete,
+  IcGrade,
+  IcPushPin,
+  IcReply,
+} from "@/registry/fastwa/lib/icons"
 
 import {
   ContextMenu,

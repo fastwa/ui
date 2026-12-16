@@ -1,6 +1,6 @@
 "use client"
 
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
+import { IcAdd } from "@/registry/fastwa/lib/icons"
 
 import { AttachMenu } from "@/registry/fastwa/ui/attach-menu"
 import { Button } from "@/registry/fastwa/ui/button"

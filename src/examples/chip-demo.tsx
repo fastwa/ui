@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
+import { IcAdd } from "@/registry/fastwa/lib/icons"
 
 import { Chip } from "@/registry/fastwa/ui/chip"
 

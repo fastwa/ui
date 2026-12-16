@@ -13,7 +13,7 @@ import {
   FlowRadioButtonsGroup,
   FlowScreen,
 } from "@/registry/fastwa/ui/flow"
-import { IcCheckCircleFilled } from "@/registry/fastwa/icons/ic-check-circle-filled"
+import { IcCheckCircleFilled } from "@/registry/fastwa/lib/icons"
 
 const services = [
   {

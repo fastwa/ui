@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcEvent } from "@/registry/fastwa/icons/ic-event"
+import { IcEvent } from "@/registry/fastwa/lib/icons"
 
 import {
   InteractiveBody,

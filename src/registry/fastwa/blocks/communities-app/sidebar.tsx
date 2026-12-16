@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcCampaignMegaphone } from "@/registry/fastwa/icons/ic-campaign-megaphone"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcCommunitiesFilled } from "@/registry/fastwa/icons/ic-communities-filled"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcPhotoCamera } from "@/registry/fastwa/icons/ic-photo-camera"
+import {
+  IcAdd,
+  IcCampaignMegaphone,
+  IcCheck,
+  IcChevronRight,
+  IcCommunitiesFilled,
+  IcMoreVert,
+  IcPhotoCamera,
+} from "@/registry/fastwa/lib/icons"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"

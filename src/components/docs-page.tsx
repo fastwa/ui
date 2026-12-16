@@ -1,8 +1,10 @@
 import * as React from "react"
 import Link from "next/link"
-import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
+import {
+  IcChevronLeft,
+  IcChevronRight,
+  IcInfo,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { absoluteUrl, getPage, imagePath } from "@/lib/pages"

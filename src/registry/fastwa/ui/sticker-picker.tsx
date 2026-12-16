@@ -1,18 +1,20 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcAddCircle } from "@/registry/fastwa/icons/ic-add-circle"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcShare } from "@/registry/fastwa/icons/ic-share"
-import { IcSticker } from "@/registry/fastwa/icons/ic-sticker"
+import {
+  IcAdd,
+  IcAddCircle,
+  IcClose,
+  IcContentCopy,
+  IcDelete,
+  IcGrade,
+  IcInfo,
+  IcSchedule,
+  IcSearch,
+  IcSendFilled,
+  IcShare,
+  IcSticker,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

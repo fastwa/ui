@@ -1,25 +1,27 @@
 "use client"
 
 import * as React from "react"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
-import { IcCancel } from "@/registry/fastwa/icons/ic-cancel"
-import { IcChatlockOutline } from "@/registry/fastwa/icons/ic-chatlock-outline"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcCheckBox } from "@/registry/fastwa/icons/ic-check-box"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcDisappearingMessages } from "@/registry/fastwa/icons/ic-disappearing-messages"
-import { IcDoNotDisturbOn } from "@/registry/fastwa/icons/ic-do-not-disturb-on"
-import { IcFavorite } from "@/registry/fastwa/icons/ic-favorite"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcPalette } from "@/registry/fastwa/icons/ic-palette"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
-import { IcSwitchAccount } from "@/registry/fastwa/icons/ic-switch-account"
+import {
+  IcAdd,
+  IcBlock,
+  IcCalendarMonth,
+  IcCancel,
+  IcChatlockOutline,
+  IcCheck,
+  IcCheckBox,
+  IcDelete,
+  IcDisappearingMessages,
+  IcDoNotDisturbOn,
+  IcFavorite,
+  IcGroupFilled,
+  IcInfo,
+  IcLogout,
+  IcNotificationsOff,
+  IcPalette,
+  IcSearch,
+  IcShieldVerified,
+  IcSwitchAccount,
+} from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

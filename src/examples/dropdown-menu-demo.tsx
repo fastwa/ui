@@ -1,10 +1,12 @@
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcSettings } from "@/registry/fastwa/icons/ic-settings"
+import {
+  IcGrade,
+  IcGroup,
+  IcLogout,
+  IcMoreVert,
+  IcNotificationsOff,
+  IcPushPin,
+  IcSettings,
+} from "@/registry/fastwa/lib/icons"
 
 import { Button } from "@/registry/fastwa/ui/button"
 import {

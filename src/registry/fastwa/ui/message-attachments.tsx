@@ -2,14 +2,16 @@
 
 import * as React from "react"
 import { Slot } from "radix-ui"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcDescription } from "@/registry/fastwa/icons/ic-description"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcLocationOn } from "@/registry/fastwa/icons/ic-location-on"
-import { IcPerson } from "@/registry/fastwa/icons/ic-person"
-import { IcWarning } from "@/registry/fastwa/icons/ic-warning"
+import {
+  IcBlock,
+  IcCheck,
+  IcDescription,
+  IcDownload,
+  IcFastForward,
+  IcLocationOn,
+  IcPerson,
+  IcWarning,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

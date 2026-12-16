@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcMoodAdd } from "@/registry/fastwa/icons/ic-mood-add"
+import { IcAdd, IcMoodAdd } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Emoji } from "@/registry/fastwa/ui/emoji"

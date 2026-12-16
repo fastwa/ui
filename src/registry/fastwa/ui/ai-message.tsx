@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { IcAi } from "@/registry/fastwa/icons/ic-ai"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDescription } from "@/registry/fastwa/icons/ic-description"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcLanguage } from "@/registry/fastwa/icons/ic-language"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
-import { IcThumbUp } from "@/registry/fastwa/icons/ic-thumb-up"
+import {
+  IcAi,
+  IcChevronRight,
+  IcClose,
+  IcDescription,
+  IcDownload,
+  IcLanguage,
+  IcThumbDown,
+  IcThumbUp,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

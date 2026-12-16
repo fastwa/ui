@@ -1,24 +1,26 @@
 "use client"
 
 import * as React from "react"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCheckBox } from "@/registry/fastwa/icons/ic-check-box"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDisappearingMessages } from "@/registry/fastwa/icons/ic-disappearing-messages"
-import { IcDoNotDisturbOn } from "@/registry/fastwa/icons/ic-do-not-disturb-on"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcFavorite } from "@/registry/fastwa/icons/ic-favorite"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcPalette } from "@/registry/fastwa/icons/ic-palette"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcVerifiedFilled } from "@/registry/fastwa/icons/ic-verified-filled"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import {
+  IcBlock,
+  IcCall,
+  IcCheckBox,
+  IcContentCopy,
+  IcDisappearingMessages,
+  IcDoNotDisturbOn,
+  IcDownload,
+  IcFavorite,
+  IcGroupFilled,
+  IcInfo,
+  IcLogout,
+  IcMoreVert,
+  IcNotificationsOff,
+  IcPalette,
+  IcSchedule,
+  IcSearch,
+  IcVerifiedFilled,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
-import { IcPrivacyTip } from "@/registry/fastwa/icons/ic-privacy-tip"
+import {
+  IcCalendarMonth,
+  IcPlayArrowFilled,
+  IcPrivacyTip,
+} from "@/registry/fastwa/lib/icons"
 import { OrderDetails } from "@/registry/fastwa/ui/commerce"
 import { FlowResponseMessage } from "@/registry/fastwa/ui/flow"
 import {

@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
+import { IcGroupFilled, IcPushPin } from "@/registry/fastwa/lib/icons"
 
 import {
   Avatar,

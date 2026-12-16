@@ -3,6 +3,7 @@ import type { Doc } from "@/lib/content"
 import {
   componentGroups,
   dependenciesOf,
+  pageOf,
   docsNav,
   getItem,
   NAMESPACE,
@@ -37,24 +38,10 @@ const COMPONENTS: Record<string, (attributes: Attributes) => string> = {
         : []),
     ].join("\n\n")
   },
-  Dependencies: ({ name }) => {
-    const { items, icons } = dependenciesOf(name)
-    return [
-      ...items.map((d) =>
-        bullet(
-          d.title ?? d.name,
-          d.type === "registry:ui"
-            ? `/docs/components/${d.name}.md`
-            : "/docs/theming.md"
-        )
-      ),
-      ...(icons
-        ? [
-            `- ${icons} ${icons === 1 ? "icon" : "icons"} from [Icons](${absoluteUrl("/docs/components/icons.md")})`,
-          ]
-        : []),
-    ].join("\n")
-  },
+  Dependencies: ({ name }) =>
+    dependenciesOf(name)
+      .map((d) => bullet(d.title ?? d.name, `${pageOf(d)}.md`))
+      .join("\n"),
   ComponentGrid: ({ group }) =>
     (componentGroups.find((g) => g.title === group)?.items ?? [])
       .map((c) =>

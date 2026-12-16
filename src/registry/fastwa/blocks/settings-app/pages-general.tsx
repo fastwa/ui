@@ -1,9 +1,11 @@
 "use client"
 
-import { IcKeyboard } from "@/registry/fastwa/icons/ic-keyboard"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
+import {
+  IcKeyboard,
+  IcLogout,
+  IcNotifications,
+  IcRefresh,
+} from "@/registry/fastwa/lib/icons"
 import {
   Alert,
   AlertContent,

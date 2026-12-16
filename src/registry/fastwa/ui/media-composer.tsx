@@ -1,39 +1,41 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcBlurOn } from "@/registry/fastwa/icons/ic-blur-on"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronDown } from "@/registry/fastwa/icons/ic-chevron-down"
-import { IcCircle } from "@/registry/fastwa/icons/ic-circle"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcCropRotate } from "@/registry/fastwa/icons/ic-crop-rotate"
-import { IcCropSquare } from "@/registry/fastwa/icons/ic-crop-square"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
-import { IcFormatAlignCenter } from "@/registry/fastwa/icons/ic-format-align-center"
-import { IcFormatAlignLeft } from "@/registry/fastwa/icons/ic-format-align-left"
-import { IcFormatAlignRight } from "@/registry/fastwa/icons/ic-format-align-right"
-import { IcHdCheckFilled } from "@/registry/fastwa/icons/ic-hd-check-filled"
-import { IcHdSettings } from "@/registry/fastwa/icons/ic-hd-settings"
-import { IcMatchCase } from "@/registry/fastwa/icons/ic-match-case"
-import { IcMood } from "@/registry/fastwa/icons/ic-mood"
-import { IcNorthEast } from "@/registry/fastwa/icons/ic-north-east"
-import { IcPenSize2 } from "@/registry/fastwa/icons/ic-pen-size-2"
-import { IcPixelate } from "@/registry/fastwa/icons/ic-pixelate"
-import { IcRedo } from "@/registry/fastwa/icons/ic-redo"
-import { IcRotate90DegreesCcw } from "@/registry/fastwa/icons/ic-rotate-90-degrees-ccw"
-import { IcRotate90DegreesCw } from "@/registry/fastwa/icons/ic-rotate-90-degrees-cw"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcSticker } from "@/registry/fastwa/icons/ic-sticker"
-import { IcUndo } from "@/registry/fastwa/icons/ic-undo"
-import { IcViewOnce } from "@/registry/fastwa/icons/ic-view-once"
-import { IcViewOnceFilled } from "@/registry/fastwa/icons/ic-view-once-filled"
-import { IcWand } from "@/registry/fastwa/icons/ic-wand"
+import {
+  IcAdd,
+  IcBlock,
+  IcBlurOn,
+  IcCheck,
+  IcChevronDown,
+  IcCircle,
+  IcClose,
+  IcContentCopy,
+  IcCropRotate,
+  IcCropSquare,
+  IcDelete,
+  IcDownload,
+  IcEdit,
+  IcFormatAlignCenter,
+  IcFormatAlignLeft,
+  IcFormatAlignRight,
+  IcHdCheckFilled,
+  IcHdSettings,
+  IcMatchCase,
+  IcMood,
+  IcNorthEast,
+  IcPenSize2,
+  IcPixelate,
+  IcRedo,
+  IcRotate90DegreesCcw,
+  IcRotate90DegreesCw,
+  IcSchedule,
+  IcSendFilled,
+  IcSticker,
+  IcUndo,
+  IcViewOnce,
+  IcViewOnceFilled,
+  IcWand,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

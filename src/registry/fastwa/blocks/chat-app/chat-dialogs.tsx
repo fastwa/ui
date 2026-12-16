@@ -1,16 +1,18 @@
 "use client"
 
-import { IcAttachFile } from "@/registry/fastwa/icons/ic-attach-file"
-import { IcBookmark } from "@/registry/fastwa/icons/ic-bookmark"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcDisappearingMessages } from "@/registry/fastwa/icons/ic-disappearing-messages"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcLocationOn } from "@/registry/fastwa/icons/ic-location-on"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcPrivacyTip } from "@/registry/fastwa/icons/ic-privacy-tip"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
-import { IcStatus } from "@/registry/fastwa/icons/ic-status"
+import {
+  IcAttachFile,
+  IcBookmark,
+  IcCall,
+  IcChat,
+  IcDisappearingMessages,
+  IcGroup,
+  IcLocationOn,
+  IcLock,
+  IcPrivacyTip,
+  IcShieldVerified,
+  IcStatus,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/registry/fastwa/ui/radio-group"
 import {

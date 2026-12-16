@@ -1,14 +1,16 @@
 "use client"
 
 import { WifiOff } from "lucide-react"
-import { IcFilterList } from "@/registry/fastwa/icons/ic-filter-list"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcKeyboard } from "@/registry/fastwa/icons/ic-keyboard"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcNewChat } from "@/registry/fastwa/icons/ic-new-chat"
-import { IcRead } from "@/registry/fastwa/icons/ic-read"
+import {
+  IcFilterList,
+  IcGrade,
+  IcGroup,
+  IcKeyboard,
+  IcLock,
+  IcMoreVert,
+  IcNewChat,
+  IcRead,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PanelTitle } from "@/registry/fastwa/ui/chat-header"
 import {

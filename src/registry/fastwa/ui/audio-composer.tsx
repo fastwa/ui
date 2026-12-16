@@ -3,13 +3,15 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcMicFilled } from "@/registry/fastwa/icons/ic-mic-filled"
-import { IcPauseFilled } from "@/registry/fastwa/icons/ic-pause-filled"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcViewOnce } from "@/registry/fastwa/icons/ic-view-once"
-import { IcViewOnceFilled } from "@/registry/fastwa/icons/ic-view-once-filled"
+import {
+  IcDelete,
+  IcMicFilled,
+  IcPauseFilled,
+  IcPlayArrowFilled,
+  IcSendFilled,
+  IcViewOnce,
+  IcViewOnceFilled,
+} from "@/registry/fastwa/lib/icons"
 import { Waveform } from "@/registry/fastwa/ui/voice-message"
 
 function formatTime(s: number) {

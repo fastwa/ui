@@ -1,3 +1,0 @@
-import { createIcon } from "@/registry/fastwa/icons/create-icon"
-
-export const IcMultiSelectFilled = /* @__PURE__ */ createIcon("ic-multi-select-filled", "0 0 24 24", [["path",{"d":"M7.88 6.11a5.9 5.9 0 0 1 3.17.93A7.07 7.07 0 0 0 9.1 11l-2.05 2.05-1.26-1.25a.6.6 0 0 0-.85.85l1.68 1.68a.6.6 0 0 0 .85 0l1.6-1.6a7.01 7.01 0 0 0 1.98 4.23A5.89 5.89 0 1 1 7.87 6.11Z"}],["path",{"fillRule":"evenodd","d":"M16.12 6.11a5.89 5.89 0 1 1 0 11.78 5.89 5.89 0 0 1 0-11.78Zm2.92 4.03a.6.6 0 0 0-.85 0l-2.9 2.9-1.26-1.25a.6.6 0 0 0-.84.85l1.68 1.68a.6.6 0 0 0 .84 0l3.33-3.33a.6.6 0 0 0 0-.85Z","clipRule":"evenodd"}]])

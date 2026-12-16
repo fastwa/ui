@@ -1,6 +1,4 @@
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import { IcAdd, IcDelete, IcVideocam } from "@/registry/fastwa/lib/icons"
 
 import { Button } from "@/registry/fastwa/ui/button"
 

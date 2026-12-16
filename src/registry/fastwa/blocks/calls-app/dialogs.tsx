@@ -1,7 +1,6 @@
 "use client"
 
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
+import { IcContentCopy, IcSendFilled } from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { CallLinkCard, type CallType } from "@/registry/fastwa/ui/call"
 import {

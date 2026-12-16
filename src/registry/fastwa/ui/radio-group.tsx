@@ -4,7 +4,7 @@ import * as React from "react"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
+import { IcCheck } from "@/registry/fastwa/lib/icons"
 
 function RadioGroup({
   className,

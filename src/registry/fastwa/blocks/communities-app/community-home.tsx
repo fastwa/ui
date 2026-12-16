@@ -1,21 +1,23 @@
 "use client"
 
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
-import { IcCampaignMegaphone } from "@/registry/fastwa/icons/ic-campaign-megaphone"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
-import { IcHistory } from "@/registry/fastwa/icons/ic-history"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSettings } from "@/registry/fastwa/icons/ic-settings"
-import { IcShare } from "@/registry/fastwa/icons/ic-share"
-import { IcShieldPerson } from "@/registry/fastwa/icons/ic-shield-person"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
+import {
+  IcAdd,
+  IcCalendarMonth,
+  IcCampaignMegaphone,
+  IcDelete,
+  IcEdit,
+  IcHistory,
+  IcLogout,
+  IcMoreVert,
+  IcPersonAdd,
+  IcPushPin,
+  IcSchedule,
+  IcSettings,
+  IcShare,
+  IcShieldPerson,
+  IcShieldVerified,
+  IcThumbDown,
+} from "@/registry/fastwa/lib/icons"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"

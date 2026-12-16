@@ -1,8 +1,10 @@
 "use client"
 
-import { IcLanguage } from "@/registry/fastwa/icons/ic-language"
-import { IcPerson } from "@/registry/fastwa/icons/ic-person"
-import { IcVerifiedFilled } from "@/registry/fastwa/icons/ic-verified-filled"
+import {
+  IcLanguage,
+  IcPerson,
+  IcVerifiedFilled,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   List,

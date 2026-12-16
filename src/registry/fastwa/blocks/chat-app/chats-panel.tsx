@@ -1,23 +1,25 @@
 "use client"
 
 import * as React from "react"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcArchive } from "@/registry/fastwa/icons/ic-archive"
-import { IcArrowBack } from "@/registry/fastwa/icons/ic-arrow-back"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcDoNotDisturbOn } from "@/registry/fastwa/icons/ic-do-not-disturb-on"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcRead } from "@/registry/fastwa/icons/ic-read"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSwitchAccount } from "@/registry/fastwa/icons/ic-switch-account"
+import {
+  IcAdd,
+  IcArchive,
+  IcArrowBack,
+  IcBlock,
+  IcCall,
+  IcCheck,
+  IcDelete,
+  IcDoNotDisturbOn,
+  IcExpandMore,
+  IcGroupFilled,
+  IcInfo,
+  IcLock,
+  IcNotificationsOff,
+  IcPushPin,
+  IcRead,
+  IcSchedule,
+  IcSwitchAccount,
+} from "@/registry/fastwa/lib/icons"
 import {
   Alert,
   AlertContent,

@@ -1,7 +1,9 @@
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import {
+  IcCall,
+  IcPersonAdd,
+  IcSearch,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 

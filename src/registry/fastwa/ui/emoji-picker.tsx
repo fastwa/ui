@@ -1,17 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDirectionsCar } from "@/registry/fastwa/icons/ic-directions-car"
-import { IcEmojiFoodBeverage } from "@/registry/fastwa/icons/ic-emoji-food-beverage"
-import { IcEmojiNature } from "@/registry/fastwa/icons/ic-emoji-nature"
-import { IcEmojiObjects } from "@/registry/fastwa/icons/ic-emoji-objects"
-import { IcEmojiSymbols } from "@/registry/fastwa/icons/ic-emoji-symbols"
-import { IcFlag } from "@/registry/fastwa/icons/ic-flag"
-import { IcMood } from "@/registry/fastwa/icons/ic-mood"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcSportsBasketball } from "@/registry/fastwa/icons/ic-sports-basketball"
+import {
+  IcClose,
+  IcDirectionsCar,
+  IcEmojiFoodBeverage,
+  IcEmojiNature,
+  IcEmojiObjects,
+  IcEmojiSymbols,
+  IcFlag,
+  IcMood,
+  IcSchedule,
+  IcSearch,
+  IcSportsBasketball,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Emoji, useEmojiSprite } from "@/registry/fastwa/ui/emoji"

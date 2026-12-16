@@ -5,9 +5,11 @@ import {
   AlertTitle,
 } from "@/registry/fastwa/ui/alert"
 import { Card, CardContent } from "@/components/ui/card"
-import { IcDevices } from "@/registry/fastwa/icons/ic-devices"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
+import {
+  IcDevices,
+  IcNotifications,
+  IcShieldVerified,
+} from "@/registry/fastwa/lib/icons"
 
 export function Notices() {
   return (

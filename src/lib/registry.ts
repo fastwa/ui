@@ -31,11 +31,13 @@ export const REGISTRY_URL = (
 const items = registry.items as RegistryItem[]
 
 export const getItem = (name: string) => items.find((i) => i.name === name)
-/** Single icons (`ic-search`…) are installable but share the Icons page. */
-export const isIcon = (name: string) => name.startsWith("ic-")
+/** Items with a page. The icon sets share the one of `icons`. */
 export const components = items.filter(
-  (i) => i.type === "registry:ui" && !isIcon(i.name)
+  (i) => i.type === "registry:ui" || i.name === "icons"
 )
+/** Page of an item that comes along with another. */
+export const pageOf = (item: RegistryItem) =>
+  components.includes(item) ? `/docs/components/${item.name}` : "/docs/theming"
 export const blocks = items.filter((i) => i.type === "registry:block")
 
 const GROUPS: [string, string[]][] = [
@@ -185,11 +187,12 @@ export const toProjectImports = (code: string) =>
   code
     .replaceAll("@/registry/fastwa/ui/", "@/components/ui/")
     .replaceAll("@/registry/fastwa/blocks/", "@/components/")
-    .replaceAll("@/registry/fastwa/icons", "@/components/icons")
+    .replaceAll("@/registry/fastwa/lib/", "@/lib/")
 
 export function installTarget(item: RegistryItem, file: RegistryFile) {
   if (file.target) return file.target
   const base = path.basename(file.path)
+  if (item.type === "registry:lib") return `lib/${base}`
   return item.type === "registry:block"
     ? `components/${item.name}/${base}`
     : `components/ui/${base}`
@@ -205,14 +208,11 @@ export const registryConfig = JSON.stringify(
   2
 )
 
-/** Registry items installed along with `name`, and how many of them are icons. */
-export function dependenciesOf(name: string) {
-  const all = (getItem(name)?.registryDependencies ?? [])
+/** Registry items installed along with `name`. */
+export const dependenciesOf = (name: string) =>
+  (getItem(name)?.registryDependencies ?? [])
     .map((d) => getItem(d.replace(`${NAMESPACE}/`, "")))
     .filter((d) => d !== undefined)
-  const items = all.filter((d) => !isIcon(d.name))
-  return { items, icons: all.length - items.length }
-}
 
 const light = theme.light as Record<string, string>
 const dark = theme.dark as Record<string, string>

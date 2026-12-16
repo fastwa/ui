@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { IcAi } from "@/registry/fastwa/icons/ic-ai"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcImage } from "@/registry/fastwa/icons/ic-image"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
+import {
+  IcAi,
+  IcChat,
+  IcCheck,
+  IcImage,
+  IcRefresh,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { ConversationPanel } from "@/registry/fastwa/ui/conversation-panel"

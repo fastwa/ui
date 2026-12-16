@@ -1,6 +1,6 @@
 "use client"
 
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
+import { IcCall } from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

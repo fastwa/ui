@@ -1,11 +1,13 @@
 "use client"
 
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcImage } from "@/registry/fastwa/icons/ic-image"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcPalette } from "@/registry/fastwa/icons/ic-palette"
-import { IcPhotoCamera } from "@/registry/fastwa/icons/ic-photo-camera"
+import {
+  IcCall,
+  IcDelete,
+  IcImage,
+  IcLock,
+  IcPalette,
+  IcPhotoCamera,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   Dialog,

@@ -1,6 +1,6 @@
 "use client"
 
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
+import { IcMoreVert } from "@/registry/fastwa/lib/icons"
 import {
   DropdownMenu,
   DropdownMenuContent,

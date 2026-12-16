@@ -1,11 +1,13 @@
 "use client"
 
-import { IcAlternateEmail } from "@/registry/fastwa/icons/ic-alternate-email"
-import { IcAttachFile } from "@/registry/fastwa/icons/ic-attach-file"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcShoppingCart } from "@/registry/fastwa/icons/ic-shopping-cart"
+import {
+  IcAlternateEmail,
+  IcAttachFile,
+  IcChat,
+  IcClose,
+  IcInfo,
+  IcShoppingCart,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { PinnedMessagesBanner } from "@/registry/fastwa/ui/chat-extras"
 import {

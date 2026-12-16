@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcStatus } from "@/registry/fastwa/icons/ic-status"
+import {
+  IcAdd,
+  IcLock,
+  IcMoreVert,
+  IcStatus,
+} from "@/registry/fastwa/lib/icons"
 
 import {
   Avatar,

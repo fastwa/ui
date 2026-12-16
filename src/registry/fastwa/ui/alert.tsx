@@ -1,5 +1,5 @@
 import * as React from "react"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcClose } from "@/registry/fastwa/lib/icons"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"

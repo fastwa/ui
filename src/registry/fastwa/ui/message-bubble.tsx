@@ -1,8 +1,10 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { IcBookmarkFilled } from "@/registry/fastwa/icons/ic-bookmark-filled"
-import { IcGradeFilled } from "@/registry/fastwa/icons/ic-grade-filled"
-import { IcDisappearingMessages } from "@/registry/fastwa/icons/ic-disappearing-messages"
+import {
+  IcBookmarkFilled,
+  IcDisappearingMessages,
+  IcGradeFilled,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Emoji, EmojiText } from "@/registry/fastwa/ui/emoji"

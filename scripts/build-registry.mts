@@ -9,15 +9,14 @@ import { registry } from "../src/registry/fastwa/registry.ts"
  * Builds the registry, the same way shadcn/ui builds its own. `dev` and `build` run it first.
  *
  * Source of truth:
- * - src/registry/fastwa/registry.ts, ui/_registry.ts and blocks/_registry.ts
+ * - src/registry/fastwa/registry.ts, and the _registry.ts of ui, blocks and lib
  * - src/content/docs/components/*.mdx, for titles and descriptions
  * - scripts/registry/theme.json, for the theme
  *
  * Outputs:
  * - public/r/*, through `shadcn build`
- * - src/registry/fastwa/icons/index.tsx
  *
- * 1. Complete the items: files, titles, dependencies, and one item per icon.
+ * 1. Complete the items: files, titles and dependencies.
  * 2. Check them: the schema, and that no component was left out.
  * 3. Write a temporary registry.json, run `shadcn build` on it and delete it.
  */
@@ -70,57 +69,13 @@ function blockFiles(name: string): File[] {
     }))
 }
 
-/** One item per icon (`@fastwa/ic-search`), and `@fastwa/icons` for the whole set behind an index. */
-function iconItems(): RegistryItem[] {
-  const names = fs
-    .readdirSync(`${ROOT}/icons`)
-    .filter((f) => /^ic-.*\.tsx$/.test(f))
-    .map((f) => f.slice(0, -4))
-    .sort()
-  const exported = new Map(
-    names.map((n) => [
-      n,
-      matches(read(`${ROOT}/icons/${n}.tsx`), /export const (\w+)/g)[0],
-    ])
-  )
-  const file = (name: string): File => ({
-    path: `icons/${name}.tsx`,
-    type: "registry:ui",
-    target: `components/icons/${name}.tsx`,
-  })
-
-  const index = names.map(
-    (n) => `export { ${exported.get(n)} } from "@/registry/fastwa/icons/${n}"`
-  )
-  index.push(
-    'export type { IconProps } from "@/registry/fastwa/icons/create-icon"'
-  )
-  fs.writeFileSync(`${ROOT}/icons/index.tsx`, `${index.join("\n")}\n`)
-
-  return [
-    {
-      name: "icons",
-      type: "registry:ui",
-      files: ["index", "create-icon", ...names].map(file),
-    },
-    ...names.map((n): RegistryItem => ({
-      name: n,
-      type: "registry:ui",
-      title: exported.get(n),
-      description: `${exported.get(n)} from the WhatsApp Web icon set.`,
-      files: [file(n), file("create-icon")],
-    })),
-  ]
-}
-
 /** Dependencies follow the imports, so they cannot drift. */
-function dependencies({ name, files }: RegistryItem & { files: File[] }) {
+function dependencies({ type, files }: RegistryItem & { files: File[] }) {
   const code = files
     .filter((f) => f.path.endsWith(".tsx"))
     .map((f) => read(f.path))
     .join("\n")
   const own = new Set(files.map((f) => f.path.replace(/\.tsx?$/, "")))
-  const isIcon = name === "icons" || name.startsWith("ic-")
   return {
     dependencies: unique(
       matches(code, /from "((?:@[^/"]+\/)?[^"./@][^"/]*)[^"]*"/g).filter(
@@ -128,17 +83,15 @@ function dependencies({ name, files }: RegistryItem & { files: File[] }) {
       )
     ).sort(),
     registryDependencies: unique([
-      ...(name.startsWith("ic-") ? [] : ["utils", `${NAMESPACE}/theme`]),
+      ...(type === "registry:lib" ? [] : ["utils", `${NAMESPACE}/theme`]),
       ...matches(code, /"@\/components\/ui\/([\w-]+)"/g).sort(),
       ...matches(code, /"@\/registry\/fastwa\/ui\/([\w-]+)"/g)
         .filter((n) => !own.has(`${ROOT}/ui/${n}`))
         .map((n) => `${NAMESPACE}/${n}`)
         .sort(),
-      ...(isIcon
-        ? []
-        : matches(code, /"@\/registry\/fastwa\/icons\/(ic-[\w-]+)"/g)
-            .map((n) => `${NAMESPACE}/${n}`)
-            .sort()),
+      ...(code.includes('"@/registry/fastwa/lib/icons"')
+        ? [`${NAMESPACE}/icons`]
+        : []),
     ]),
   }
 }
@@ -156,6 +109,27 @@ function complete(item: RegistryItem): RegistryItem {
     files,
     ...dependencies({ ...item, files }),
   } as RegistryItem
+}
+
+/** Icons of the published components and their examples. Every set needs all of them. */
+function usedIcons(items: RegistryItem[]) {
+  const published = items
+    .filter((i) => i.type !== "registry:lib")
+    .flatMap((i) => i.files ?? [])
+    .map((f) => f.path)
+  const examples = fs
+    .readdirSync("src/examples")
+    .map((f) => `src/examples/${f}`)
+  const code = [...published, ...examples]
+    .filter((f) => f.endsWith(".tsx"))
+    .map(read)
+    .join("\n")
+  return unique(
+    matches(
+      code,
+      /import \{([^}]*)\} from "@\/registry\/fastwa\/lib\/icons"/g
+    ).flatMap((names) => names.match(/Ic\w+/g) ?? [])
+  ).filter((name) => name !== "IconProps")
 }
 
 function check(items: RegistryItem[]) {
@@ -184,6 +158,15 @@ function check(items: RegistryItem[]) {
         .map((d) => `${i.name} needs ${d}, which does not exist`)
     ),
   ]
+  for (const file of ["lib/icons.tsx", "lucide/lib/icons.tsx"]) {
+    const code = read(`${ROOT}/${file}`)
+    const exported = new Set([
+      ...matches(code, /^export const (Ic\w+)/gm),
+      ...matches(code, /^ {2}\w+ as (Ic\w+),/gm),
+    ])
+    for (const name of usedIcons(items))
+      if (!exported.has(name)) problems.push(`${file} has no ${name}`)
+  }
   if (problems.length)
     throw new Error(`Invalid registry:\n  ${problems.join("\n  ")}`)
 }
@@ -223,7 +206,7 @@ function build(items: RegistryItem[]) {
 }
 
 try {
-  const items = [...registry.items, ...iconItems()].map(complete)
+  const items = registry.items.map(complete)
   check(items)
   build(items)
   console.log(`✔ ${items.length} registry items in ${OUTPUT}`)

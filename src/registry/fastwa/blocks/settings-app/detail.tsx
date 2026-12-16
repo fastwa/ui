@@ -1,8 +1,10 @@
 "use client"
 
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSettings } from "@/registry/fastwa/icons/ic-settings"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
+import {
+  IcSchedule,
+  IcSettings,
+  IcShieldVerified,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { BlockingScreen } from "@/registry/fastwa/ui/empty-state"
 import { toast } from "@/registry/fastwa/ui/toast"

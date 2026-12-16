@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
+import { IcLock } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

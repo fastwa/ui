@@ -2,9 +2,11 @@
 
 import * as React from "react"
 
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
+import {
+  IcGroupFilled,
+  IcSearch,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Card } from "@/components/ui/card"

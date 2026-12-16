@@ -1,19 +1,21 @@
 "use client"
 
 import * as React from "react"
-import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcExpandLess } from "@/registry/fastwa/icons/ic-expand-less"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
-import { IcFormatInkHighlighter } from "@/registry/fastwa/icons/ic-format-ink-highlighter"
-import { IcFormatStrikethrough } from "@/registry/fastwa/icons/ic-format-strikethrough"
-import { IcFormatUnderlined } from "@/registry/fastwa/icons/ic-format-underlined"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcZoomIn } from "@/registry/fastwa/icons/ic-zoom-in"
-import { IcZoomOut } from "@/registry/fastwa/icons/ic-zoom-out"
+import {
+  IcChevronLeft,
+  IcChevronRight,
+  IcClose,
+  IcContentCopy,
+  IcDelete,
+  IcExpandLess,
+  IcExpandMore,
+  IcFormatInkHighlighter,
+  IcFormatStrikethrough,
+  IcFormatUnderlined,
+  IcSearch,
+  IcZoomIn,
+  IcZoomOut,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

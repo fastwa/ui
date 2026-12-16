@@ -1,4 +1,4 @@
-import { IcCode } from "@/registry/fastwa/icons/ic-code"
+import { IcCode } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { highlight } from "@/lib/highlight"

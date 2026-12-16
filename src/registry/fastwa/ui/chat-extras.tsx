@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
+import {
+  IcClose,
+  IcContentCopy,
+  IcDelete,
+  IcExpandMore,
+  IcFastForward,
+  IcGrade,
+  IcGroupFilled,
+  IcPushPin,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"

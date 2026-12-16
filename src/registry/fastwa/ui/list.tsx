@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot } from "radix-ui"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
+import { IcChevronRight } from "@/registry/fastwa/lib/icons"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"

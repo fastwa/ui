@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcHistory } from "@/registry/fastwa/icons/ic-history"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
+import {
+  IcCalendarMonth,
+  IcClose,
+  IcHistory,
+  IcSearch,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

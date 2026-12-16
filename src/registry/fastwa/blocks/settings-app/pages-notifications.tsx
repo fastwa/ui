@@ -1,6 +1,6 @@
 "use client"
 
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
+import { IcCheck } from "@/registry/fastwa/lib/icons"
 import {
   DropdownMenu,
   DropdownMenuContent,

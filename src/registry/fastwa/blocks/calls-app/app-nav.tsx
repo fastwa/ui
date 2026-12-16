@@ -1,11 +1,13 @@
 "use client"
 
-import { IcCallFilled } from "@/registry/fastwa/icons/ic-call-filled"
-import { IcChannels } from "@/registry/fastwa/icons/ic-channels"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcCommunities } from "@/registry/fastwa/icons/ic-communities"
-import { IcFilter } from "@/registry/fastwa/icons/ic-filter"
-import { IcStatus } from "@/registry/fastwa/icons/ic-status"
+import {
+  IcCallFilled,
+  IcChannels,
+  IcChat,
+  IcCommunities,
+  IcFilter,
+  IcStatus,
+} from "@/registry/fastwa/lib/icons"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { NavBar, NavBarGroup, NavBarItem } from "@/registry/fastwa/ui/nav-bar"
 

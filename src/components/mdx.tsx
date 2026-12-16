@@ -8,6 +8,7 @@ import { PackageCommand } from "@/components/package-command"
 import {
   componentGroups,
   dependenciesOf,
+  pageOf,
   getItem,
   installTarget,
   NAMESPACE,
@@ -85,34 +86,15 @@ export function Install({ name }: { name: string }) {
 
 /** Registry items that come along with `name`. */
 export function Dependencies({ name }: { name: string }) {
-  const { items, icons } = dependenciesOf(name)
+  const items = dependenciesOf(name)
   return (
     <>
-      <P>
-        The CLI also installs {items.length > 0 && "these items"}
-        {icons > 0 && (
-          <>
-            {items.length > 0 && " and "}
-            {icons} {icons === 1 ? "icon" : "icons"} from{" "}
-            <Link
-              href="/docs/components/icons"
-              className="underline underline-offset-4"
-            >
-              Icons
-            </Link>
-          </>
-        )}
-        {items.length > 0 ? ":" : "."}
-      </P>
+      <P>The CLI also installs these items:</P>
       <div className="flex flex-wrap gap-2">
         {items.map((d) => (
           <Link
             key={d.name}
-            href={
-              d.type === "registry:ui"
-                ? `/docs/components/${d.name}`
-                : "/docs/theming"
-            }
+            href={pageOf(d)}
             className="rounded-full border px-3 py-1 text-sm transition-colors hover:bg-wa-highlight"
           >
             {d.title ?? d.name}

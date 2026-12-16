@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcHelp } from "@/registry/fastwa/icons/ic-help"
-import { IcKey } from "@/registry/fastwa/icons/ic-key"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
+import {
+  IcChat,
+  IcHelp,
+  IcKey,
+  IcLock,
+  IcNotifications,
+} from "@/registry/fastwa/lib/icons"
 
 export type Page =
   | "root"

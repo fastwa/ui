@@ -1,6 +1,4 @@
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
+import { IcAdd, IcGroupFilled, IcPushPin } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"

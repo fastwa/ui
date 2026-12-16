@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcPauseFilled } from "@/registry/fastwa/icons/ic-pause-filled"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcVolumeOff } from "@/registry/fastwa/icons/ic-volume-off"
-import { IcVolumeUp } from "@/registry/fastwa/icons/ic-volume-up"
+import {
+  IcChevronLeft,
+  IcChevronRight,
+  IcClose,
+  IcPauseFilled,
+  IcPlayArrowFilled,
+  IcSendFilled,
+  IcVolumeOff,
+  IcVolumeUp,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

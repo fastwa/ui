@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcHeadphonesFilled } from "@/registry/fastwa/icons/ic-headphones-filled"
-import { IcKeyboardVoiceFilled } from "@/registry/fastwa/icons/ic-keyboard-voice-filled"
-import { IcPauseFilled } from "@/registry/fastwa/icons/ic-pause-filled"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
-import { IcUpload } from "@/registry/fastwa/icons/ic-upload"
+import {
+  IcDownload,
+  IcHeadphonesFilled,
+  IcKeyboardVoiceFilled,
+  IcPauseFilled,
+  IcPlayArrowFilled,
+  IcUpload,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

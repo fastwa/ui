@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcRemove } from "@/registry/fastwa/icons/ic-remove"
+import { IcCheck, IcRemove } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

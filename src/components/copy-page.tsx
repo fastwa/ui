@@ -2,9 +2,11 @@
 
 import * as React from "react"
 
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronDown } from "@/registry/fastwa/icons/ic-chevron-down"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
+import {
+  IcCheck,
+  IcChevronDown,
+  IcContentCopy,
+} from "@/registry/fastwa/lib/icons"
 import {
   DropdownMenu,
   DropdownMenuContent,

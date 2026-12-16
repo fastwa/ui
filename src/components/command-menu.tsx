@@ -3,8 +3,7 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { CornerDownLeft, Menu } from "lucide-react"
-import { IcDescription } from "@/registry/fastwa/icons/ic-description"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
+import { IcDescription, IcSearch } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import type { NavSection } from "@/lib/registry"

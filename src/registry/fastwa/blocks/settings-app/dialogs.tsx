@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
-import { IcPhoneCallbackFilled } from "@/registry/fastwa/icons/ic-phone-callback-filled"
+import {
+  IcChat,
+  IcNotifications,
+  IcPhoneCallbackFilled,
+} from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

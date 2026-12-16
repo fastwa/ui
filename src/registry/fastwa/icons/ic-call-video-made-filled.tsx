@@ -1,3 +1,0 @@
-import { createIcon } from "@/registry/fastwa/icons/create-icon"
-
-export const IcCallVideoMadeFilled = /* @__PURE__ */ createIcon("ic-call-video-made-filled", "0 0 24 24", [["path",{"fillRule":"evenodd","d":"M2.59 19.41c.39.4.86.59 1.41.59h12c.55 0 1.02-.2 1.41-.59.4-.39.59-.86.59-1.41v-4.5l3.15 3.15c.17.17.35.2.55.13.2-.09.3-.25.3-.48V7.7c0-.23-.1-.4-.3-.48-.2-.08-.38-.04-.55.13L18 10.5V6c0-.55-.2-1.02-.59-1.41-.39-.4-.86-.59-1.41-.59H4c-.55 0-1.02.2-1.41.59C2.19 4.98 2 5.45 2 6v12c0 .55.2 1.02.59 1.41ZM9 8a1 1 0 0 0 0 2h1.59l-4.3 4.3a1 1 0 1 0 1.42 1.4L12 11.42V13a1 1 0 1 0 2 0V9.25C14 8.56 13.44 8 12.75 8H9Z","clipRule":"evenodd"}]])

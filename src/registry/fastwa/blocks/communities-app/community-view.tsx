@@ -1,13 +1,15 @@
 "use client"
 
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcArrowBack } from "@/registry/fastwa/icons/ic-arrow-back"
-import { IcCampaignMegaphone } from "@/registry/fastwa/icons/ic-campaign-megaphone"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
+import {
+  IcAdd,
+  IcArrowBack,
+  IcCampaignMegaphone,
+  IcExpandMore,
+  IcGroup,
+  IcGroupFilled,
+  IcLock,
+  IcThumbDown,
+} from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

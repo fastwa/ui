@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcMic } from "@/registry/fastwa/icons/ic-mic"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcStickerSmiley } from "@/registry/fastwa/icons/ic-sticker-smiley"
+import {
+  IcAdd,
+  IcMic,
+  IcSchedule,
+  IcSendFilled,
+  IcStickerSmiley,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

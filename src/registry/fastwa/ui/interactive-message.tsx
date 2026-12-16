@@ -2,15 +2,17 @@
 
 import * as React from "react"
 import { Slot } from "radix-ui"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcFormatListBulleted } from "@/registry/fastwa/icons/ic-format-list-bulleted"
-import { IcOpenInNew } from "@/registry/fastwa/icons/ic-open-in-new"
-import { IcReply } from "@/registry/fastwa/icons/ic-reply"
-import { IcStore } from "@/registry/fastwa/icons/ic-store"
+import {
+  IcCall,
+  IcCheck,
+  IcChevronLeft,
+  IcChevronRight,
+  IcContentCopy,
+  IcFormatListBulleted,
+  IcOpenInNew,
+  IcReply,
+  IcStore,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

@@ -1,11 +1,13 @@
 "use client"
 
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCallEndFilled } from "@/registry/fastwa/icons/ic-call-end-filled"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDialpad } from "@/registry/fastwa/icons/ic-dialpad"
-import { IcLink } from "@/registry/fastwa/icons/ic-link"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import {
+  IcCall,
+  IcCallEndFilled,
+  IcClose,
+  IcDialpad,
+  IcLink,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 import { ActionTile, ActionTileGroup } from "@/registry/fastwa/ui/action-tile"
 import { Button } from "@/registry/fastwa/ui/button"
 import {

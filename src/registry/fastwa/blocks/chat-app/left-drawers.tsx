@@ -1,10 +1,12 @@
 "use client"
 
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
+import {
+  IcAdd,
+  IcGroup,
+  IcMoreVert,
+  IcPersonAdd,
+  IcSendFilled,
+} from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

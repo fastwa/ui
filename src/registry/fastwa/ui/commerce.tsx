@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcCheckCircleFilled } from "@/registry/fastwa/icons/ic-check-circle-filled"
-import { IcImage } from "@/registry/fastwa/icons/ic-image"
-import { IcRemove } from "@/registry/fastwa/icons/ic-remove"
-import { IcVisibilityOff } from "@/registry/fastwa/icons/ic-visibility-off"
+import {
+  IcAdd,
+  IcCheckCircleFilled,
+  IcImage,
+  IcRemove,
+  IcVisibilityOff,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

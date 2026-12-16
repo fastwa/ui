@@ -1,8 +1,10 @@
 "use client"
 
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
-import { IcCampaignMegaphone } from "@/registry/fastwa/icons/ic-campaign-megaphone"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
+import {
+  IcCampaignMegaphone,
+  IcGroup,
+  IcGroupFilled,
+} from "@/registry/fastwa/lib/icons"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { cn } from "@/lib/utils"
 import { type Community } from "./data"

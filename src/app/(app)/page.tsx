@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { IcArrowForward } from "@/registry/fastwa/icons/ic-arrow-forward"
+import { IcArrowForward } from "@/registry/fastwa/lib/icons"
 
 import { JsonLd } from "@/components/json-ld"
 import {

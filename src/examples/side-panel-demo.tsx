@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import {
+  IcCall,
+  IcGrade,
+  IcNotificationsOff,
+  IcSearch,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 
 import { ActionTile } from "@/registry/fastwa/ui/action-tile"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
+import { IcClose } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

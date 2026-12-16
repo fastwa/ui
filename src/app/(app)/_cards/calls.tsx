@@ -1,6 +1,4 @@
-import { IcDialpad } from "@/registry/fastwa/icons/ic-dialpad"
-import { IcLink } from "@/registry/fastwa/icons/ic-link"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import { IcDialpad, IcLink, IcVideocam } from "@/registry/fastwa/lib/icons"
 
 import { ActionTile } from "@/registry/fastwa/ui/action-tile"
 import { CallsIllustration } from "@/registry/fastwa/ui/call"

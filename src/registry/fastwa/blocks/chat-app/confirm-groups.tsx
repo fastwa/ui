@@ -1,8 +1,6 @@
 "use client"
 
-import { IcFlag } from "@/registry/fastwa/icons/ic-flag"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
+import { IcFlag, IcLogout, IcThumbDown } from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   List,

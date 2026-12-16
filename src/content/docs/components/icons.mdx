@@ -1,6 +1,6 @@
 ---
 title: Icons
-description: "The web client's own icon set (WDS): 332 glyphs drawn with currentColor, Filled variants included. Install them all, or one at a time by name."
+description: "Every icon of the components in one file: the WhatsApp Web set or Lucide."
 ---
 
 <Preview name="icons" />
@@ -9,27 +9,37 @@ description: "The web client's own icon set (WDS): 332 glyphs drawn with current
 
 <Install name="icons" />
 
-### Only the icons you need
-
-Every icon is also an item of its own. Components already bring the ones they use.
-
-<PackageCommand args="shadcn@latest add @fastwa/ic-search @fastwa/ic-shield-person" />
+Components bring this file with them, so you only install it yourself to use the icons alone.
 
 ## Usage
 
 ```tsx
-import { IcSearch } from "@/components/icons/ic-search"
+import { IcReply, IcSearch } from "@/lib/icons"
 ```
 
 ```tsx
 <IcSearch className="size-5 text-primary" />
-<IcSearch aria-label="Search" />
+<IcReply aria-label="Reply" />
 ```
 
 Icons are 24px and take the text color. They are hidden from assistive technology unless you pass an `aria-label`.
 
-With `@fastwa/icons` installed, everything is also available from one index:
+## Use Lucide
 
-```tsx
-import { IcReply, IcShieldPerson } from "@/components/icons"
+`@fastwa/icons-lucide` installs the same `lib/icons.tsx` with the same names, drawn by `lucide-react`. Add it first:
+
+<PackageCommand args="shadcn@latest add @fastwa/icons-lucide" />
+
+Components don't change: they import from `@/lib/icons`, whatever is in it.
+
+When you add a component later, the CLI asks if it should overwrite `icons.tsx`. Press Enter to keep yours.
+
+It has the icons that the components use. Lucide has no drawing for eight of them, such as view once, so those stay as they are.
+
+## Use your own
+
+`lib/icons.tsx` is yours. Change an icon, or take the whole set from another library, as long as the names stay:
+
+```ts title="lib/icons.tsx"
+export { IconSearch as IcSearch, IconX as IcClose } from "@tabler/icons-react"
 ```

@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { IcArrowForward } from "@/registry/fastwa/icons/ic-arrow-forward"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
+import {
+  IcArrowForward,
+  IcCheck,
+  IcClose,
+  IcSearch,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import {

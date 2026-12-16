@@ -1,5 +1,5 @@
 import { WifiOff } from "lucide-react"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
+import { IcInfo } from "@/registry/fastwa/lib/icons"
 
 import {
   Alert,

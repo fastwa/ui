@@ -1,24 +1,26 @@
 "use client"
 
 import * as React from "react"
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCallFilled } from "@/registry/fastwa/icons/ic-call-filled"
-import { IcCheckBox } from "@/registry/fastwa/icons/ic-check-box"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcDialpad } from "@/registry/fastwa/icons/ic-dialpad"
-import { IcDoNotDisturbOn } from "@/registry/fastwa/icons/ic-do-not-disturb-on"
-import { IcDragHandle } from "@/registry/fastwa/icons/ic-drag-handle"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcLink } from "@/registry/fastwa/icons/ic-link"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
-import { IcOpenInNew } from "@/registry/fastwa/icons/ic-open-in-new"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
-import { IcWarning } from "@/registry/fastwa/icons/ic-warning"
+import {
+  IcAdd,
+  IcCall,
+  IcCallFilled,
+  IcCheckBox,
+  IcDelete,
+  IcDialpad,
+  IcDoNotDisturbOn,
+  IcDragHandle,
+  IcGroup,
+  IcLink,
+  IcMoreVert,
+  IcNotificationsOff,
+  IcOpenInNew,
+  IcPersonAdd,
+  IcRefresh,
+  IcSchedule,
+  IcVideocam,
+  IcWarning,
+} from "@/registry/fastwa/lib/icons"
 import {
   Alert,
   AlertContent,

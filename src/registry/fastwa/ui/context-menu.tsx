@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
+import { IcCheck, IcChevronRight } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

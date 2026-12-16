@@ -1,7 +1,9 @@
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcKey } from "@/registry/fastwa/icons/ic-key"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
+import {
+  IcChat,
+  IcKey,
+  IcLock,
+  IcNotifications,
+} from "@/registry/fastwa/lib/icons"
 
 import { Card } from "@/components/ui/card"
 import {

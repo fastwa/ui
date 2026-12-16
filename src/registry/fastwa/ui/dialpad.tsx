@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import { Delete } from "lucide-react"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
+import { IcCall, IcVideocam } from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"

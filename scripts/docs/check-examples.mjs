@@ -32,7 +32,7 @@ for (const file of fs
     const jsx = at < 0 ? "null" : `<>${code.slice(at)}</>`
     const local = imports
       .replaceAll("@/components/ui/", "@/registry/fastwa/ui/")
-      .replaceAll("@/components/icons", "@/registry/fastwa/icons")
+      .replaceAll("@/lib/icons", "@/registry/fastwa/lib/icons")
     virtual.set(path.resolve(`src/__docs__/${file}-${i}.tsx`), {
       file,
       code,

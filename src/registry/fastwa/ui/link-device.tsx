@@ -3,11 +3,13 @@
 import * as React from "react"
 import { Slot } from "radix-ui"
 import { WifiOff } from "lucide-react"
-import { IcArrowForward } from "@/registry/fastwa/icons/ic-arrow-forward"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
+import {
+  IcArrowForward,
+  IcChevronRight,
+  IcInfo,
+  IcLock,
+  IcRefresh,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

@@ -1,6 +1,6 @@
 "use client"
 
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
+import { IcGroupFilled } from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

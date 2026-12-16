@@ -1,6 +1,8 @@
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcNotifications } from "@/registry/fastwa/icons/ic-notifications"
-import { IcNotificationsOff } from "@/registry/fastwa/icons/ic-notifications-off"
+import {
+  IcLock,
+  IcNotifications,
+  IcNotificationsOff,
+} from "@/registry/fastwa/lib/icons"
 
 import {
   List,

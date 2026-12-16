@@ -1,9 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcSettings } from "@/registry/fastwa/icons/ic-settings"
+import { IcChat, IcMoreVert, IcSettings } from "@/registry/fastwa/lib/icons"
 
 import {
   CodeMatching,

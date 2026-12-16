@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { IcMusicNote } from "@/registry/fastwa/icons/ic-music-note"
-import { IcPauseFilled } from "@/registry/fastwa/icons/ic-pause-filled"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
+import {
+  IcMusicNote,
+  IcPauseFilled,
+  IcPlayArrowFilled,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Spinner } from "@/registry/fastwa/ui/spinner"

@@ -1,5 +1,4 @@
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
+import { IcBlock, IcGrade } from "@/registry/fastwa/lib/icons"
 
 import { Button } from "@/registry/fastwa/ui/button"
 import { BlockingScreen, EmptyState } from "@/registry/fastwa/ui/empty-state"

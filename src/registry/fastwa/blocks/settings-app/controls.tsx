@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
+import { IcEdit } from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   Dialog,

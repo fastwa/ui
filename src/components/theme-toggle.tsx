@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Moon } from "lucide-react"
-import { IcBrightnessMedium } from "@/registry/fastwa/icons/ic-brightness-medium"
+import { IcBrightnessMedium } from "@/registry/fastwa/lib/icons"
 
 import { Button } from "@/registry/fastwa/ui/button"
 

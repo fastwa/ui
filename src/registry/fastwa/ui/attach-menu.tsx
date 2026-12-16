@@ -2,15 +2,17 @@
 
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-import { IcCalendarMonthFilled } from "@/registry/fastwa/icons/ic-calendar-month-filled"
-import { IcDescriptionFilled } from "@/registry/fastwa/icons/ic-description-filled"
-import { IcFilterFilled } from "@/registry/fastwa/icons/ic-filter-filled"
-import { IcHeadphonesFilled } from "@/registry/fastwa/icons/ic-headphones-filled"
-import { IcPersonFilled } from "@/registry/fastwa/icons/ic-person-filled"
-import { IcPhotoCameraFilled } from "@/registry/fastwa/icons/ic-photo-camera-filled"
-import { IcPoll } from "@/registry/fastwa/icons/ic-poll"
-import { IcStickerPlusCreateFilled } from "@/registry/fastwa/icons/ic-sticker-plus-create-filled"
-import { IcTrophyFilled } from "@/registry/fastwa/icons/ic-trophy-filled"
+import {
+  IcCalendarMonthFilled,
+  IcDescriptionFilled,
+  IcFilterFilled,
+  IcHeadphonesFilled,
+  IcPersonFilled,
+  IcPhotoCameraFilled,
+  IcPoll,
+  IcStickerPlusCreateFilled,
+  IcTrophyFilled,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

@@ -1,10 +1,12 @@
 "use client"
 
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
+import {
+  IcClose,
+  IcContentCopy,
+  IcDelete,
+  IcFastForward,
+  IcGrade,
+} from "@/registry/fastwa/lib/icons"
 import { AttachMenu } from "@/registry/fastwa/ui/attach-menu"
 import { AudioComposer } from "@/registry/fastwa/ui/audio-composer"
 import {

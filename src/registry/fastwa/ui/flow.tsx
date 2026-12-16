@@ -5,16 +5,18 @@ import {
   RadioGroup as RadioGroupPrimitive,
   Checkbox as CheckboxPrimitive,
 } from "radix-ui"
-import { IcArrowBack } from "@/registry/fastwa/icons/ic-arrow-back"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDescription } from "@/registry/fastwa/icons/ic-description"
-import { IcError } from "@/registry/fastwa/icons/ic-error"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcPhotoCamera } from "@/registry/fastwa/icons/ic-photo-camera"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
-import { IcUpload } from "@/registry/fastwa/icons/ic-upload"
+import {
+  IcArrowBack,
+  IcCheck,
+  IcChevronRight,
+  IcClose,
+  IcDescription,
+  IcError,
+  IcMoreVert,
+  IcPhotoCamera,
+  IcRefresh,
+  IcUpload,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

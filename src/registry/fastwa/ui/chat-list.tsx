@@ -2,9 +2,11 @@ import * as React from "react"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { IcCallFilled } from "@/registry/fastwa/icons/ic-call-filled"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcVideocamFilled } from "@/registry/fastwa/icons/ic-videocam-filled"
+import {
+  IcCallFilled,
+  IcClose,
+  IcVideocamFilled,
+} from "@/registry/fastwa/lib/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 
 function ChatList({ className, ...props }: React.ComponentProps<"div">) {

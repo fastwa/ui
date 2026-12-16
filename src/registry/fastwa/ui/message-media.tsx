@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { IcCalendarMonth } from "@/registry/fastwa/icons/ic-calendar-month"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcEphemeral } from "@/registry/fastwa/icons/ic-ephemeral"
-import { IcPlayArrowFilled } from "@/registry/fastwa/icons/ic-play-arrow-filled"
-import { IcUpload } from "@/registry/fastwa/icons/ic-upload"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
-import { IcViewOnce } from "@/registry/fastwa/icons/ic-view-once"
+import {
+  IcCalendarMonth,
+  IcDownload,
+  IcEphemeral,
+  IcPlayArrowFilled,
+  IcUpload,
+  IcVideocam,
+  IcViewOnce,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { MessageContent } from "@/registry/fastwa/ui/message-bubble"

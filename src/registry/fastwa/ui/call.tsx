@@ -2,17 +2,19 @@
 
 import * as React from "react"
 import { MicOff, MonitorUp, VideoOff } from "lucide-react"
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcCallEndFilled } from "@/registry/fastwa/icons/ic-call-end-filled"
-import { IcLink } from "@/registry/fastwa/icons/ic-link"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
-import { IcMic } from "@/registry/fastwa/icons/ic-mic"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcPhoneCallMadeFilled } from "@/registry/fastwa/icons/ic-phone-call-made-filled"
-import { IcPhoneCallbackFilled } from "@/registry/fastwa/icons/ic-phone-callback-filled"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
-import { IcVolumeUp } from "@/registry/fastwa/icons/ic-volume-up"
+import {
+  IcCall,
+  IcCallEndFilled,
+  IcLink,
+  IcLock,
+  IcMic,
+  IcMoreVert,
+  IcPersonAdd,
+  IcPhoneCallMadeFilled,
+  IcPhoneCallbackFilled,
+  IcVideocam,
+  IcVolumeUp,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { FacePile } from "@/registry/fastwa/ui/avatar"

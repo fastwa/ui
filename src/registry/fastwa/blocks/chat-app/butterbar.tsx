@@ -2,16 +2,18 @@
 
 import * as React from "react"
 import { WifiOff } from "lucide-react"
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcDevices } from "@/registry/fastwa/icons/ic-devices"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcLanguage } from "@/registry/fastwa/icons/ic-language"
-import { IcLogout } from "@/registry/fastwa/icons/ic-logout"
-import { IcPersonAdd } from "@/registry/fastwa/icons/ic-person-add"
-import { IcPrivacyTip } from "@/registry/fastwa/icons/ic-privacy-tip"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
-import { IcShieldVerified } from "@/registry/fastwa/icons/ic-shield-verified"
-import { IcStore } from "@/registry/fastwa/icons/ic-store"
+import {
+  IcBlock,
+  IcDevices,
+  IcDownload,
+  IcLanguage,
+  IcLogout,
+  IcPersonAdd,
+  IcPrivacyTip,
+  IcRefresh,
+  IcShieldVerified,
+  IcStore,
+} from "@/registry/fastwa/lib/icons"
 import {
   Alert,
   AlertContent,

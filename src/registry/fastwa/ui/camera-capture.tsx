@@ -2,10 +2,12 @@
 
 import * as React from "react"
 import { CameraOff } from "lucide-react"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcPhotoCamera } from "@/registry/fastwa/icons/ic-photo-camera"
-import { IcSendFilled } from "@/registry/fastwa/icons/ic-send-filled"
-import { IcUndo } from "@/registry/fastwa/icons/ic-undo"
+import {
+  IcClose,
+  IcPhotoCamera,
+  IcSendFilled,
+  IcUndo,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/fastwa/ui/button"

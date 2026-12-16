@@ -1,7 +1,9 @@
-import { IcCall } from "@/registry/fastwa/icons/ic-call"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcVideocam } from "@/registry/fastwa/icons/ic-videocam"
-import { IcGroupFilled } from "@/registry/fastwa/icons/ic-group-filled"
+import {
+  IcCall,
+  IcGroupFilled,
+  IcSearch,
+  IcVideocam,
+} from "@/registry/fastwa/lib/icons"
 
 import { Avatar, AvatarFallback } from "@/registry/fastwa/ui/avatar"
 import { Button } from "@/registry/fastwa/ui/button"

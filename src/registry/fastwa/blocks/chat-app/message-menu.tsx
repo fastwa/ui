@@ -1,23 +1,25 @@
 "use client"
 
 import * as React from "react"
-import { IcAi } from "@/registry/fastwa/icons/ic-ai"
-import { IcBookmark } from "@/registry/fastwa/icons/ic-bookmark"
-import { IcChat } from "@/registry/fastwa/icons/ic-chat"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcInfo } from "@/registry/fastwa/icons/ic-info"
-import { IcMood } from "@/registry/fastwa/icons/ic-mood"
-import { IcPersonReply } from "@/registry/fastwa/icons/ic-person-reply"
-import { IcPrivacyTip } from "@/registry/fastwa/icons/ic-privacy-tip"
-import { IcPushPin } from "@/registry/fastwa/icons/ic-push-pin"
-import { IcReply } from "@/registry/fastwa/icons/ic-reply"
-import { IcSearch } from "@/registry/fastwa/icons/ic-search"
-import { IcSticker } from "@/registry/fastwa/icons/ic-sticker"
-import { IcThumbDown } from "@/registry/fastwa/icons/ic-thumb-down"
+import {
+  IcAi,
+  IcBookmark,
+  IcChat,
+  IcContentCopy,
+  IcDelete,
+  IcEdit,
+  IcFastForward,
+  IcGrade,
+  IcInfo,
+  IcMood,
+  IcPersonReply,
+  IcPrivacyTip,
+  IcPushPin,
+  IcReply,
+  IcSearch,
+  IcSticker,
+  IcThumbDown,
+} from "@/registry/fastwa/lib/icons"
 import {
   ContextMenuContent,
   ContextMenuItem,

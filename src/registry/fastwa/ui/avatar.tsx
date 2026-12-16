@@ -5,7 +5,7 @@ import { Avatar as AvatarPrimitive } from "radix-ui"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { IcPersonFilled } from "@/registry/fastwa/icons/ic-person-filled"
+import { IcPersonFilled } from "@/registry/fastwa/lib/icons"
 import { Spinner } from "@/registry/fastwa/ui/spinner"
 
 const avatarVariants = cva(

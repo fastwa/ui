@@ -1,9 +1,11 @@
 import * as React from "react"
-import { IcDelivered } from "@/registry/fastwa/icons/ic-delivered"
-import { IcError } from "@/registry/fastwa/icons/ic-error"
-import { IcRead } from "@/registry/fastwa/icons/ic-read"
-import { IcSchedule } from "@/registry/fastwa/icons/ic-schedule"
-import { IcStatusPending } from "@/registry/fastwa/icons/ic-status-pending"
+import {
+  IcDelivered,
+  IcError,
+  IcRead,
+  IcSchedule,
+  IcStatusPending,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 

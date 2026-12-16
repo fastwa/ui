@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IcCheck } from "@/registry/fastwa/icons/ic-check"
-import { IcContentCopy } from "@/registry/fastwa/icons/ic-content-copy"
+import { IcCheck, IcContentCopy } from "@/registry/fastwa/lib/icons"
 
 /** Any hex / rgb() / rgba() token as lowercase hex, with an alpha byte only when needed. */
 function toHex(value: string) {

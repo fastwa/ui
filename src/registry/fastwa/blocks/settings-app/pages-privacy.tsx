@@ -1,8 +1,6 @@
 "use client"
 
-import { IcBlock } from "@/registry/fastwa/icons/ic-block"
-import { IcGroup } from "@/registry/fastwa/icons/ic-group"
-import { IcLock } from "@/registry/fastwa/icons/ic-lock"
+import { IcBlock, IcGroup, IcLock } from "@/registry/fastwa/lib/icons"
 import { Alert, AlertContent, AlertTitle } from "@/registry/fastwa/ui/alert"
 import { Button } from "@/registry/fastwa/ui/button"
 import {

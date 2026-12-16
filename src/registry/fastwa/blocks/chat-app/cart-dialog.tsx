@@ -1,6 +1,6 @@
 "use client"
 
-import { IcShoppingCart } from "@/registry/fastwa/icons/ic-shopping-cart"
+import { IcShoppingCart } from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import {
   Dialog,

@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcShare } from "@/registry/fastwa/icons/ic-share"
-import { IcVerifiedFilled } from "@/registry/fastwa/icons/ic-verified-filled"
+import {
+  IcFastForward,
+  IcShare,
+  IcVerifiedFilled,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { EmojiText } from "@/registry/fastwa/ui/emoji"

@@ -2,19 +2,21 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
-import { IcChevronLeft } from "@/registry/fastwa/icons/ic-chevron-left"
-import { IcChevronRight } from "@/registry/fastwa/icons/ic-chevron-right"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDownload } from "@/registry/fastwa/icons/ic-download"
-import { IcFastForward } from "@/registry/fastwa/icons/ic-fast-forward"
-import { IcFullscreen } from "@/registry/fastwa/icons/ic-fullscreen"
-import { IcFullscreenExit } from "@/registry/fastwa/icons/ic-fullscreen-exit"
-import { IcGrade } from "@/registry/fastwa/icons/ic-grade"
-import { IcMood } from "@/registry/fastwa/icons/ic-mood"
-import { IcRefresh } from "@/registry/fastwa/icons/ic-refresh"
-import { IcVolumeOff } from "@/registry/fastwa/icons/ic-volume-off"
-import { IcZoomIn } from "@/registry/fastwa/icons/ic-zoom-in"
-import { IcZoomOut } from "@/registry/fastwa/icons/ic-zoom-out"
+import {
+  IcChevronLeft,
+  IcChevronRight,
+  IcClose,
+  IcDownload,
+  IcFastForward,
+  IcFullscreen,
+  IcFullscreenExit,
+  IcGrade,
+  IcMood,
+  IcRefresh,
+  IcVolumeOff,
+  IcZoomIn,
+  IcZoomOut,
+} from "@/registry/fastwa/lib/icons"
 
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/registry/fastwa/ui/empty-state"

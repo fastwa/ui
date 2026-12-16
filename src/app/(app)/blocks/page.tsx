@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { IcOpenInNew } from "@/registry/fastwa/icons/ic-open-in-new"
+import { IcOpenInNew } from "@/registry/fastwa/lib/icons"
 
 import { blockPreviews } from "@/lib/blocks"
 import { CodeBlock } from "@/components/code-block"

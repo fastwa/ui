@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { IcPersonFilled } from "@/registry/fastwa/icons/ic-person-filled"
+import { IcPersonFilled } from "@/registry/fastwa/lib/icons"
 import {
   Avatar,
   AvatarFallback,

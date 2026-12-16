@@ -1,16 +1,18 @@
 "use client"
 
-import { IcAdd } from "@/registry/fastwa/icons/ic-add"
-import { IcArchive } from "@/registry/fastwa/icons/ic-archive"
-import { IcClose } from "@/registry/fastwa/icons/ic-close"
-import { IcDelete } from "@/registry/fastwa/icons/ic-delete"
-import { IcDoNotDisturbOn } from "@/registry/fastwa/icons/ic-do-not-disturb-on"
-import { IcEdit } from "@/registry/fastwa/icons/ic-edit"
-import { IcExpandMore } from "@/registry/fastwa/icons/ic-expand-more"
-import { IcFilterList } from "@/registry/fastwa/icons/ic-filter-list"
-import { IcLabelOff } from "@/registry/fastwa/icons/ic-label-off"
-import { IcMoreVert } from "@/registry/fastwa/icons/ic-more-vert"
-import { IcSwitchAccount } from "@/registry/fastwa/icons/ic-switch-account"
+import {
+  IcAdd,
+  IcArchive,
+  IcClose,
+  IcDelete,
+  IcDoNotDisturbOn,
+  IcEdit,
+  IcExpandMore,
+  IcFilterList,
+  IcLabelOff,
+  IcMoreVert,
+  IcSwitchAccount,
+} from "@/registry/fastwa/lib/icons"
 import { Button } from "@/registry/fastwa/ui/button"
 import { ChipGroup, ChipGroupItem } from "@/registry/fastwa/ui/chip"
 import {
