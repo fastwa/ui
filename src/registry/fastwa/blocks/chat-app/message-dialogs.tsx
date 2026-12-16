@@ -53,7 +53,6 @@ function PipVideo() {
 export function MessageDialogs() {
   const [poll, setPoll] = React.useState(EMPTY_POLL)
   const {
-    pollVariant,
     pollOpen,
     setPollOpen,
     send,
@@ -92,7 +91,6 @@ export function MessageDialogs() {
   return (
     <>
       <PollComposer
-        variant={pollVariant}
         value={poll}
         onValueChange={setPoll}
         open={pollOpen}

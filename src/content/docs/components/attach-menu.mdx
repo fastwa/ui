@@ -23,6 +23,16 @@ import { Button } from "@/components/ui/button"
 </AttachMenu>
 ```
 
+### Options
+
+`options` picks the items and their order. A quiz is for channels, so it only shows when you ask for it. `PollComposer` with `variant="quiz"` is its form.
+
+```tsx
+<AttachMenu options={["media", "poll", "quiz"]} onSelect={(option) => attach(option)}>
+  <Button variant="ghost" size="icon" aria-label="Attach"><IcAdd /></Button>
+</AttachMenu>
+```
+
 ## Dependencies
 
 <Dependencies name="attach-menu" />

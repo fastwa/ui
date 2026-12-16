@@ -51,7 +51,6 @@ export function ConversationFooter() {
     textareaRef,
     trayOpen,
     setTrayOpen,
-    setPollVariant,
     setPollOpen,
     setMedia,
     setContactsOpen,
@@ -222,8 +221,7 @@ export function ConversationFooter() {
         renderAttach={(btn) => (
           <AttachMenu
             onSelect={(opt) => {
-              if (opt === "poll" || opt === "quiz") {
-                setPollVariant(opt)
+              if (opt === "poll") {
                 setPollOpen(true)
               } else if (opt === "media") {
                 setMedia(

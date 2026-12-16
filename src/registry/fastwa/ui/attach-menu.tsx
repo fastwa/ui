@@ -6,11 +6,11 @@ import { IcCalendarMonthFilled } from "@/registry/fastwa/icons/ic-calendar-month
 import { IcDescriptionFilled } from "@/registry/fastwa/icons/ic-description-filled"
 import { IcFilterFilled } from "@/registry/fastwa/icons/ic-filter-filled"
 import { IcHeadphonesFilled } from "@/registry/fastwa/icons/ic-headphones-filled"
-import { IcMultiSelectFilled } from "@/registry/fastwa/icons/ic-multi-select-filled"
 import { IcPersonFilled } from "@/registry/fastwa/icons/ic-person-filled"
 import { IcPhotoCameraFilled } from "@/registry/fastwa/icons/ic-photo-camera-filled"
 import { IcPoll } from "@/registry/fastwa/icons/ic-poll"
 import { IcStickerPlusCreateFilled } from "@/registry/fastwa/icons/ic-sticker-plus-create-filled"
+import { IcTrophyFilled } from "@/registry/fastwa/icons/ic-trophy-filled"
 
 import { cn } from "@/lib/utils"
 
@@ -22,9 +22,10 @@ export type AttachOption =
   | "contact"
   | "poll"
   | "pix"
-  | "quiz"
   | "event"
   | "sticker"
+  /** For channels. Not shown unless you list it in `options`. */
+  | "quiz"
 
 const OPTIONS: Record<
   AttachOption,
@@ -66,11 +67,6 @@ const OPTIONS: Record<
   },
   // Brazil-only payment entry; painted with --WDS-secondary-positive.
   pix: { label: "Pix", icon: PixGlyph, color: "text-wa-positive" },
-  quiz: {
-    label: "Quiz",
-    icon: IcMultiSelectFilled,
-    color: "text-wa-avatar-teal-foreground",
-  },
   event: {
     label: "Event",
     icon: IcCalendarMonthFilled,
@@ -81,6 +77,7 @@ const OPTIONS: Record<
     icon: IcStickerPlusCreateFilled,
     color: "text-wa-avatar-green-foreground",
   },
+  quiz: { label: "Quiz", icon: IcTrophyFilled, color: "text-[#7f66ff]" },
 }
 
 /** The "+" menu in the composer with coloured attachment types. */
@@ -94,7 +91,6 @@ function AttachMenu({
     "contact",
     "poll",
     "pix",
-    "quiz",
     "event",
     "sticker",
   ],

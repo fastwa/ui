@@ -188,7 +188,6 @@ export function useChatState() {
   const [draft, setDraft] = React.useState("")
   const [replyTo, setReplyTo] = React.useState<Message | null>(null)
   const [trayOpen, setTrayOpen] = React.useState(false)
-  const [pollVariant, setPollVariant] = React.useState<"poll" | "quiz">("poll")
   const [atBottom, setAtBottom] = React.useState(true)
   const [panel, setPanel] = React.useState<
     | null
@@ -528,7 +527,6 @@ export function useChatState() {
     draft,
     trayOpen,
     setTrayOpen,
-    setPollVariant,
     setPollOpen,
     setContactsOpen,
     setCameraOpen,
@@ -557,7 +555,6 @@ export function useChatState() {
     memberTag,
     setUnmuteAsk,
     setE2eOpen,
-    pollVariant,
     pollOpen,
     scheduling,
     scheduleDate,
