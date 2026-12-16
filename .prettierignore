@@ -1,0 +1,12 @@
+# Generated
+.next
+public
+next-env.d.ts
+package-lock.json
+src/registry/fastwa/icons/ic-*.tsx
+src/registry/fastwa/icons/index.tsx
+
+# Prose and its examples are laid out by hand
+*.md
+*.mdx
+.claude
